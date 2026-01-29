@@ -14,7 +14,254 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      documents: {
+        Row: {
+          created_at: string | null
+          error_message: string | null
+          file_path: string
+          file_size: number | null
+          filename: string
+          id: string
+          page_count: number | null
+          status: Database["public"]["Enums"]["document_status"] | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          error_message?: string | null
+          file_path: string
+          file_size?: number | null
+          filename: string
+          id?: string
+          page_count?: number | null
+          status?: Database["public"]["Enums"]["document_status"] | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          error_message?: string | null
+          file_path?: string
+          file_size?: number | null
+          filename?: string
+          id?: string
+          page_count?: number | null
+          status?: Database["public"]["Enums"]["document_status"] | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      knowledge_units: {
+        Row: {
+          concepts: Json | null
+          created_at: string | null
+          definitions: Json | null
+          difficulty: Database["public"]["Enums"]["difficulty_level"] | null
+          document_id: string
+          facts: Json | null
+          id: string
+          source_page: number | null
+          topic: string
+        }
+        Insert: {
+          concepts?: Json | null
+          created_at?: string | null
+          definitions?: Json | null
+          difficulty?: Database["public"]["Enums"]["difficulty_level"] | null
+          document_id: string
+          facts?: Json | null
+          id?: string
+          source_page?: number | null
+          topic: string
+        }
+        Update: {
+          concepts?: Json | null
+          created_at?: string | null
+          definitions?: Json | null
+          difficulty?: Database["public"]["Enums"]["difficulty_level"] | null
+          document_id?: string
+          facts?: Json | null
+          id?: string
+          source_page?: number | null
+          topic?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "knowledge_units_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      questions: {
+        Row: {
+          correct_answer: string
+          created_at: string | null
+          difficulty: Database["public"]["Enums"]["difficulty_level"] | null
+          explanation: string | null
+          id: string
+          knowledge_unit_id: string
+          options: Json | null
+          question_text: string
+          question_type: Database["public"]["Enums"]["question_type"]
+        }
+        Insert: {
+          correct_answer: string
+          created_at?: string | null
+          difficulty?: Database["public"]["Enums"]["difficulty_level"] | null
+          explanation?: string | null
+          id?: string
+          knowledge_unit_id: string
+          options?: Json | null
+          question_text: string
+          question_type: Database["public"]["Enums"]["question_type"]
+        }
+        Update: {
+          correct_answer?: string
+          created_at?: string | null
+          difficulty?: Database["public"]["Enums"]["difficulty_level"] | null
+          explanation?: string | null
+          id?: string
+          knowledge_unit_id?: string
+          options?: Json | null
+          question_text?: string
+          question_type?: Database["public"]["Enums"]["question_type"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "questions_knowledge_unit_id_fkey"
+            columns: ["knowledge_unit_id"]
+            isOneToOne: false
+            referencedRelation: "knowledge_units"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quiz_attempts: {
+        Row: {
+          answers: Json | null
+          completed_at: string | null
+          feedback: Json | null
+          id: string
+          quiz_id: string
+          score: number | null
+          started_at: string | null
+          total_questions: number | null
+          user_id: string
+        }
+        Insert: {
+          answers?: Json | null
+          completed_at?: string | null
+          feedback?: Json | null
+          id?: string
+          quiz_id: string
+          score?: number | null
+          started_at?: string | null
+          total_questions?: number | null
+          user_id: string
+        }
+        Update: {
+          answers?: Json | null
+          completed_at?: string | null
+          feedback?: Json | null
+          id?: string
+          quiz_id?: string
+          score?: number | null
+          started_at?: string | null
+          total_questions?: number | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quiz_attempts_quiz_id_fkey"
+            columns: ["quiz_id"]
+            isOneToOne: false
+            referencedRelation: "quizzes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quiz_questions: {
+        Row: {
+          id: string
+          order_index: number
+          question_id: string
+          quiz_id: string
+        }
+        Insert: {
+          id?: string
+          order_index: number
+          question_id: string
+          quiz_id: string
+        }
+        Update: {
+          id?: string
+          order_index?: number
+          question_id?: string
+          quiz_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quiz_questions_question_id_fkey"
+            columns: ["question_id"]
+            isOneToOne: false
+            referencedRelation: "questions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quiz_questions_quiz_id_fkey"
+            columns: ["quiz_id"]
+            isOneToOne: false
+            referencedRelation: "quizzes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quizzes: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          document_id: string
+          id: string
+          question_count: number | null
+          time_limit_minutes: number | null
+          title: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          document_id: string
+          id?: string
+          question_count?: number | null
+          time_limit_minutes?: number | null
+          title: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          document_id?: string
+          id?: string
+          question_count?: number | null
+          time_limit_minutes?: number | null
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quizzes_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -23,7 +270,9 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      difficulty_level: "easy" | "medium" | "hard"
+      document_status: "uploading" | "processing" | "ready" | "failed"
+      question_type: "mcq" | "true_false" | "fill_blank"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +399,10 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      difficulty_level: ["easy", "medium", "hard"],
+      document_status: ["uploading", "processing", "ready", "failed"],
+      question_type: ["mcq", "true_false", "fill_blank"],
+    },
   },
 } as const
