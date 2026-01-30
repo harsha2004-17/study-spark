@@ -21,7 +21,7 @@ serve(async (req) => {
   }
 
   try {
-    const { documentId, title, questionCount = 10 } = await req.json();
+    const { documentId, title, questionCount = 10, mode = 'practice', timeLimitMinutes } = await req.json();
 
     if (!documentId) {
       return new Response(
@@ -210,7 +210,7 @@ Make questions clear, unambiguous, and educational. Return ONLY valid JSON.`;
       }
     }
 
-    // Create quiz
+    // Create quiz with mode
     const { data: quiz, error: quizError } = await supabase
       .from("quizzes")
       .insert({
@@ -218,6 +218,8 @@ Make questions clear, unambiguous, and educational. Return ONLY valid JSON.`;
         document_id: documentId,
         title: title || `Quiz: ${document.filename}`,
         question_count: questions.length,
+        mode: mode,
+        time_limit_minutes: mode === 'exam' ? timeLimitMinutes : null,
       })
       .select()
       .single();
