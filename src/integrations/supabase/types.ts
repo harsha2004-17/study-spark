@@ -227,6 +227,7 @@ export type Database = {
           description: string | null
           document_id: string
           id: string
+          mode: string | null
           question_count: number | null
           time_limit_minutes: number | null
           title: string
@@ -237,6 +238,7 @@ export type Database = {
           description?: string | null
           document_id: string
           id?: string
+          mode?: string | null
           question_count?: number | null
           time_limit_minutes?: number | null
           title: string
@@ -247,6 +249,7 @@ export type Database = {
           description?: string | null
           document_id?: string
           id?: string
+          mode?: string | null
           question_count?: number | null
           time_limit_minutes?: number | null
           title?: string

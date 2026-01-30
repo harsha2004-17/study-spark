@@ -42,8 +42,9 @@ export default function QuizList() {
 
       if (error) throw error;
 
-      setQuizzes(data.map((q: { document: Document | Document[] | null } & Quiz) => ({
+      setQuizzes(data.map((q) => ({
         ...q,
+        mode: (q.mode === 'exam' || q.mode === 'practice' ? q.mode : 'practice') as 'exam' | 'practice',
         document: Array.isArray(q.document) ? q.document[0] : q.document,
       })) as QuizWithDocument[]);
     } catch (error) {

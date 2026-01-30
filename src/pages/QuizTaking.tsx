@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, ArrowRight, CheckCircle2, XCircle, Clock, BookOpen, Loader2, AlertCircle } from 'lucide-react';
@@ -7,6 +7,8 @@ import { Layout } from '@/components/layout/Layout';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { QuizTimer } from '@/components/quiz/QuizTimer';
+import { QuestionExplanation } from '@/components/quiz/QuestionExplanation';
 import type { Quiz, Question, QuizFeedback } from '@/types/database';
 
 interface QuizState {
@@ -14,6 +16,9 @@ interface QuizState {
   answers: Record<string, string>;
   submitted: boolean;
   feedback: QuizFeedback | null;
+  practiceAnswered: Record<string, boolean>;
+  explanations: Record<string, unknown>;
+  loadingExplanation: string | null;
 }
 
 export default function QuizTaking() {
@@ -31,6 +36,9 @@ export default function QuizTaking() {
     answers: {},
     submitted: false,
     feedback: null,
+    practiceAnswered: {},
+    explanations: {},
+    loadingExplanation: null,
   });
 
   useEffect(() => {
@@ -65,7 +73,11 @@ export default function QuizTaking() {
 
       if (quizRes.error) throw quizRes.error;
       
-      setQuiz(quizRes.data as Quiz);
+      const quizData = quizRes.data;
+      setQuiz({
+        ...quizData,
+        mode: (quizData.mode === 'exam' || quizData.mode === 'practice' ? quizData.mode : 'practice') as 'exam' | 'practice',
+      } as Quiz);
       
       if (questionsRes.data) {
         const qs = questionsRes.data
@@ -101,12 +113,55 @@ export default function QuizTaking() {
     }
   };
 
+  const fetchExplanation = async (question: Question, userAnswer: string) => {
+    if (!quiz) return;
+
+    setState(prev => ({ ...prev, loadingExplanation: question.id }));
+
+    try {
+      const { data, error } = await supabase.functions.invoke('explain-question', {
+        body: {
+          question_text: question.question_text,
+          options: question.options || [],
+          correct_answer: question.correct_answer,
+          mode: quiz.mode,
+        },
+      });
+
+      if (error) throw error;
+
+      setState(prev => ({
+        ...prev,
+        explanations: { ...prev.explanations, [question.id]: data.explanation },
+        loadingExplanation: null,
+      }));
+    } catch (error) {
+      console.error('Explanation error:', error);
+      setState(prev => ({ ...prev, loadingExplanation: null }));
+    }
+  };
+
   const handleAnswer = (questionId: string, answer: string) => {
     setState(prev => ({
       ...prev,
       answers: { ...prev.answers, [questionId]: answer },
     }));
   };
+
+  const handlePracticeSubmitAnswer = useCallback(() => {
+    const currentQuestion = questions[state.currentIndex];
+    if (!currentQuestion || state.practiceAnswered[currentQuestion.id]) return;
+
+    const userAnswer = state.answers[currentQuestion.id] || '';
+    
+    setState(prev => ({
+      ...prev,
+      practiceAnswered: { ...prev.practiceAnswered, [currentQuestion.id]: true },
+    }));
+
+    // Fetch AI explanation
+    fetchExplanation(currentQuestion, userAnswer);
+  }, [questions, state.currentIndex, state.answers, state.practiceAnswered]);
 
   const handleNext = () => {
     if (state.currentIndex < questions.length - 1) {
@@ -119,6 +174,15 @@ export default function QuizTaking() {
       setState(prev => ({ ...prev, currentIndex: prev.currentIndex - 1 }));
     }
   };
+
+  const handleTimeUp = useCallback(() => {
+    toast({
+      variant: 'destructive',
+      title: "Time's up!",
+      description: 'Your quiz is being submitted automatically.',
+    });
+    handleSubmit();
+  }, []);
 
   const handleSubmit = async () => {
     if (!quiz || !user) return;
@@ -303,6 +367,11 @@ export default function QuizTaking() {
   const currentQuestion = questions[state.currentIndex];
   const answeredCount = Object.keys(state.answers).length;
   const progress = ((state.currentIndex + 1) / questions.length) * 100;
+  const isPracticeMode = quiz.mode === 'practice';
+  const isCurrentAnswered = state.practiceAnswered[currentQuestion.id];
+  const currentExplanation = state.explanations[currentQuestion.id];
+  const currentUserAnswer = state.answers[currentQuestion.id] || '';
+  const isCurrentCorrect = currentUserAnswer.toLowerCase().trim() === currentQuestion.correct_answer.toLowerCase().trim();
 
   return (
     <Layout>
@@ -317,9 +386,22 @@ export default function QuizTaking() {
             <ArrowLeft className="h-4 w-4" />
             Exit Quiz
           </Link>
-          <div className="flex items-center gap-2 text-muted-foreground">
-            <BookOpen className="h-4 w-4" />
-            <span>{quiz.title}</span>
+          
+          {/* Timer for exam mode */}
+          {quiz.mode === 'exam' && quiz.time_limit_minutes && (
+            <QuizTimer
+              totalMinutes={quiz.time_limit_minutes}
+              onTimeUp={handleTimeUp}
+              isPaused={state.submitted}
+            />
+          )}
+
+          {/* Mode badge */}
+          <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-sm ${
+            isPracticeMode ? 'bg-accent/10 text-accent' : 'bg-warning/10 text-warning'
+          }`}>
+            {isPracticeMode ? <BookOpen className="h-4 w-4" /> : <Clock className="h-4 w-4" />}
+            {isPracticeMode ? 'Practice Mode' : 'Exam Mode'}
           </div>
         </motion.div>
 
@@ -382,18 +464,40 @@ export default function QuizTaking() {
                 currentQuestion.options.map((option, index) => {
                   const optionStr = String(option);
                   const isSelected = state.answers[currentQuestion.id] === optionStr;
+                  const isDisabled = isPracticeMode && isCurrentAnswered;
+                  const showResult = isPracticeMode && isCurrentAnswered;
+                  const isCorrectOption = optionStr === currentQuestion.correct_answer;
                   
                   return (
                     <button
                       key={index}
-                      onClick={() => handleAnswer(currentQuestion.id, optionStr)}
+                      onClick={() => !isDisabled && handleAnswer(currentQuestion.id, optionStr)}
+                      disabled={isDisabled}
                       className={`w-full text-left p-4 rounded-xl border transition-all ${
-                        isSelected 
-                          ? 'border-accent bg-accent/5 ring-2 ring-accent/20' 
-                          : 'border-border hover:border-accent/50 hover:bg-secondary/50'
-                      }`}
+                        showResult
+                          ? isCorrectOption
+                            ? 'border-success bg-success/10'
+                            : isSelected && !isCorrectOption
+                              ? 'border-destructive bg-destructive/10'
+                              : 'border-border opacity-60'
+                          : isSelected 
+                            ? 'border-accent bg-accent/5 ring-2 ring-accent/20' 
+                            : 'border-border hover:border-accent/50 hover:bg-secondary/50'
+                      } ${isDisabled ? 'cursor-default' : 'cursor-pointer'}`}
                     >
-                      <span className="font-medium text-foreground">{optionStr}</span>
+                      <span className={`font-medium ${
+                        showResult && isCorrectOption ? 'text-success' :
+                        showResult && isSelected && !isCorrectOption ? 'text-destructive' :
+                        'text-foreground'
+                      }`}>
+                        {optionStr}
+                      </span>
+                      {showResult && isCorrectOption && (
+                        <CheckCircle2 className="inline-block ml-2 h-4 w-4 text-success" />
+                      )}
+                      {showResult && isSelected && !isCorrectOption && (
+                        <XCircle className="inline-block ml-2 h-4 w-4 text-destructive" />
+                      )}
                     </button>
                   );
                 })
@@ -403,18 +507,34 @@ export default function QuizTaking() {
                 <>
                   {['True', 'False'].map((option) => {
                     const isSelected = state.answers[currentQuestion.id] === option;
+                    const isDisabled = isPracticeMode && isCurrentAnswered;
+                    const showResult = isPracticeMode && isCurrentAnswered;
+                    const isCorrectOption = option === currentQuestion.correct_answer;
                     
                     return (
                       <button
                         key={option}
-                        onClick={() => handleAnswer(currentQuestion.id, option)}
+                        onClick={() => !isDisabled && handleAnswer(currentQuestion.id, option)}
+                        disabled={isDisabled}
                         className={`w-full text-left p-4 rounded-xl border transition-all ${
-                          isSelected 
-                            ? 'border-accent bg-accent/5 ring-2 ring-accent/20' 
-                            : 'border-border hover:border-accent/50 hover:bg-secondary/50'
-                        }`}
+                          showResult
+                            ? isCorrectOption
+                              ? 'border-success bg-success/10'
+                              : isSelected && !isCorrectOption
+                                ? 'border-destructive bg-destructive/10'
+                                : 'border-border opacity-60'
+                            : isSelected 
+                              ? 'border-accent bg-accent/5 ring-2 ring-accent/20' 
+                              : 'border-border hover:border-accent/50 hover:bg-secondary/50'
+                        } ${isDisabled ? 'cursor-default' : 'cursor-pointer'}`}
                       >
-                        <span className="font-medium text-foreground">{option}</span>
+                        <span className={`font-medium ${
+                          showResult && isCorrectOption ? 'text-success' :
+                          showResult && isSelected && !isCorrectOption ? 'text-destructive' :
+                          'text-foreground'
+                        }`}>
+                          {option}
+                        </span>
                       </button>
                     );
                   })}
@@ -426,11 +546,51 @@ export default function QuizTaking() {
                   type="text"
                   value={state.answers[currentQuestion.id] || ''}
                   onChange={(e) => handleAnswer(currentQuestion.id, e.target.value)}
+                  disabled={isPracticeMode && isCurrentAnswered}
                   placeholder="Type your answer..."
-                  className="w-full p-4 rounded-xl border border-border bg-background focus:border-accent focus:ring-2 focus:ring-accent/20 outline-none transition-all"
+                  className={`w-full p-4 rounded-xl border bg-background focus:border-accent focus:ring-2 focus:ring-accent/20 outline-none transition-all ${
+                    isPracticeMode && isCurrentAnswered
+                      ? isCurrentCorrect
+                        ? 'border-success bg-success/5'
+                        : 'border-destructive bg-destructive/5'
+                      : 'border-border'
+                  }`}
                 />
               )}
             </div>
+
+            {/* Practice Mode: Check Answer Button & Explanation */}
+            {isPracticeMode && (
+              <>
+                {!isCurrentAnswered && state.answers[currentQuestion.id] && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="mt-6"
+                  >
+                    <Button
+                      variant="accent"
+                      onClick={handlePracticeSubmitAnswer}
+                      className="w-full"
+                    >
+                      Check Answer
+                    </Button>
+                  </motion.div>
+                )}
+
+                {isCurrentAnswered && (
+                  <QuestionExplanation
+                    mode={quiz.mode}
+                    explanation={currentExplanation as any}
+                    loading={state.loadingExplanation === currentQuestion.id}
+                    options={currentQuestion.options}
+                    userAnswer={currentUserAnswer}
+                    correctAnswer={currentQuestion.correct_answer}
+                    isCorrect={isCurrentCorrect}
+                  />
+                )}
+              </>
+            )}
           </motion.div>
         </AnimatePresence>
 
@@ -452,23 +612,41 @@ export default function QuizTaking() {
           </Button>
 
           {state.currentIndex === questions.length - 1 ? (
-            <Button
-              variant="accent"
-              onClick={handleSubmit}
-              disabled={submitting || answeredCount < questions.length}
-              className="gap-2"
-            >
-              {submitting ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <CheckCircle2 className="h-4 w-4" />
-              )}
-              Submit Quiz
-            </Button>
+            quiz.mode === 'exam' ? (
+              <Button
+                variant="accent"
+                onClick={handleSubmit}
+                disabled={submitting || answeredCount < questions.length}
+                className="gap-2"
+              >
+                {submitting ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <CheckCircle2 className="h-4 w-4" />
+                )}
+                Submit Quiz
+              </Button>
+            ) : (
+              // Practice mode - finish when all answered
+              <Button
+                variant="accent"
+                onClick={handleSubmit}
+                disabled={submitting || Object.keys(state.practiceAnswered).length < questions.length}
+                className="gap-2"
+              >
+                {submitting ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <CheckCircle2 className="h-4 w-4" />
+                )}
+                Finish Quiz
+              </Button>
+            )
           ) : (
             <Button
               variant="accent"
               onClick={handleNext}
+              disabled={isPracticeMode && !isCurrentAnswered && !!state.answers[currentQuestion.id]}
               className="gap-2"
             >
               Next
@@ -482,31 +660,35 @@ export default function QuizTaking() {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
-          className="mt-8 p-4 rounded-xl bg-card border border-border"
+          className="mt-8 flex flex-wrap justify-center gap-2"
         >
-          <div className="text-sm text-muted-foreground mb-3">Jump to question:</div>
-          <div className="flex flex-wrap gap-2">
-            {questions.map((q, index) => {
-              const isAnswered = state.answers[q.id];
-              const isCurrent = state.currentIndex === index;
-              
-              return (
-                <button
-                  key={q.id}
-                  onClick={() => setState(prev => ({ ...prev, currentIndex: index }))}
-                  className={`h-8 w-8 rounded-lg text-sm font-medium transition-all ${
-                    isCurrent
-                      ? 'bg-accent text-accent-foreground'
+          {questions.map((q, index) => {
+            const isAnswered = !!state.answers[q.id];
+            const isCurrent = index === state.currentIndex;
+            const isPracticeChecked = state.practiceAnswered[q.id];
+            const isPracticeCorrect = isPracticeChecked && 
+              (state.answers[q.id] || '').toLowerCase().trim() === q.correct_answer.toLowerCase().trim();
+            
+            return (
+              <button
+                key={q.id}
+                onClick={() => setState(prev => ({ ...prev, currentIndex: index }))}
+                className={`h-9 w-9 rounded-lg text-sm font-medium transition-all ${
+                  isCurrent 
+                    ? 'bg-accent text-accent-foreground ring-2 ring-accent/30' 
+                    : isPracticeMode && isPracticeChecked
+                      ? isPracticeCorrect
+                        ? 'bg-success/20 text-success border border-success/30'
+                        : 'bg-destructive/20 text-destructive border border-destructive/30'
                       : isAnswered
-                      ? 'bg-success/10 text-success border border-success/20'
-                      : 'bg-muted text-muted-foreground hover:bg-secondary'
-                  }`}
-                >
-                  {index + 1}
-                </button>
-              );
-            })}
-          </div>
+                        ? 'bg-secondary text-foreground'
+                        : 'bg-muted text-muted-foreground'
+                }`}
+              >
+                {index + 1}
+              </button>
+            );
+          })}
         </motion.div>
       </div>
     </Layout>

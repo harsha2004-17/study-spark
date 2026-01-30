@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { FileText, Brain, Sparkles, BookOpen, ArrowLeft, Loader2, AlertCircle, RefreshCw } from 'lucide-react';
+import { FileText, Brain, BookOpen, ArrowLeft, Loader2, AlertCircle, RefreshCw, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Layout } from '@/components/layout/Layout';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { QuizModeSelector } from '@/components/quiz/QuizModeSelector';
 import type { Document, KnowledgeUnit, Quiz } from '@/types/database';
 
 export default function DocumentDetail() {
@@ -21,6 +22,8 @@ export default function DocumentDetail() {
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
   const [reprocessing, setReprocessing] = useState(false);
+  const [quizMode, setQuizMode] = useState<'exam' | 'practice'>('practice');
+  const [timeLimit, setTimeLimit] = useState(15);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -124,6 +127,8 @@ export default function DocumentDetail() {
           documentId: document.id,
           title: `Quiz: ${document.filename}`,
           questionCount: 10,
+          mode: quizMode,
+          timeLimitMinutes: quizMode === 'exam' ? timeLimit : null,
         },
       });
 
@@ -131,7 +136,7 @@ export default function DocumentDetail() {
 
       toast({
         title: 'Quiz generated!',
-        description: 'Your quiz is ready to take.',
+        description: `Your ${quizMode === 'exam' ? 'timed exam' : 'practice quiz'} is ready.`,
       });
 
       if (data?.quizId) {
@@ -210,34 +215,19 @@ export default function DocumentDetail() {
               </div>
             </div>
             
-            <div className="flex items-center gap-2">
-              <Button 
-                variant="outline" 
-                className="gap-2"
-                onClick={handleReprocess}
-                disabled={reprocessing}
-              >
-                {reprocessing ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <RefreshCw className="h-4 w-4" />
-                )}
-                Reprocess
-              </Button>
-              <Button 
-                variant="accent" 
-                className="gap-2"
-                onClick={handleGenerateQuiz}
-                disabled={generating || knowledgeUnits.length === 0}
-              >
-                {generating ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Sparkles className="h-4 w-4" />
-                )}
-                Generate Quiz
-              </Button>
-            </div>
+          <Button 
+            variant="outline" 
+            className="gap-2"
+            onClick={handleReprocess}
+            disabled={reprocessing}
+          >
+            {reprocessing ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <RefreshCw className="h-4 w-4" />
+            )}
+            Reprocess
+          </Button>
           </div>
         </motion.div>
 
@@ -357,61 +347,56 @@ export default function DocumentDetail() {
             )}
           </motion.div>
 
-          {/* Quizzes Sidebar */}
+          {/* Quiz Generation & List */}
           <motion.div 
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
+            className="space-y-6"
           >
-            <div className="flex items-center gap-2 mb-4">
-              <BookOpen className="h-5 w-5 text-accent" />
-              <h2 className="font-display text-lg font-semibold text-foreground">
-                Quizzes ({quizzes.length})
-              </h2>
-            </div>
+            {/* Mode Selector */}
+            <QuizModeSelector
+              mode={quizMode}
+              onModeChange={setQuizMode}
+              timeLimit={timeLimit}
+              onTimeLimitChange={setTimeLimit}
+              onGenerate={handleGenerateQuiz}
+              generating={generating}
+              disabled={knowledgeUnits.length === 0}
+            />
 
-            {quizzes.length === 0 ? (
-              <div className="glass-card rounded-xl p-6 text-center">
-                <Sparkles className="h-10 w-10 text-muted-foreground/50 mx-auto mb-3" />
-                <p className="text-muted-foreground text-sm mb-4">
-                  No quizzes yet
-                </p>
-                <Button 
-                  variant="accent" 
-                  size="sm"
-                  onClick={handleGenerateQuiz}
-                  disabled={generating || knowledgeUnits.length === 0}
-                  className="w-full"
-                >
-                  Generate Quiz
-                </Button>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {quizzes.map((quiz) => (
-                  <Link 
-                    key={quiz.id} 
-                    to={`/quiz/${quiz.id}`}
-                    className="block glass-card rounded-xl p-4 hover:border-accent/50 transition-colors"
-                  >
-                    <div className="font-medium text-foreground mb-1">
-                      {quiz.title}
-                    </div>
-                    <div className="text-sm text-muted-foreground">
-                      {quiz.question_count} questions
-                    </div>
-                  </Link>
-                ))}
-                
-                <Button 
-                  variant="outline" 
-                  className="w-full gap-2"
-                  onClick={handleGenerateQuiz}
-                  disabled={generating}
-                >
-                  <Sparkles className="h-4 w-4" />
-                  Generate Another
-                </Button>
+            {/* Existing Quizzes */}
+            {quizzes.length > 0 && (
+              <div>
+                <div className="flex items-center gap-2 mb-4">
+                  <BookOpen className="h-5 w-5 text-accent" />
+                  <h2 className="font-display text-lg font-semibold text-foreground">
+                    Previous Quizzes ({quizzes.length})
+                  </h2>
+                </div>
+                <div className="space-y-3">
+                  {quizzes.map((quiz) => (
+                    <Link 
+                      key={quiz.id} 
+                      to={`/quiz/${quiz.id}`}
+                      className="block glass-card rounded-xl p-4 hover:border-accent/50 transition-colors"
+                    >
+                      <div className="flex items-center justify-between mb-1">
+                        <div className="font-medium text-foreground">
+                          {quiz.title}
+                        </div>
+                        {quiz.time_limit_minutes && (
+                          <span className="text-xs px-2 py-1 rounded-full bg-warning/10 text-warning">
+                            {quiz.time_limit_minutes} min
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-sm text-muted-foreground">
+                        {quiz.question_count} questions
+                      </div>
+                    </Link>
+                  ))}
+                </div>
               </div>
             )}
           </motion.div>

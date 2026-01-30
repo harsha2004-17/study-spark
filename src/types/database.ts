@@ -47,6 +47,7 @@ export interface Quiz {
   description: string | null;
   question_count: number;
   time_limit_minutes: number | null;
+  mode: 'exam' | 'practice';
   created_at: string;
 }
 
