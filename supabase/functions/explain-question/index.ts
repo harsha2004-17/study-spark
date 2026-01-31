@@ -33,14 +33,18 @@ serve(async (req) => {
       // Return a basic explanation if no API key
       const basicExplanation = mode === "exam" 
         ? {
-            correct_explanation: `The correct answer is "${correct_answer}".`,
+            question_concept: "This question tests understanding of the topic.",
             options_analysis: options?.reduce((acc, opt, i) => {
               const letter = String.fromCharCode(65 + i);
-              acc[letter] = opt === correct_answer 
-                ? "This is the correct answer."
-                : "This option is incorrect.";
+              acc[letter] = {
+                explanation: opt === correct_answer 
+                  ? "This is the correct answer."
+                  : "This option is incorrect.",
+                is_correct: opt === correct_answer
+              };
               return acc;
-            }, {} as Record<string, string>) || {}
+            }, {} as Record<string, { explanation: string; is_correct: boolean }>) || {},
+            exam_tip: "Review the core concepts related to this topic."
           }
         : {
             question_summary: question_text,
@@ -66,34 +70,54 @@ serve(async (req) => {
     // Build the prompt based on mode
     const optionsText = options?.map((opt, i) => `${String.fromCharCode(65 + i)}. ${opt}`).join("\n") || "";
     
+    // Find correct option letter
+    const correctOptionIndex = options?.findIndex(opt => opt === correct_answer) ?? -1;
+    const correctOptionLetter = correctOptionIndex >= 0 ? String.fromCharCode(65 + correctOptionIndex) : "";
+    
     const prompt = mode === "exam" 
       ? `ROLE:
-You are an expert subject tutor.
+You are an expert subject matter tutor performing post-exam analysis.
 
 TASK:
-Analyze the following MCQ AFTER a timed quiz attempt.
+Analyze a multiple-choice question AFTER a timed quiz has ended.
 
 CONSTRAINTS:
-- Keep explanations concise (1–2 lines per option)
-- Explain all options, not only the correct one
-- Mention real-world or practical use where applicable
-- Do NOT repeat the question
+- Explain ALL options (correct and incorrect)
+- Each option explanation must be 1–2 lines only
+- Mention practical use or application where relevant
+- Be concise and exam-review oriented
+- Do NOT repeat the question text
+- Do NOT give step-by-step derivations
+- Output must be structured JSON only
 
 INPUT:
 Question: ${question_text}
 Options:
 ${optionsText}
-Correct Answer: ${correct_answer}
+Correct Option: ${correctOptionLetter}
 
 OUTPUT FORMAT (JSON ONLY):
 {
-  "correct_explanation": "",
+  "question_concept": "short description of what the question tests",
   "options_analysis": {
-    "A": "short explanation + use",
-    "B": "short explanation + use",
-    "C": "short explanation + use",
-    "D": "short explanation + use"
-  }
+    "A": {
+      "explanation": "1–2 line explanation with use/application",
+      "is_correct": false
+    },
+    "B": {
+      "explanation": "1–2 line explanation with use/application",
+      "is_correct": true
+    },
+    "C": {
+      "explanation": "1–2 line explanation with use/application",
+      "is_correct": false
+    },
+    "D": {
+      "explanation": "1–2 line explanation with use/application",
+      "is_correct": false
+    }
+  },
+  "exam_tip": "one short tip to avoid confusion in similar questions"
 }`
       : `ROLE:
 You are a patient and clear subject mentor.
@@ -185,8 +209,9 @@ OUTPUT FORMAT (JSON ONLY):
       // Fallback explanation
       explanation = mode === "exam"
         ? {
-            correct_explanation: `The correct answer is "${correct_answer}".`,
-            options_analysis: {}
+            question_concept: "This question tests understanding of the topic.",
+            options_analysis: {},
+            exam_tip: "Review the core concepts for better understanding."
           }
         : {
             question_summary: question_text,
