@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, ArrowRight, CheckCircle2, XCircle, Clock, BookOpen, Loader2, AlertCircle } from 'lucide-react';
@@ -9,7 +9,11 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { QuizTimer } from '@/components/quiz/QuizTimer';
 import { QuestionExplanation } from '@/components/quiz/QuestionExplanation';
+import { ExamResultsSummary } from '@/components/quiz/ExamResultsSummary';
+import { ExamAnalysis } from '@/components/quiz/ExamAnalysis';
 import type { Quiz, Question, QuizFeedback } from '@/types/database';
+
+type ResultsView = 'summary' | 'analysis';
 
 interface QuizState {
   currentIndex: number;
@@ -31,6 +35,9 @@ export default function QuizTaking() {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [resultsView, setResultsView] = useState<ResultsView>('summary');
+  const startTimeRef = useRef<Date | null>(null);
+  const [timeTaken, setTimeTaken] = useState<string>('');
   const [state, setState] = useState<QuizState>({
     currentIndex: 0,
     answers: {},
@@ -50,6 +57,7 @@ export default function QuizTaking() {
   useEffect(() => {
     if (id && user) {
       fetchQuiz();
+      startTimeRef.current = new Date();
     }
   }, [id, user]);
 
@@ -188,6 +196,16 @@ export default function QuizTaking() {
     if (!quiz || !user) return;
 
     setSubmitting(true);
+    
+    // Calculate time taken
+    if (startTimeRef.current) {
+      const endTime = new Date();
+      const diffMs = endTime.getTime() - startTimeRef.current.getTime();
+      const diffMins = Math.floor(diffMs / 60000);
+      const diffSecs = Math.floor((diffMs % 60000) / 1000);
+      setTimeTaken(`${diffMins}:${diffSecs.toString().padStart(2, '0')}`);
+    }
+
     try {
       const { data, error } = await supabase.functions.invoke('evaluate-quiz', {
         body: {
@@ -203,6 +221,9 @@ export default function QuizTaking() {
         submitted: true,
         feedback: data.feedback as QuizFeedback,
       }));
+      
+      // Reset to summary view for exam mode
+      setResultsView('summary');
 
       toast({
         title: 'Quiz submitted!',
@@ -249,11 +270,41 @@ export default function QuizTaking() {
     );
   }
 
-  // Results View
+  // Results View - Different for Exam vs Practice mode
   if (state.submitted && state.feedback) {
     const { feedback } = state;
     const percentage = Math.round((feedback.score / feedback.total) * 100);
+    const isExamMode = quiz.mode === 'exam';
 
+    // Exam Mode: Two-step flow (Summary → Analysis)
+    if (isExamMode) {
+      return (
+        <Layout>
+          <div className="container mx-auto px-4 py-8">
+            {resultsView === 'summary' ? (
+              <ExamResultsSummary
+                score={feedback.score}
+                total={feedback.total}
+                percentage={percentage}
+                timeTaken={timeTaken}
+                quizTitle={quiz.title}
+                documentId={quiz.document_id}
+                onViewAnalysis={() => setResultsView('analysis')}
+              />
+            ) : (
+              <ExamAnalysis
+                questions={questions}
+                feedback={feedback}
+                quizMode={quiz.mode}
+                onBack={() => setResultsView('summary')}
+              />
+            )}
+          </div>
+        </Layout>
+      );
+    }
+
+    // Practice Mode: Original detailed view (unchanged)
     return (
       <Layout>
         <div className="container mx-auto px-4 py-8 max-w-3xl">
