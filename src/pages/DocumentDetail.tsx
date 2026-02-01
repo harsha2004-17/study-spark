@@ -1,13 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { FileText, Brain, BookOpen, ArrowLeft, Loader2, AlertCircle, RefreshCw, Sparkles } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Layout } from '@/components/layout/Layout';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { QuizModeSelector } from '@/components/quiz/QuizModeSelector';
 import type { Document, KnowledgeUnit, Quiz } from '@/types/database';
 
 export default function DocumentDetail() {
@@ -93,10 +91,9 @@ export default function DocumentDetail() {
 
       toast({
         title: 'Processing started',
-        description: 'Your document is being analyzed. This may take a moment.',
+        description: 'Your document is being analyzed.',
       });
 
-      // Refresh data after a delay
       setTimeout(fetchDocument, 3000);
     } catch (error) {
       console.error('Reprocess error:', error);
@@ -135,7 +132,7 @@ export default function DocumentDetail() {
       if (error) throw error;
 
       toast({
-        title: 'Quiz generated!',
+        title: 'Quiz generated',
         description: `Your ${quizMode === 'exam' ? 'timed exam' : 'practice quiz'} is ready.`,
       });
 
@@ -160,7 +157,7 @@ export default function DocumentDetail() {
     return (
       <Layout>
         <div className="flex items-center justify-center min-h-[60vh]">
-          <Loader2 className="h-8 w-8 animate-spin text-accent" />
+          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
         </div>
       </Layout>
     );
@@ -169,16 +166,15 @@ export default function DocumentDetail() {
   if (!document) {
     return (
       <Layout>
-        <div className="container mx-auto px-4 py-8 text-center">
-          <AlertCircle className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-          <h1 className="font-display text-2xl font-bold text-foreground mb-2">
+        <div className="container mx-auto px-4 py-12 text-center">
+          <h1 className="text-xl font-semibold text-foreground mb-2">
             Document not found
           </h1>
-          <p className="text-muted-foreground mb-4">
-            This document may have been deleted or you don't have access.
+          <p className="text-muted-foreground mb-6">
+            This document may have been deleted.
           </p>
           <Link to="/dashboard">
-            <Button variant="accent">Go to Dashboard</Button>
+            <Button>Go to Dashboard</Button>
           </Link>
         </div>
       </Layout>
@@ -187,220 +183,253 @@ export default function DocumentDetail() {
 
   return (
     <Layout>
-      <div className="container mx-auto px-4 py-8 max-w-5xl">
+      <div className="container mx-auto px-4 py-12 max-w-4xl">
         {/* Header */}
-        <motion.div 
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-8"
-        >
-          <Link to="/dashboard" className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground mb-4">
-            <ArrowLeft className="h-4 w-4" />
-            Back to Dashboard
+        <div className="mb-8">
+          <Link to="/dashboard" className="text-sm text-muted-foreground hover:text-foreground mb-4 inline-block">
+            ← Back to Dashboard
           </Link>
           
           <div className="flex items-start justify-between gap-4">
-            <div className="flex items-center gap-4">
-              <div className="h-14 w-14 rounded-xl bg-accent/10 text-accent flex items-center justify-center">
-                <FileText className="h-7 w-7" />
-              </div>
-              <div>
-                <h1 className="font-display text-2xl font-bold text-foreground">
-                  {document.filename}
-                </h1>
-                <p className="text-muted-foreground">
-                  Uploaded {new Date(document.created_at).toLocaleDateString()}
-                  {document.page_count && ` • ${document.page_count} pages`}
-                </p>
-              </div>
+            <div>
+              <h1 className="text-2xl font-semibold text-foreground">
+                {document.filename}
+              </h1>
+              <p className="mt-1 text-muted-foreground">
+                Uploaded {new Date(document.created_at).toLocaleDateString()}
+                {document.page_count && ` · ${document.page_count} pages`}
+              </p>
             </div>
             
-          <Button 
-            variant="outline" 
-            className="gap-2"
-            onClick={handleReprocess}
-            disabled={reprocessing}
-          >
-            {reprocessing ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <RefreshCw className="h-4 w-4" />
-            )}
-            Reprocess
-          </Button>
+            <Button 
+              variant="outline" 
+              size="sm"
+              onClick={handleReprocess}
+              disabled={reprocessing}
+            >
+              {reprocessing ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                'Reprocess'
+              )}
+            </Button>
           </div>
-        </motion.div>
+        </div>
 
         {/* Status Banner */}
         {document.status !== 'ready' && (
-          <motion.div 
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className={`p-4 rounded-xl mb-8 ${
-              document.status === 'processing' ? 'bg-warning/10 border border-warning/20' :
-              document.status === 'failed' ? 'bg-destructive/10 border border-destructive/20' :
-              'bg-muted'
-            }`}
-          >
+          <div className={`p-4 rounded-lg mb-8 ${
+            document.status === 'processing' ? 'bg-warning/10 border border-warning/20' :
+            document.status === 'failed' ? 'bg-destructive/10 border border-destructive/20' :
+            'bg-muted'
+          }`}>
             <div className="flex items-center gap-3">
               {document.status === 'processing' ? (
                 <>
-                  <Loader2 className="h-5 w-5 animate-spin text-warning" />
+                  <Loader2 className="h-4 w-4 animate-spin text-warning" />
                   <div>
                     <div className="font-medium text-foreground">Processing document...</div>
                     <div className="text-sm text-muted-foreground">
-                      AI is extracting knowledge from your PDF. This may take a minute.
+                      Extracting knowledge from your PDF.
                     </div>
                   </div>
                 </>
               ) : document.status === 'failed' ? (
-                <>
-                  <AlertCircle className="h-5 w-5 text-destructive" />
-                  <div>
-                    <div className="font-medium text-foreground">Processing failed</div>
-                    <div className="text-sm text-muted-foreground">
-                      {document.error_message || 'An error occurred. Try reprocessing the document.'}
-                    </div>
+                <div>
+                  <div className="font-medium text-foreground">Processing failed</div>
+                  <div className="text-sm text-muted-foreground">
+                    {document.error_message || 'An error occurred. Try reprocessing.'}
                   </div>
-                </>
+                </div>
               ) : null}
             </div>
-          </motion.div>
+          </div>
         )}
 
-        <div className="grid lg:grid-cols-3 gap-6">
-          {/* Knowledge Units */}
-          <motion.div 
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="lg:col-span-2 space-y-4"
-          >
-            <div className="flex items-center gap-2">
-              <Brain className="h-5 w-5 text-accent" />
-              <h2 className="font-display text-lg font-semibold text-foreground">
-                Extracted Knowledge ({knowledgeUnits.length})
-              </h2>
+        {/* Divider */}
+        <div className="border-t mb-8" />
+
+        {/* Quiz Generation */}
+        <div className="mb-12">
+          <h2 className="font-semibold text-foreground mb-4">
+            Generate Quiz
+          </h2>
+
+          {/* Mode Selection */}
+          <div className="mb-6">
+            <p className="text-sm text-muted-foreground mb-3">Select Mode</p>
+            <div className="space-y-3">
+              <label className="flex items-start gap-3 cursor-pointer">
+                <input
+                  type="radio"
+                  name="quizMode"
+                  checked={quizMode === 'exam'}
+                  onChange={() => setQuizMode('exam')}
+                  className="mt-1"
+                />
+                <div>
+                  <div className="font-medium text-foreground">With Time — Exam Mode</div>
+                  <div className="text-sm text-muted-foreground">
+                    Timed quiz with analysis after completion
+                  </div>
+                </div>
+              </label>
+
+              <label className="flex items-start gap-3 cursor-pointer">
+                <input
+                  type="radio"
+                  name="quizMode"
+                  checked={quizMode === 'practice'}
+                  onChange={() => setQuizMode('practice')}
+                  className="mt-1"
+                />
+                <div>
+                  <div className="font-medium text-foreground">Without Time — Practice Mode</div>
+                  <div className="text-sm text-muted-foreground">
+                    Learn at your pace with immediate feedback
+                  </div>
+                </div>
+              </label>
             </div>
+          </div>
 
-            {knowledgeUnits.length === 0 ? (
-              <div className="glass-card rounded-xl p-8 text-center">
-                <Brain className="h-12 w-12 text-muted-foreground/50 mx-auto mb-3" />
-                <p className="text-muted-foreground">
-                  {document.status === 'processing' 
-                    ? 'Processing your document...' 
-                    : 'No knowledge extracted yet. Try reprocessing.'}
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {knowledgeUnits.map((ku, index) => (
-                  <motion.div 
-                    key={ku.id}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.05 }}
-                    className="glass-card rounded-xl p-5"
+          {/* Time Limit */}
+          {quizMode === 'exam' && (
+            <div className="mb-6">
+              <p className="text-sm text-muted-foreground mb-3">Time Limit (minutes)</p>
+              <div className="flex flex-wrap gap-2">
+                {[10, 15, 20, 30, 45, 60].map((mins) => (
+                  <button
+                    key={mins}
+                    onClick={() => setTimeLimit(mins)}
+                    className={`px-4 py-2 rounded text-sm transition-colors ${
+                      timeLimit === mins
+                        ? 'bg-foreground text-background'
+                        : 'bg-muted text-muted-foreground hover:bg-muted/80'
+                    }`}
                   >
-                    <div className="flex items-start justify-between mb-3">
-                      <h3 className="font-display text-lg font-semibold text-foreground">
-                        {ku.topic}
-                      </h3>
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                        ku.difficulty === 'easy' ? 'bg-success/10 text-success' :
-                        ku.difficulty === 'medium' ? 'bg-warning/10 text-warning' :
-                        'bg-destructive/10 text-destructive'
-                      }`}>
-                        {ku.difficulty}
-                      </span>
-                    </div>
-
-                    {ku.concepts.length > 0 && (
-                      <div className="mb-3">
-                        <div className="text-sm font-medium text-muted-foreground mb-1">Key Concepts</div>
-                        <div className="flex flex-wrap gap-2">
-                          {ku.concepts.slice(0, 5).map((concept, i) => (
-                            <span key={i} className="px-2 py-1 rounded-md bg-accent/10 text-accent text-sm">
-                              {String(concept)}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    {ku.facts.length > 0 && (
-                      <div>
-                        <div className="text-sm font-medium text-muted-foreground mb-1">Key Facts</div>
-                        <ul className="text-sm text-foreground space-y-1">
-                          {ku.facts.slice(0, 3).map((fact, i) => (
-                            <li key={i} className="flex items-start gap-2">
-                              <span className="text-accent mt-1">•</span>
-                              {String(fact)}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                  </motion.div>
+                    {mins}
+                  </button>
                 ))}
               </div>
-            )}
-          </motion.div>
+            </div>
+          )}
 
-          {/* Quiz Generation & List */}
-          <motion.div 
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="space-y-6"
+          <Button
+            onClick={handleGenerateQuiz}
+            disabled={generating || knowledgeUnits.length === 0}
           >
-            {/* Mode Selector */}
-            <QuizModeSelector
-              mode={quizMode}
-              onModeChange={setQuizMode}
-              timeLimit={timeLimit}
-              onTimeLimitChange={setTimeLimit}
-              onGenerate={handleGenerateQuiz}
-              generating={generating}
-              disabled={knowledgeUnits.length === 0}
-            />
+            {generating ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                Generating...
+              </>
+            ) : (
+              'Generate Quiz'
+            )}
+          </Button>
+        </div>
 
-            {/* Existing Quizzes */}
-            {quizzes.length > 0 && (
-              <div>
-                <div className="flex items-center gap-2 mb-4">
-                  <BookOpen className="h-5 w-5 text-accent" />
-                  <h2 className="font-display text-lg font-semibold text-foreground">
-                    Previous Quizzes ({quizzes.length})
-                  </h2>
-                </div>
-                <div className="space-y-3">
-                  {quizzes.map((quiz) => (
-                    <Link 
-                      key={quiz.id} 
-                      to={`/quiz/${quiz.id}`}
-                      className="block glass-card rounded-xl p-4 hover:border-accent/50 transition-colors"
-                    >
-                      <div className="flex items-center justify-between mb-1">
-                        <div className="font-medium text-foreground">
-                          {quiz.title}
-                        </div>
-                        {quiz.time_limit_minutes && (
-                          <span className="text-xs px-2 py-1 rounded-full bg-warning/10 text-warning">
-                            {quiz.time_limit_minutes} min
+        {/* Divider */}
+        <div className="border-t mb-8" />
+
+        {/* Extracted Knowledge */}
+        <div className="mb-12">
+          <h2 className="font-semibold text-foreground mb-4">
+            Extracted Knowledge ({knowledgeUnits.length})
+          </h2>
+
+          {knowledgeUnits.length === 0 ? (
+            <div className="text-center py-12 border rounded-lg">
+              <p className="text-muted-foreground">
+                {document.status === 'processing' 
+                  ? 'Processing your document...' 
+                  : 'No knowledge extracted yet. Try reprocessing.'}
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {knowledgeUnits.map((ku) => (
+                <div 
+                  key={ku.id}
+                  className="border rounded-lg p-4"
+                >
+                  <div className="flex items-start justify-between mb-3">
+                    <h3 className="font-medium text-foreground">
+                      {ku.topic}
+                    </h3>
+                    <span className={`text-xs px-2 py-1 rounded ${
+                      ku.difficulty === 'easy' ? 'bg-success/10 text-success' :
+                      ku.difficulty === 'medium' ? 'bg-warning/10 text-warning' :
+                      'bg-destructive/10 text-destructive'
+                    }`}>
+                      {ku.difficulty}
+                    </span>
+                  </div>
+
+                  {ku.concepts.length > 0 && (
+                    <div className="mb-3">
+                      <div className="text-sm text-muted-foreground mb-1">Key Concepts</div>
+                      <div className="flex flex-wrap gap-2">
+                        {ku.concepts.slice(0, 5).map((concept, i) => (
+                          <span key={i} className="px-2 py-1 rounded bg-muted text-sm text-foreground">
+                            {String(concept)}
                           </span>
-                        )}
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {ku.facts.length > 0 && (
+                    <div>
+                      <div className="text-sm text-muted-foreground mb-1">Key Facts</div>
+                      <ul className="text-sm text-foreground space-y-1">
+                        {ku.facts.slice(0, 3).map((fact, i) => (
+                          <li key={i}>• {String(fact)}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Previous Quizzes */}
+        {quizzes.length > 0 && (
+          <>
+            <div className="border-t mb-8" />
+            <div>
+              <h2 className="font-semibold text-foreground mb-4">
+                Previous Quizzes ({quizzes.length})
+              </h2>
+              <div className="divide-y border rounded-lg">
+                {quizzes.map((quiz) => (
+                  <Link 
+                    key={quiz.id} 
+                    to={`/quiz/${quiz.id}`}
+                    className="flex items-center justify-between p-4 hover:bg-muted/50 transition-colors"
+                  >
+                    <div>
+                      <div className="font-medium text-foreground">
+                        {quiz.title}
                       </div>
                       <div className="text-sm text-muted-foreground">
                         {quiz.question_count} questions
                       </div>
-                    </Link>
-                  ))}
-                </div>
+                    </div>
+                    {quiz.time_limit_minutes && (
+                      <span className="text-xs text-muted-foreground">
+                        {quiz.time_limit_minutes} min
+                      </span>
+                    )}
+                  </Link>
+                ))}
               </div>
-            )}
-          </motion.div>
-        </div>
+            </div>
+          </>
+        )}
       </div>
     </Layout>
   );

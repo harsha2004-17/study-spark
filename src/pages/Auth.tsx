@@ -1,8 +1,7 @@
 import { useState, useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { z } from 'zod';
-import { Eye, EyeOff, Mail, Lock, GraduationCap, ArrowRight } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -37,7 +36,6 @@ export default function Auth() {
     e.preventDefault();
     setErrors({});
 
-    // Validate
     const result = authSchema.safeParse({ email, password });
     if (!result.success) {
       const fieldErrors: { email?: string; password?: string } = {};
@@ -64,7 +62,7 @@ export default function Auth() {
         });
       } else {
         toast({
-          title: isSignUp ? 'Account created!' : 'Welcome back!',
+          title: isSignUp ? 'Account created' : 'Welcome back',
           description: isSignUp 
             ? 'Your account has been created successfully.' 
             : 'You have been signed in successfully.',
@@ -84,20 +82,13 @@ export default function Auth() {
 
   return (
     <div className="min-h-screen flex items-center justify-center px-4 py-12 bg-background">
-      <div className="absolute inset-0 hero-section opacity-50" />
-      
-      <motion.div 
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="relative z-10 w-full max-w-md"
-      >
-        {/* Logo */}
+      <div className="w-full max-w-sm">
+        {/* Header */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center h-16 w-16 rounded-2xl bg-accent text-accent-foreground mb-4 shadow-glow">
-            <GraduationCap className="h-8 w-8" />
-          </div>
-          <h1 className="font-display text-3xl font-bold text-foreground">
+          <Link to="/" className="text-lg font-semibold text-foreground">
+            QuizForge
+          </Link>
+          <h1 className="mt-6 text-2xl font-semibold text-foreground">
             {isSignUp ? 'Create your account' : 'Welcome back'}
           </h1>
           <p className="mt-2 text-muted-foreground">
@@ -107,23 +98,19 @@ export default function Auth() {
           </p>
         </div>
 
-        {/* Auth Form */}
-        <div className="glass-card rounded-2xl p-8">
-          <form onSubmit={handleSubmit} className="space-y-5">
+        {/* Form */}
+        <div className="border rounded-lg p-6">
+          <form onSubmit={handleSubmit} className="space-y-4">
             {/* Email */}
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="you@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="pl-10"
-                />
-              </div>
+              <Input
+                id="email"
+                type="email"
+                placeholder="you@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
               {errors.email && (
                 <p className="text-sm text-destructive">{errors.email}</p>
               )}
@@ -133,14 +120,13 @@ export default function Auth() {
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                   id="password"
                   type={showPassword ? 'text' : 'password'}
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="pl-10 pr-10"
+                  className="pr-10"
                 />
                 <button
                   type="button"
@@ -158,19 +144,10 @@ export default function Auth() {
             {/* Submit */}
             <Button 
               type="submit" 
-              variant="accent" 
-              size="lg" 
-              className="w-full gap-2"
+              className="w-full"
               disabled={loading}
             >
-              {loading ? (
-                <span className="animate-pulse">Processing...</span>
-              ) : (
-                <>
-                  {isSignUp ? 'Create Account' : 'Sign In'}
-                  <ArrowRight className="h-4 w-4" />
-                </>
-              )}
+              {loading ? 'Processing...' : (isSignUp ? 'Create Account' : 'Sign In')}
             </Button>
           </form>
 
@@ -182,13 +159,13 @@ export default function Auth() {
             <button
               type="button"
               onClick={() => setIsSignUp(!isSignUp)}
-              className="font-medium text-accent hover:underline"
+              className="font-medium text-foreground hover:underline"
             >
               {isSignUp ? 'Sign in' : 'Sign up'}
             </button>
           </div>
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 }
