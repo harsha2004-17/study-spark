@@ -1,8 +1,7 @@
 import { useCallback, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { useDropzone } from 'react-dropzone';
-import { Upload as UploadIcon, FileText, X, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
+import { X, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Layout } from '@/components/layout/Layout';
 import { useAuth } from '@/hooks/useAuth';
@@ -42,15 +41,12 @@ export default function UploadPage() {
 
     setFiles(prev => [...prev, ...newFiles]);
 
-    // Upload each file
     for (const uploadFile of newFiles) {
       try {
-        // Update progress
         setFiles(prev => prev.map(f => 
           f.id === uploadFile.id ? { ...f, progress: 30 } : f
         ));
 
-        // Upload to storage
         const filePath = `${user.id}/${Date.now()}-${uploadFile.file.name}`;
         const { error: uploadError } = await supabase.storage
           .from('documents')
@@ -62,7 +58,6 @@ export default function UploadPage() {
           f.id === uploadFile.id ? { ...f, progress: 60 } : f
         ));
 
-        // Create document record
         const { data: docData, error: docError } = await supabase
           .from('documents')
           .insert({
@@ -81,14 +76,12 @@ export default function UploadPage() {
           f.id === uploadFile.id ? { ...f, progress: 80, documentId: docData.id } : f
         ));
 
-        // Call processing edge function
         const { error: processError } = await supabase.functions.invoke('process-document', {
           body: { documentId: docData.id },
         });
 
         if (processError) {
           console.error('Processing error:', processError);
-          // Don't throw, document can still be viewed
         }
 
         setFiles(prev => prev.map(f => 
@@ -96,7 +89,7 @@ export default function UploadPage() {
         ));
 
         toast({
-          title: 'Document uploaded!',
+          title: 'Document uploaded',
           description: `${uploadFile.file.name} is being processed.`,
         });
 
@@ -124,7 +117,7 @@ export default function UploadPage() {
     accept: {
       'application/pdf': ['.pdf'],
     },
-    maxSize: 50 * 1024 * 1024, // 50MB
+    maxSize: 50 * 1024 * 1024,
   });
 
   const removeFile = (id: string) => {
@@ -139,7 +132,7 @@ export default function UploadPage() {
     return (
       <Layout>
         <div className="flex items-center justify-center min-h-[60vh]">
-          <div className="animate-pulse text-muted-foreground">Loading...</div>
+          <div className="text-muted-foreground">Loading...</div>
         </div>
       </Layout>
     );
@@ -147,84 +140,50 @@ export default function UploadPage() {
 
   return (
     <Layout>
-      <div className="container mx-auto px-4 py-8 max-w-4xl">
-        <motion.div 
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-8"
-        >
-          <h1 className="font-display text-3xl font-bold text-foreground">
+      <div className="container mx-auto px-4 py-12 max-w-2xl">
+        {/* Header */}
+        <div className="mb-8">
+          <h1 className="text-2xl font-semibold text-foreground">
             Upload Document
           </h1>
           <p className="mt-1 text-muted-foreground">
             Upload a PDF to extract knowledge and generate quizzes
           </p>
-        </motion.div>
+        </div>
 
         {/* Dropzone */}
-        <motion.div 
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
+        <div
+          {...getRootProps()}
+          className={`upload-zone cursor-pointer p-12 text-center ${
+            isDragActive ? 'active' : ''
+          }`}
         >
-          <div
-            {...getRootProps()}
-            className={`upload-zone cursor-pointer p-12 text-center ${
-              isDragActive ? 'active' : ''
-            }`}
-          >
-            <input {...getInputProps()} />
-            <div className="flex flex-col items-center">
-              <div className={`h-16 w-16 rounded-2xl flex items-center justify-center mb-4 transition-colors ${
-                isDragActive ? 'bg-accent text-accent-foreground' : 'bg-secondary text-muted-foreground'
-              }`}>
-                <UploadIcon className="h-8 w-8" />
-              </div>
-              <h3 className="font-display text-xl font-semibold text-foreground mb-2">
-                {isDragActive ? 'Drop your PDF here' : 'Drag & drop your PDF'}
-              </h3>
-              <p className="text-muted-foreground mb-4">
-                or click to browse files
-              </p>
-              <p className="text-sm text-muted-foreground">
-                Maximum file size: 50MB
-              </p>
-            </div>
+          <input {...getInputProps()} />
+          <div>
+            <p className="text-foreground mb-2">
+              {isDragActive ? 'Drop your PDF here' : 'Drag & drop your PDF here'}
+            </p>
+            <p className="text-sm text-muted-foreground mb-4">
+              or click to browse files
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Maximum file size: 50MB
+            </p>
           </div>
-        </motion.div>
+        </div>
 
         {/* File List */}
         {files.length > 0 && (
-          <motion.div 
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mt-8 space-y-4"
-          >
-            <h2 className="font-display text-lg font-semibold text-foreground">
+          <div className="mt-8">
+            <h2 className="font-medium text-foreground mb-4">
               Uploaded Files
             </h2>
-            <div className="space-y-3">
+            <div className="divide-y border rounded-lg">
               {files.map((file) => (
                 <div 
                   key={file.id}
-                  className="flex items-center gap-4 p-4 rounded-xl bg-card border border-border"
+                  className="flex items-center gap-4 p-4"
                 >
-                  <div className={`h-10 w-10 rounded-lg flex items-center justify-center ${
-                    file.status === 'ready' ? 'bg-success/10 text-success' :
-                    file.status === 'error' ? 'bg-destructive/10 text-destructive' :
-                    'bg-accent/10 text-accent'
-                  }`}>
-                    {file.status === 'ready' ? (
-                      <CheckCircle2 className="h-5 w-5" />
-                    ) : file.status === 'error' ? (
-                      <AlertCircle className="h-5 w-5" />
-                    ) : file.status === 'uploading' || file.status === 'processing' ? (
-                      <Loader2 className="h-5 w-5 animate-spin" />
-                    ) : (
-                      <FileText className="h-5 w-5" />
-                    )}
-                  </div>
-                  
                   <div className="flex-1 min-w-0">
                     <div className="font-medium text-foreground truncate">
                       {file.file.name}
@@ -237,9 +196,9 @@ export default function UploadPage() {
                     </div>
                     
                     {(file.status === 'uploading' || file.status === 'processing') && (
-                      <div className="mt-2 h-1.5 rounded-full bg-secondary overflow-hidden">
+                      <div className="mt-2 h-1 rounded-full bg-muted overflow-hidden">
                         <div 
-                          className="h-full bg-accent transition-all duration-300"
+                          className="h-full bg-foreground transition-all duration-300"
                           style={{ width: `${file.progress}%` }}
                         />
                       </div>
@@ -247,9 +206,11 @@ export default function UploadPage() {
                   </div>
                   
                   <div className="flex items-center gap-2">
+                    {file.status === 'uploading' || file.status === 'processing' ? (
+                      <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                    ) : null}
                     {file.status === 'ready' && file.documentId && (
                       <Button 
-                        variant="accent" 
                         size="sm"
                         onClick={() => viewDocument(file.documentId!)}
                       >
@@ -258,7 +219,7 @@ export default function UploadPage() {
                     )}
                     <Button 
                       variant="ghost" 
-                      size="icon"
+                      size="sm"
                       onClick={() => removeFile(file.id)}
                     >
                       <X className="h-4 w-4" />
@@ -267,7 +228,7 @@ export default function UploadPage() {
                 </div>
               ))}
             </div>
-          </motion.div>
+          </div>
         )}
       </div>
     </Layout>

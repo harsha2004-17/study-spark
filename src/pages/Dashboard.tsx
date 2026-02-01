@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { Upload, FileText, BookOpen, Target, TrendingUp, Plus, ArrowRight, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Layout } from '@/components/layout/Layout';
 import { useAuth } from '@/hooks/useAuth';
@@ -41,17 +39,17 @@ export default function Dashboard() {
           .from('documents')
           .select('*')
           .order('created_at', { ascending: false })
-          .limit(5),
+          .limit(10),
         supabase
           .from('quizzes')
           .select('*')
           .order('created_at', { ascending: false })
-          .limit(5),
+          .limit(10),
         supabase
           .from('quiz_attempts')
           .select('id, score, total_questions')
           .order('started_at', { ascending: false })
-          .limit(5),
+          .limit(10),
       ]);
 
       if (docsRes.data) setDocuments(docsRes.data as Document[]);
@@ -73,38 +71,11 @@ export default function Dashboard() {
     return `${Math.round(totalPercentage / completedAttempts.length)}%`;
   };
 
-  const stats = [
-    { 
-      icon: FileText, 
-      label: 'Documents', 
-      value: documents.length,
-      color: 'bg-blue-500/10 text-blue-600' 
-    },
-    { 
-      icon: BookOpen, 
-      label: 'Quizzes', 
-      value: quizzes.length,
-      color: 'bg-accent/10 text-accent' 
-    },
-    { 
-      icon: Target, 
-      label: 'Attempts', 
-      value: attempts.length,
-      color: 'bg-success/10 text-success' 
-    },
-    { 
-      icon: TrendingUp, 
-      label: 'Avg Score', 
-      value: calculateAvgScore(),
-      color: 'bg-warning/10 text-warning' 
-    },
-  ];
-
   if (loading) {
     return (
       <Layout>
         <div className="flex items-center justify-center min-h-[60vh]">
-          <div className="animate-pulse text-muted-foreground">Loading...</div>
+          <div className="text-muted-foreground">Loading...</div>
         </div>
       </Layout>
     );
@@ -112,196 +83,143 @@ export default function Dashboard() {
 
   return (
     <Layout>
-      <div className="container mx-auto px-4 py-8">
-        {/* Welcome Header */}
-        <motion.div 
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-8"
-        >
-          <h1 className="font-display text-3xl font-bold text-foreground">
-            Welcome back!
+      <div className="container mx-auto px-4 py-12">
+        {/* Header */}
+        <div className="mb-12">
+          <h1 className="text-2xl font-semibold text-foreground">
+            Dashboard
           </h1>
           <p className="mt-1 text-muted-foreground">
-            Here's an overview of your learning progress
+            Overview of your learning progress
           </p>
-        </motion.div>
+        </div>
 
-        {/* Stats Grid */}
-        <motion.div 
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8"
-        >
-          {stats.map((stat) => (
-            <div 
-              key={stat.label}
-              className="stat-card"
-            >
-              <div className={`inline-flex h-10 w-10 items-center justify-center rounded-lg ${stat.color}`}>
-                <stat.icon className="h-5 w-5" />
-              </div>
-              <div className="mt-3">
-                <div className="text-2xl font-bold text-foreground">{stat.value}</div>
-                <div className="text-sm text-muted-foreground">{stat.label}</div>
-              </div>
-            </div>
-          ))}
-        </motion.div>
+        {/* Stats */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-border rounded-lg overflow-hidden mb-12">
+          <div className="bg-background p-6">
+            <div className="text-2xl font-semibold text-foreground">{documents.length}</div>
+            <div className="text-sm text-muted-foreground">Documents</div>
+          </div>
+          <div className="bg-background p-6">
+            <div className="text-2xl font-semibold text-foreground">{quizzes.length}</div>
+            <div className="text-sm text-muted-foreground">Quizzes</div>
+          </div>
+          <div className="bg-background p-6">
+            <div className="text-2xl font-semibold text-foreground">{attempts.length}</div>
+            <div className="text-sm text-muted-foreground">Attempts</div>
+          </div>
+          <div className="bg-background p-6">
+            <div className="text-2xl font-semibold text-foreground">{calculateAvgScore()}</div>
+            <div className="text-sm text-muted-foreground">Avg Score</div>
+          </div>
+        </div>
 
         {/* Quick Actions */}
-        <motion.div 
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="glass-card rounded-2xl p-6 mb-8"
-        >
-          <h2 className="font-display text-lg font-semibold text-foreground mb-4">
-            Quick Actions
-          </h2>
+        <div className="mb-12">
           <div className="flex flex-wrap gap-3">
             <Link to="/upload">
-              <Button variant="accent" className="gap-2">
-                <Upload className="h-4 w-4" />
-                Upload PDF
-              </Button>
+              <Button>Upload PDF</Button>
             </Link>
             {documents.length > 0 && (
               <Link to={`/document/${documents[0].id}`}>
-                <Button variant="outline" className="gap-2">
-                  <Plus className="h-4 w-4" />
-                  Generate Quiz
-                </Button>
-              </Link>
-            )}
-            {quizzes.length > 0 && (
-              <Link to={`/quiz/${quizzes[0].id}`}>
-                <Button variant="secondary" className="gap-2">
-                  <BookOpen className="h-4 w-4" />
-                  Continue Quiz
-                </Button>
+                <Button variant="outline">Generate Quiz</Button>
               </Link>
             )}
           </div>
-        </motion.div>
+        </div>
 
-        {/* Recent Activity Grid */}
-        <div className="grid lg:grid-cols-2 gap-6">
+        {/* Divider */}
+        <div className="border-t mb-12" />
+
+        {/* Two Column Layout */}
+        <div className="grid lg:grid-cols-2 gap-12">
           {/* Recent Documents */}
-          <motion.div 
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-            className="glass-card rounded-2xl p-6"
-          >
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="font-display text-lg font-semibold text-foreground">
+          <div>
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="font-semibold text-foreground">
                 Recent Documents
               </h2>
-              <Link to="/upload">
-                <Button variant="ghost" size="sm" className="gap-1 text-accent">
-                  View All <ArrowRight className="h-4 w-4" />
-                </Button>
+              <Link to="/upload" className="text-sm text-muted-foreground hover:text-foreground">
+                View all
               </Link>
             </div>
 
             {dataLoading ? (
               <div className="space-y-3">
                 {[1, 2, 3].map((i) => (
-                  <div key={i} className="h-16 rounded-lg bg-muted animate-pulse" />
+                  <div key={i} className="h-12 rounded bg-muted animate-pulse" />
                 ))}
               </div>
             ) : documents.length === 0 ? (
-              <div className="text-center py-8">
-                <FileText className="h-12 w-12 text-muted-foreground/50 mx-auto mb-3" />
-                <p className="text-muted-foreground">No documents yet</p>
-                <Link to="/upload" className="mt-3 inline-block">
-                  <Button variant="accent" size="sm" className="gap-2">
-                    <Upload className="h-4 w-4" />
-                    Upload your first PDF
-                  </Button>
+              <div className="text-center py-12 border rounded-lg">
+                <p className="text-muted-foreground mb-4">No documents yet</p>
+                <Link to="/upload">
+                  <Button size="sm">Upload your first PDF</Button>
                 </Link>
               </div>
             ) : (
-              <div className="space-y-3">
-                {documents.map((doc) => (
+              <div className="divide-y border rounded-lg">
+                {documents.slice(0, 5).map((doc) => (
                   <Link 
                     key={doc.id} 
                     to={`/document/${doc.id}`}
-                    className="flex items-center gap-4 p-3 rounded-lg hover:bg-secondary/50 transition-colors group"
+                    className="flex items-center justify-between p-4 hover:bg-muted/50 transition-colors"
                   >
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent/10 text-accent">
-                      <FileText className="h-5 w-5" />
-                    </div>
-                    <div className="flex-1 min-w-0">
+                    <div className="min-w-0 flex-1">
                       <div className="font-medium text-foreground truncate">
                         {doc.filename}
                       </div>
-                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <Clock className="h-3 w-3" />
+                      <div className="text-sm text-muted-foreground">
                         {new Date(doc.created_at).toLocaleDateString()}
-                        <span className={`px-2 py-0.5 rounded-full text-xs ${
-                          doc.status === 'ready' ? 'bg-success/10 text-success' :
-                          doc.status === 'processing' ? 'bg-warning/10 text-warning' :
-                          doc.status === 'failed' ? 'bg-destructive/10 text-destructive' :
-                          'bg-muted text-muted-foreground'
-                        }`}>
-                          {doc.status}
-                        </span>
                       </div>
                     </div>
-                    <ArrowRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                    <span className={`ml-4 text-xs px-2 py-1 rounded ${
+                      doc.status === 'ready' ? 'bg-success/10 text-success' :
+                      doc.status === 'processing' ? 'bg-warning/10 text-warning' :
+                      doc.status === 'failed' ? 'bg-destructive/10 text-destructive' :
+                      'bg-muted text-muted-foreground'
+                    }`}>
+                      {doc.status}
+                    </span>
                   </Link>
                 ))}
               </div>
             )}
-          </motion.div>
+          </div>
 
           {/* Recent Quizzes */}
-          <motion.div 
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4 }}
-            className="glass-card rounded-2xl p-6"
-          >
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="font-display text-lg font-semibold text-foreground">
+          <div>
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="font-semibold text-foreground">
                 Recent Quizzes
               </h2>
-              <Link to="/quizzes">
-                <Button variant="ghost" size="sm" className="gap-1 text-accent">
-                  View All <ArrowRight className="h-4 w-4" />
-                </Button>
+              <Link to="/quizzes" className="text-sm text-muted-foreground hover:text-foreground">
+                View all
               </Link>
             </div>
 
             {dataLoading ? (
               <div className="space-y-3">
                 {[1, 2, 3].map((i) => (
-                  <div key={i} className="h-16 rounded-lg bg-muted animate-pulse" />
+                  <div key={i} className="h-12 rounded bg-muted animate-pulse" />
                 ))}
               </div>
             ) : quizzes.length === 0 ? (
-              <div className="text-center py-8">
-                <BookOpen className="h-12 w-12 text-muted-foreground/50 mx-auto mb-3" />
+              <div className="text-center py-12 border rounded-lg">
                 <p className="text-muted-foreground">No quizzes yet</p>
                 <p className="text-sm text-muted-foreground mt-1">
                   Upload a PDF to generate your first quiz
                 </p>
               </div>
             ) : (
-              <div className="space-y-3">
-                {quizzes.map((quiz) => (
+              <div className="divide-y border rounded-lg">
+                {quizzes.slice(0, 5).map((quiz) => (
                   <Link 
                     key={quiz.id} 
                     to={`/quiz/${quiz.id}`}
-                    className="flex items-center gap-4 p-3 rounded-lg hover:bg-secondary/50 transition-colors group"
+                    className="flex items-center justify-between p-4 hover:bg-muted/50 transition-colors"
                   >
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent/10 text-accent">
-                      <BookOpen className="h-5 w-5" />
-                    </div>
-                    <div className="flex-1 min-w-0">
+                    <div className="min-w-0 flex-1">
                       <div className="font-medium text-foreground truncate">
                         {quiz.title}
                       </div>
@@ -309,12 +227,16 @@ export default function Dashboard() {
                         {quiz.question_count} questions
                       </div>
                     </div>
-                    <ArrowRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                    {quiz.time_limit_minutes && (
+                      <span className="ml-4 text-xs text-muted-foreground">
+                        {quiz.time_limit_minutes} min
+                      </span>
+                    )}
                   </Link>
                 ))}
               </div>
             )}
-          </motion.div>
+          </div>
         </div>
       </div>
     </Layout>

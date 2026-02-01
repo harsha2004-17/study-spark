@@ -1,7 +1,6 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, ArrowRight, CheckCircle2, XCircle, Clock, BookOpen, Loader2, AlertCircle } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Layout } from '@/components/layout/Layout';
 import { useAuth } from '@/hooks/useAuth';
@@ -167,7 +166,6 @@ export default function QuizTaking() {
       practiceAnswered: { ...prev.practiceAnswered, [currentQuestion.id]: true },
     }));
 
-    // Fetch AI explanation
     fetchExplanation(currentQuestion, userAnswer);
   }, [questions, state.currentIndex, state.answers, state.practiceAnswered]);
 
@@ -197,7 +195,6 @@ export default function QuizTaking() {
 
     setSubmitting(true);
     
-    // Calculate time taken
     if (startTimeRef.current) {
       const endTime = new Date();
       const diffMs = endTime.getTime() - startTimeRef.current.getTime();
@@ -222,11 +219,10 @@ export default function QuizTaking() {
         feedback: data.feedback as QuizFeedback,
       }));
       
-      // Reset to summary view for exam mode
       setResultsView('summary');
 
       toast({
-        title: 'Quiz submitted!',
+        title: 'Quiz submitted',
         description: `You scored ${data.feedback.score} out of ${data.feedback.total}`,
       });
     } catch (error) {
@@ -245,7 +241,7 @@ export default function QuizTaking() {
     return (
       <Layout>
         <div className="flex items-center justify-center min-h-[60vh]">
-          <Loader2 className="h-8 w-8 animate-spin text-accent" />
+          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
         </div>
       </Layout>
     );
@@ -254,33 +250,32 @@ export default function QuizTaking() {
   if (!quiz || questions.length === 0) {
     return (
       <Layout>
-        <div className="container mx-auto px-4 py-8 text-center">
-          <AlertCircle className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-          <h1 className="font-display text-2xl font-bold text-foreground mb-2">
+        <div className="container mx-auto px-4 py-12 text-center">
+          <h1 className="text-xl font-semibold text-foreground mb-2">
             Quiz not found
           </h1>
-          <p className="text-muted-foreground mb-4">
+          <p className="text-muted-foreground mb-6">
             This quiz may not exist or has no questions.
           </p>
           <Link to="/dashboard">
-            <Button variant="accent">Go to Dashboard</Button>
+            <Button>Go to Dashboard</Button>
           </Link>
         </div>
       </Layout>
     );
   }
 
-  // Results View - Different for Exam vs Practice mode
+  // Results View
   if (state.submitted && state.feedback) {
     const { feedback } = state;
     const percentage = Math.round((feedback.score / feedback.total) * 100);
     const isExamMode = quiz.mode === 'exam';
 
-    // Exam Mode: Two-step flow (Summary → Analysis)
+    // Exam Mode: Two-step flow
     if (isExamMode) {
       return (
         <Layout>
-          <div className="container mx-auto px-4 py-8">
+          <div className="container mx-auto px-4 py-12">
             {resultsView === 'summary' ? (
               <ExamResultsSummary
                 score={feedback.score}
@@ -304,27 +299,19 @@ export default function QuizTaking() {
       );
     }
 
-    // Practice Mode: Original detailed view (unchanged)
+    // Practice Mode: Original view
     return (
       <Layout>
-        <div className="container mx-auto px-4 py-8 max-w-3xl">
-          <motion.div 
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="glass-card rounded-2xl p-8 text-center mb-8"
-          >
-            <div className={`inline-flex h-20 w-20 items-center justify-center rounded-full mb-4 ${
-              percentage >= 70 ? 'bg-success/10 text-success' :
-              percentage >= 50 ? 'bg-warning/10 text-warning' :
-              'bg-destructive/10 text-destructive'
-            }`}>
-              <span className="font-display text-3xl font-bold">{percentage}%</span>
+        <div className="container mx-auto px-4 py-12 max-w-2xl">
+          <div className="border rounded-lg p-8 text-center mb-8">
+            <div className="text-4xl font-semibold text-foreground mb-2">
+              {percentage}%
             </div>
             
-            <h1 className="font-display text-2xl font-bold text-foreground mb-2">
+            <h1 className="text-xl font-semibold text-foreground mb-2">
               {percentage >= 70 ? 'Great job!' : percentage >= 50 ? 'Good effort!' : 'Keep learning!'}
             </h1>
-            <p className="text-muted-foreground mb-4">
+            <p className="text-muted-foreground mb-6">
               You scored {feedback.score} out of {feedback.total} questions correctly
             </p>
 
@@ -333,40 +320,30 @@ export default function QuizTaking() {
                 <Button variant="outline">Review Document</Button>
               </Link>
               <Link to="/dashboard">
-                <Button variant="accent">Back to Dashboard</Button>
+                <Button>Back to Dashboard</Button>
               </Link>
             </div>
-          </motion.div>
+          </div>
 
           {/* Suggestions */}
           {feedback.suggestions.length > 0 && (
-            <motion.div 
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-              className="glass-card rounded-xl p-6 mb-6"
-            >
-              <h2 className="font-display text-lg font-semibold text-foreground mb-3">
+            <div className="border rounded-lg p-6 mb-6">
+              <h2 className="font-semibold text-foreground mb-3">
                 Improvement Suggestions
               </h2>
               <ul className="space-y-2">
                 {feedback.suggestions.map((suggestion, i) => (
-                  <li key={i} className="flex items-start gap-2 text-muted-foreground">
-                    <span className="text-accent mt-1">•</span>
-                    {suggestion}
+                  <li key={i} className="text-muted-foreground">
+                    • {suggestion}
                   </li>
                 ))}
               </ul>
-            </motion.div>
+            </div>
           )}
 
           {/* Question Review */}
-          <motion.div 
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-          >
-            <h2 className="font-display text-lg font-semibold text-foreground mb-4">
+          <div>
+            <h2 className="font-semibold text-foreground mb-4">
               Question Review
             </h2>
             <div className="space-y-4">
@@ -377,16 +354,16 @@ export default function QuizTaking() {
                 return (
                   <div 
                     key={qf.question_id}
-                    className={`p-4 rounded-xl border ${
+                    className={`p-4 rounded-lg border ${
                       qf.correct 
                         ? 'bg-success/5 border-success/20' 
                         : 'bg-destructive/5 border-destructive/20'
                     }`}
                   >
                     <div className="flex items-start gap-3">
-                      <div className={`mt-0.5 ${qf.correct ? 'text-success' : 'text-destructive'}`}>
-                        {qf.correct ? <CheckCircle2 className="h-5 w-5" /> : <XCircle className="h-5 w-5" />}
-                      </div>
+                      <span className={`text-sm font-medium ${qf.correct ? 'text-success' : 'text-destructive'}`}>
+                        {qf.correct ? '✓' : '✗'}
+                      </span>
                       <div className="flex-1">
                         <div className="font-medium text-foreground mb-2">
                           {index + 1}. {question.question_text}
@@ -398,7 +375,7 @@ export default function QuizTaking() {
                           </div>
                         )}
                         {qf.explanation && (
-                          <div className="mt-2 text-sm text-muted-foreground bg-muted/50 p-3 rounded-lg">
+                          <div className="mt-2 text-sm text-muted-foreground bg-muted p-3 rounded">
                             {qf.explanation}
                           </div>
                         )}
@@ -408,7 +385,7 @@ export default function QuizTaking() {
                 );
               })}
             </div>
-          </motion.div>
+          </div>
         </div>
       </Layout>
     );
@@ -426,16 +403,11 @@ export default function QuizTaking() {
 
   return (
     <Layout>
-      <div className="container mx-auto px-4 py-8 max-w-3xl">
+      <div className="container mx-auto px-4 py-12 max-w-2xl">
         {/* Header */}
-        <motion.div 
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="flex items-center justify-between mb-6"
-        >
-          <Link to={`/document/${quiz.document_id}`} className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground">
-            <ArrowLeft className="h-4 w-4" />
-            Exit Quiz
+        <div className="flex items-center justify-between mb-8">
+          <Link to={`/document/${quiz.document_id}`} className="text-sm text-muted-foreground hover:text-foreground">
+            ← Exit Quiz
           </Link>
           
           {/* Timer for exam mode */}
@@ -447,300 +419,167 @@ export default function QuizTaking() {
             />
           )}
 
-          {/* Mode badge */}
-          <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-sm ${
-            isPracticeMode ? 'bg-accent/10 text-accent' : 'bg-warning/10 text-warning'
-          }`}>
-            {isPracticeMode ? <BookOpen className="h-4 w-4" /> : <Clock className="h-4 w-4" />}
+          {/* Mode indicator */}
+          <span className="text-sm text-muted-foreground">
             {isPracticeMode ? 'Practice Mode' : 'Exam Mode'}
-          </div>
-        </motion.div>
+          </span>
+        </div>
 
         {/* Progress */}
-        <motion.div 
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="mb-8"
-        >
+        <div className="mb-8">
           <div className="flex items-center justify-between text-sm text-muted-foreground mb-2">
             <span>Question {state.currentIndex + 1} of {questions.length}</span>
             <span>{answeredCount} answered</span>
           </div>
-          <div className="h-2 rounded-full bg-secondary overflow-hidden">
-            <motion.div 
-              className="h-full bg-accent"
-              initial={{ width: 0 }}
-              animate={{ width: `${progress}%` }}
-              transition={{ duration: 0.3 }}
+          <div className="h-1 rounded-full bg-muted overflow-hidden">
+            <div 
+              className="h-full bg-foreground transition-all duration-300"
+              style={{ width: `${progress}%` }}
             />
           </div>
-        </motion.div>
+        </div>
 
         {/* Question */}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={currentQuestion.id}
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -20 }}
-            className="glass-card rounded-2xl p-8 mb-6"
-          >
-            <div className="flex items-center gap-2 mb-4">
-              <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                currentQuestion.question_type === 'mcq' ? 'bg-accent/10 text-accent' :
-                currentQuestion.question_type === 'true_false' ? 'bg-success/10 text-success' :
-                'bg-warning/10 text-warning'
-              }`}>
-                {currentQuestion.question_type === 'mcq' ? 'Multiple Choice' :
-                 currentQuestion.question_type === 'true_false' ? 'True / False' :
-                 'Fill in the Blank'}
-              </span>
-              <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                currentQuestion.difficulty === 'easy' ? 'bg-success/10 text-success' :
-                currentQuestion.difficulty === 'medium' ? 'bg-warning/10 text-warning' :
-                'bg-destructive/10 text-destructive'
-              }`}>
-                {currentQuestion.difficulty}
-              </span>
-            </div>
+        <div className="border rounded-lg p-6 mb-6">
+          <div className="text-xs text-muted-foreground mb-4">
+            {currentQuestion.question_type === 'mcq' && 'Multiple Choice'}
+            {currentQuestion.question_type === 'true_false' && 'True / False'}
+            {currentQuestion.question_type === 'fill_blank' && 'Fill in the Blank'}
+          </div>
 
-            <h2 className="font-display text-xl font-semibold text-foreground mb-6">
-              {currentQuestion.question_text}
-            </h2>
+          <h2 className="text-lg font-medium text-foreground mb-6">
+            {currentQuestion.question_text}
+          </h2>
 
-            {/* Answer Options */}
-            <div className="space-y-3">
-              {currentQuestion.question_type === 'mcq' && currentQuestion.options && (
-                currentQuestion.options.map((option, index) => {
-                  const optionStr = String(option);
-                  const isSelected = state.answers[currentQuestion.id] === optionStr;
-                  const isDisabled = isPracticeMode && isCurrentAnswered;
-                  const showResult = isPracticeMode && isCurrentAnswered;
-                  const isCorrectOption = optionStr === currentQuestion.correct_answer;
-                  
-                  return (
-                    <button
-                      key={index}
-                      onClick={() => !isDisabled && handleAnswer(currentQuestion.id, optionStr)}
-                      disabled={isDisabled}
-                      className={`w-full text-left p-4 rounded-xl border transition-all ${
-                        showResult
-                          ? isCorrectOption
-                            ? 'border-success bg-success/10'
-                            : isSelected && !isCorrectOption
-                              ? 'border-destructive bg-destructive/10'
-                              : 'border-border opacity-60'
-                          : isSelected 
-                            ? 'border-accent bg-accent/5 ring-2 ring-accent/20' 
-                            : 'border-border hover:border-accent/50 hover:bg-secondary/50'
-                      } ${isDisabled ? 'cursor-default' : 'cursor-pointer'}`}
-                    >
-                      <span className={`font-medium ${
-                        showResult && isCorrectOption ? 'text-success' :
-                        showResult && isSelected && !isCorrectOption ? 'text-destructive' :
-                        'text-foreground'
-                      }`}>
-                        {optionStr}
-                      </span>
-                      {showResult && isCorrectOption && (
-                        <CheckCircle2 className="inline-block ml-2 h-4 w-4 text-success" />
-                      )}
-                      {showResult && isSelected && !isCorrectOption && (
-                        <XCircle className="inline-block ml-2 h-4 w-4 text-destructive" />
-                      )}
-                    </button>
-                  );
-                })
-              )}
-
-              {currentQuestion.question_type === 'true_false' && (
-                <>
-                  {['True', 'False'].map((option) => {
-                    const isSelected = state.answers[currentQuestion.id] === option;
-                    const isDisabled = isPracticeMode && isCurrentAnswered;
-                    const showResult = isPracticeMode && isCurrentAnswered;
-                    const isCorrectOption = option === currentQuestion.correct_answer;
-                    
-                    return (
-                      <button
-                        key={option}
-                        onClick={() => !isDisabled && handleAnswer(currentQuestion.id, option)}
-                        disabled={isDisabled}
-                        className={`w-full text-left p-4 rounded-xl border transition-all ${
-                          showResult
-                            ? isCorrectOption
-                              ? 'border-success bg-success/10'
-                              : isSelected && !isCorrectOption
-                                ? 'border-destructive bg-destructive/10'
-                                : 'border-border opacity-60'
-                            : isSelected 
-                              ? 'border-accent bg-accent/5 ring-2 ring-accent/20' 
-                              : 'border-border hover:border-accent/50 hover:bg-secondary/50'
-                        } ${isDisabled ? 'cursor-default' : 'cursor-pointer'}`}
-                      >
-                        <span className={`font-medium ${
-                          showResult && isCorrectOption ? 'text-success' :
-                          showResult && isSelected && !isCorrectOption ? 'text-destructive' :
-                          'text-foreground'
-                        }`}>
-                          {option}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </>
-              )}
-
-              {currentQuestion.question_type === 'fill_blank' && (
-                <input
-                  type="text"
-                  value={state.answers[currentQuestion.id] || ''}
-                  onChange={(e) => handleAnswer(currentQuestion.id, e.target.value)}
-                  disabled={isPracticeMode && isCurrentAnswered}
-                  placeholder="Type your answer..."
-                  className={`w-full p-4 rounded-xl border bg-background focus:border-accent focus:ring-2 focus:ring-accent/20 outline-none transition-all ${
-                    isPracticeMode && isCurrentAnswered
-                      ? isCurrentCorrect
-                        ? 'border-success bg-success/5'
-                        : 'border-destructive bg-destructive/5'
-                      : 'border-border'
-                  }`}
-                />
-              )}
-            </div>
-
-            {/* Practice Mode: Check Answer Button & Explanation */}
-            {isPracticeMode && (
-              <>
-                {!isCurrentAnswered && state.answers[currentQuestion.id] && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="mt-6"
+          {/* Options */}
+          {currentQuestion.options && currentQuestion.options.length > 0 ? (
+            <div className="space-y-2">
+              {currentQuestion.options.map((option, index) => {
+                const letter = String.fromCharCode(65 + index);
+                const isSelected = state.answers[currentQuestion.id] === option;
+                const showResult = isPracticeMode && isCurrentAnswered;
+                const isCorrectOption = option === currentQuestion.correct_answer;
+                
+                return (
+                  <button
+                    key={index}
+                    onClick={() => !isCurrentAnswered && handleAnswer(currentQuestion.id, option)}
+                    disabled={isCurrentAnswered}
+                    className={`w-full text-left p-4 rounded border transition-colors ${
+                      showResult
+                        ? isCorrectOption
+                          ? 'border-success bg-success/5'
+                          : isSelected
+                            ? 'border-destructive bg-destructive/5'
+                            : 'border-border'
+                        : isSelected
+                          ? 'border-foreground bg-muted'
+                          : 'border-border hover:border-foreground/30'
+                    }`}
                   >
-                    <Button
-                      variant="accent"
-                      onClick={handlePracticeSubmitAnswer}
-                      className="w-full"
-                    >
-                      Check Answer
-                    </Button>
-                  </motion.div>
-                )}
+                    <span className="font-medium mr-3">{letter}.</span>
+                    {option}
+                    {showResult && isCorrectOption && (
+                      <span className="ml-2 text-success text-sm">✓ Correct</span>
+                    )}
+                    {showResult && isSelected && !isCorrectOption && (
+                      <span className="ml-2 text-destructive text-sm">✗</span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <input
+              type="text"
+              value={state.answers[currentQuestion.id] || ''}
+              onChange={(e) => handleAnswer(currentQuestion.id, e.target.value)}
+              placeholder="Type your answer..."
+              className="w-full p-4 rounded border bg-background focus:outline-none focus:ring-1 focus:ring-foreground"
+              disabled={isCurrentAnswered}
+            />
+          )}
 
-                {isCurrentAnswered && (
-                  <QuestionExplanation
-                    mode={quiz.mode}
-                    explanation={currentExplanation as any}
-                    loading={state.loadingExplanation === currentQuestion.id}
-                    options={currentQuestion.options}
-                    userAnswer={currentUserAnswer}
-                    correctAnswer={currentQuestion.correct_answer}
-                    isCorrect={isCurrentCorrect}
-                  />
-                )}
-              </>
-            )}
-          </motion.div>
-        </AnimatePresence>
+          {/* Practice mode explanation */}
+          {isPracticeMode && (
+            <QuestionExplanation
+              mode="practice"
+              explanation={currentExplanation as any}
+              loading={state.loadingExplanation === currentQuestion.id}
+              options={currentQuestion.options}
+              userAnswer={currentUserAnswer}
+              correctAnswer={currentQuestion.correct_answer}
+              isCorrect={isCurrentCorrect}
+            />
+          )}
+        </div>
 
         {/* Navigation */}
-        <motion.div 
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="flex items-center justify-between"
-        >
+        <div className="flex items-center justify-between">
           <Button
             variant="outline"
             onClick={handlePrev}
             disabled={state.currentIndex === 0}
-            className="gap-2"
           >
-            <ArrowLeft className="h-4 w-4" />
             Previous
           </Button>
 
-          {state.currentIndex === questions.length - 1 ? (
-            quiz.mode === 'exam' ? (
-              <Button
-                variant="accent"
-                onClick={handleSubmit}
-                disabled={submitting || answeredCount < questions.length}
-                className="gap-2"
-              >
-                {submitting ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <CheckCircle2 className="h-4 w-4" />
-                )}
-                Submit Quiz
+          <div className="flex gap-2">
+            {/* Practice mode: Submit answer button */}
+            {isPracticeMode && !isCurrentAnswered && state.answers[currentQuestion.id] && (
+              <Button onClick={handlePracticeSubmitAnswer}>
+                Check Answer
+              </Button>
+            )}
+
+            {state.currentIndex < questions.length - 1 ? (
+              <Button onClick={handleNext}>
+                Next
               </Button>
             ) : (
-              // Practice mode - finish when all answered
               <Button
-                variant="accent"
                 onClick={handleSubmit}
-                disabled={submitting || Object.keys(state.practiceAnswered).length < questions.length}
-                className="gap-2"
+                disabled={submitting}
               >
                 {submitting ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                    Submitting...
+                  </>
                 ) : (
-                  <CheckCircle2 className="h-4 w-4" />
+                  'Submit Quiz'
                 )}
-                Finish Quiz
               </Button>
-            )
-          ) : (
-            <Button
-              variant="accent"
-              onClick={handleNext}
-              disabled={isPracticeMode && !isCurrentAnswered && !!state.answers[currentQuestion.id]}
-              className="gap-2"
-            >
-              Next
-              <ArrowRight className="h-4 w-4" />
-            </Button>
-          )}
-        </motion.div>
+            )}
+          </div>
+        </div>
 
         {/* Question Navigator */}
-        <motion.div 
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-          className="mt-8 flex flex-wrap justify-center gap-2"
-        >
-          {questions.map((q, index) => {
-            const isAnswered = !!state.answers[q.id];
-            const isCurrent = index === state.currentIndex;
-            const isPracticeChecked = state.practiceAnswered[q.id];
-            const isPracticeCorrect = isPracticeChecked && 
-              (state.answers[q.id] || '').toLowerCase().trim() === q.correct_answer.toLowerCase().trim();
-            
-            return (
-              <button
-                key={q.id}
-                onClick={() => setState(prev => ({ ...prev, currentIndex: index }))}
-                className={`h-9 w-9 rounded-lg text-sm font-medium transition-all ${
-                  isCurrent 
-                    ? 'bg-accent text-accent-foreground ring-2 ring-accent/30' 
-                    : isPracticeMode && isPracticeChecked
-                      ? isPracticeCorrect
-                        ? 'bg-success/20 text-success border border-success/30'
-                        : 'bg-destructive/20 text-destructive border border-destructive/30'
+        <div className="mt-8 pt-8 border-t">
+          <p className="text-sm text-muted-foreground mb-3">Jump to question</p>
+          <div className="flex flex-wrap gap-2">
+            {questions.map((q, index) => {
+              const isAnswered = !!state.answers[q.id];
+              const isCurrent = index === state.currentIndex;
+              
+              return (
+                <button
+                  key={q.id}
+                  onClick={() => setState(prev => ({ ...prev, currentIndex: index }))}
+                  className={`w-8 h-8 rounded text-sm transition-colors ${
+                    isCurrent
+                      ? 'bg-foreground text-background'
                       : isAnswered
-                        ? 'bg-secondary text-foreground'
-                        : 'bg-muted text-muted-foreground'
-                }`}
-              >
-                {index + 1}
-              </button>
-            );
-          })}
-        </motion.div>
+                        ? 'bg-muted text-foreground'
+                        : 'border text-muted-foreground hover:border-foreground/30'
+                  }`}
+                >
+                  {index + 1}
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </div>
     </Layout>
   );

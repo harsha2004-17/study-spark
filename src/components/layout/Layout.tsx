@@ -12,9 +12,9 @@ export function Layout({ children }: LayoutProps) {
       <main className="flex-1">
         {children}
       </main>
-      <footer className="border-t border-border/40 py-6 bg-background/50">
+      <footer className="border-t py-8">
         <div className="container mx-auto px-4 text-center text-sm text-muted-foreground">
-          <p>© {new Date().getFullYear()} QuizForge. Transform your PDFs into knowledge.</p>
+          <p>© {new Date().getFullYear()} QuizForge</p>
         </div>
       </footer>
     </div>

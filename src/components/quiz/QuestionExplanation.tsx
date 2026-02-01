@@ -1,5 +1,4 @@
-import { motion } from 'framer-motion';
-import { Lightbulb, CheckCircle2, XCircle, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 
 interface ExamExplanation {
   correct_explanation: string;
@@ -33,16 +32,12 @@ export function QuestionExplanation({
 }: QuestionExplanationProps) {
   if (loading) {
     return (
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="mt-6 p-4 rounded-xl bg-muted/50 border border-border"
-      >
+      <div className="mt-6 p-4 rounded border bg-muted/50">
         <div className="flex items-center gap-3">
-          <Loader2 className="h-5 w-5 animate-spin text-accent" />
-          <span className="text-muted-foreground">Generating explanation...</span>
+          <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+          <span className="text-muted-foreground text-sm">Generating explanation...</span>
         </div>
-      </motion.div>
+      </div>
     );
   }
 
@@ -53,50 +48,34 @@ export function QuestionExplanation({
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      className={`mt-6 rounded-xl border ${
-        isCorrect ? 'bg-success/5 border-success/20' : 'bg-destructive/5 border-destructive/20'
-      }`}
-    >
+    <div className={`mt-6 rounded border ${
+      isCorrect ? 'bg-success/5 border-success/20' : 'bg-destructive/5 border-destructive/20'
+    }`}>
       {/* Result Banner */}
-      <div className={`flex items-center gap-3 p-4 border-b ${
+      <div className={`p-4 border-b ${
         isCorrect ? 'border-success/20' : 'border-destructive/20'
       }`}>
         {isCorrect ? (
-          <>
-            <CheckCircle2 className="h-5 w-5 text-success" />
-            <span className="font-medium text-success">Correct!</span>
-          </>
+          <span className="font-medium text-success">Correct</span>
         ) : (
-          <>
-            <XCircle className="h-5 w-5 text-destructive" />
-            <div className="flex-1">
-              <span className="font-medium text-destructive">Incorrect</span>
-              <div className="text-sm text-muted-foreground">
-                Your answer: <span className="text-foreground">{userAnswer || 'Not answered'}</span>
-                {' • '}
-                Correct: <span className="text-success">{correctAnswer}</span>
-              </div>
+          <div>
+            <span className="font-medium text-destructive">Incorrect</span>
+            <div className="text-sm text-muted-foreground mt-1">
+              Your answer: {userAnswer || 'Not answered'} · Correct: {correctAnswer}
             </div>
-          </>
+          </div>
         )}
       </div>
 
       <div className="p-4">
         {mode === 'exam' && isExamExplanation(explanation) ? (
-          // Exam Mode - Concise explanations
           <div className="space-y-4">
-            <div className="flex items-start gap-3">
-              <Lightbulb className="h-5 w-5 text-accent mt-0.5" />
-              <p className="text-foreground">{explanation.correct_explanation}</p>
-            </div>
+            <p className="text-foreground">{explanation.correct_explanation}</p>
 
             {options && Object.keys(explanation.options_analysis).length > 0 && (
               <div className="space-y-2">
-                <div className="text-sm font-medium text-muted-foreground">Options Analysis:</div>
-                <div className="grid gap-2">
+                <div className="text-sm font-medium text-muted-foreground">Options:</div>
+                <div className="space-y-2">
                   {options.map((opt, i) => {
                     const letter = String.fromCharCode(65 + i);
                     const analysis = explanation.options_analysis[letter];
@@ -105,7 +84,7 @@ export function QuestionExplanation({
                     return (
                       <div
                         key={letter}
-                        className={`p-3 rounded-lg text-sm ${
+                        className={`p-3 rounded text-sm ${
                           isThisCorrect ? 'bg-success/10' : 'bg-muted/50'
                         }`}
                       >
@@ -123,14 +102,10 @@ export function QuestionExplanation({
             )}
           </div>
         ) : (
-          // Practice Mode - Detailed explanations
           !isExamExplanation(explanation) && (
             <div className="space-y-4">
               {explanation.question_summary && (
-                <div className="flex items-start gap-3">
-                  <Lightbulb className="h-5 w-5 text-accent mt-0.5" />
-                  <p className="text-foreground">{explanation.question_summary}</p>
-                </div>
+                <p className="text-foreground">{explanation.question_summary}</p>
               )}
 
               {options && Object.keys(explanation.options_analysis).length > 0 && (
@@ -144,7 +119,7 @@ export function QuestionExplanation({
                     return (
                       <div
                         key={letter}
-                        className={`p-4 rounded-lg ${
+                        className={`p-4 rounded ${
                           isThisCorrect ? 'bg-success/10 border border-success/20' : 'bg-muted/50'
                         }`}
                       >
@@ -156,7 +131,7 @@ export function QuestionExplanation({
                           <div className="space-y-1 text-sm">
                             <p className="text-foreground">{analysis.explanation}</p>
                             {analysis.use_case && (
-                              <p className="text-muted-foreground italic">💡 {analysis.use_case}</p>
+                              <p className="text-muted-foreground italic">{analysis.use_case}</p>
                             )}
                           </div>
                         )}
@@ -167,15 +142,15 @@ export function QuestionExplanation({
               )}
 
               {explanation.final_takeaway && (
-                <div className="p-4 rounded-lg bg-accent/10 border border-accent/20">
-                  <div className="text-sm font-medium text-accent mb-1">Key Takeaway</div>
-                  <p className="text-foreground">{explanation.final_takeaway}</p>
+                <div className="p-4 rounded bg-muted border">
+                  <div className="text-sm font-medium text-foreground mb-1">Key Takeaway</div>
+                  <p className="text-muted-foreground">{explanation.final_takeaway}</p>
                 </div>
               )}
             </div>
           )
         )}
       </div>
-    </motion.div>
+    </div>
   );
 }
