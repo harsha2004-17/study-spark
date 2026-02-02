@@ -15,13 +15,69 @@ interface KnowledgeUnit {
   difficulty: string;
 }
 
+type ExamType = 'general' | 'gate' | 'jee' | 'neet' | 'upsc';
+
+const EXAM_PROMPTS: Record<ExamType, { system: string; questionStyle: string }> = {
+  general: {
+    system: "You are an expert educational quiz generator. Create clear, accurate questions that test understanding.",
+    questionStyle: "Generate balanced questions with a mix of easy, medium, and hard difficulty. Focus on concept understanding."
+  },
+  gate: {
+    system: "You are an expert GATE exam question setter. Create engineering-depth questions with numerical reasoning and conceptual traps. Questions should match GATE pattern and difficulty.",
+    questionStyle: `Generate GATE-style questions with:
+- Higher weight on medium & hard questions
+- Emphasis on numerical reasoning and problem-solving
+- Conceptual depth with subtle traps
+- Fewer but deeper questions
+- Options that test thorough understanding
+Make distractors realistic exam traps that test misconceptions.`
+  },
+  jee: {
+    system: "You are an expert JEE exam question setter. Create speed-focused questions requiring concept application and formula-based reasoning. Questions should match JEE pattern.",
+    questionStyle: `Generate JEE-style questions with:
+- Speed + accuracy focus
+- Concept application over rote learning
+- Close options with subtle differences
+- Formula-based reasoning required
+- Elimination logic for solving
+Make distractors test common calculation errors and conceptual misunderstandings.`
+  },
+  neet: {
+    system: "You are an expert NEET exam question setter. Create questions with high factual density testing memory and application, especially in biology and life sciences.",
+    questionStyle: `Generate NEET-style questions with:
+- High factual density
+- Memory + application testing
+- Biology-heavy terminology
+- Definitions and precise usage
+- Application of biological concepts
+Make distractors use similar-sounding terms and common confusions.`
+  },
+  upsc: {
+    system: "You are an expert UPSC exam question setter. Create conceptual and factual questions with broad coverage and assertion-based thinking patterns.",
+    questionStyle: `Generate UPSC-style questions with:
+- Conceptual + factual mix
+- Broad coverage of topics
+- Assertion-based thinking
+- Testing conceptual boundaries
+- Application to governance and society
+Make distractors test incomplete understanding and common misconceptions.`
+  }
+};
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
 
   try {
-    const { documentId, title, questionCount = 10, mode = 'practice', timeLimitMinutes } = await req.json();
+    const { 
+      documentId, 
+      title, 
+      questionCount = 10, 
+      mode = 'practice', 
+      timeLimitMinutes,
+      examType = 'general' 
+    } = await req.json();
 
     if (!documentId) {
       return new Response(
@@ -32,7 +88,7 @@ serve(async (req) => {
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const openrouterKey = Deno.env.get("OPENROUTER_API_KEY");
+    const lovableApiKey = Deno.env.get("LOVABLE_API_KEY");
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
@@ -76,7 +132,7 @@ serve(async (req) => {
       );
     }
 
-    console.log("Generating quiz from", knowledgeUnits.length, "knowledge units");
+    console.log("Generating quiz from", knowledgeUnits.length, "knowledge units for exam type:", examType);
 
     // Build context from knowledge units
     const context = (knowledgeUnits as KnowledgeUnit[]).map(ku => {
@@ -97,10 +153,13 @@ serve(async (req) => {
       explanation: string;
       difficulty: string;
       knowledge_unit_index: number;
+      exam_relevance?: string;
     }[] = [];
 
-    if (!openrouterKey) {
-      console.log("No OpenRouter key, generating sample questions");
+    const examConfig = EXAM_PROMPTS[examType as ExamType] || EXAM_PROMPTS.general;
+
+    if (!lovableApiKey) {
+      console.log("No API key, generating sample questions");
       // Generate sample questions for demo
       questions = [
         {
@@ -110,7 +169,8 @@ serve(async (req) => {
           correct_answer: "Option A",
           explanation: "This is the correct answer based on the document content.",
           difficulty: "easy",
-          knowledge_unit_index: 0
+          knowledge_unit_index: 0,
+          exam_relevance: examType !== 'general' ? `Relevant for ${examType.toUpperCase()} preparation` : undefined
         },
         {
           type: "true_false",
@@ -134,11 +194,15 @@ serve(async (req) => {
       // Generate questions with AI
       const prompt = `Based on the following educational content, generate ${questionCount} quiz questions.
 
+EXAM CONTEXT: ${examType !== 'general' ? examType.toUpperCase() + ' Competitive Exam' : 'General Learning'}
+
+${examConfig.questionStyle}
+
 CONTENT:
 ${context.substring(0, 6000)}
 
 Generate a mix of question types:
-- MCQ (multiple choice with 4 options)
+- MCQ (multiple choice with 4 options) - majority
 - true_false 
 - fill_blank (where the answer is a specific word or short phrase)
 
@@ -151,23 +215,25 @@ Return a JSON array of questions:
     "correct_answer": "Correct answer text",
     "explanation": "Brief explanation of why this is correct",
     "difficulty": "easy" | "medium" | "hard",
-    "knowledge_unit_index": 0
+    "knowledge_unit_index": 0,
+    "exam_relevance": "Why this question matters for the exam (only for competitive exams)"
   }
 ]
 
+${examType !== 'general' ? `IMPORTANT: Make questions match ${examType.toUpperCase()} exam pattern, difficulty, and language style. Avoid generic academic phrasing.` : ''}
+
 Make questions clear, unambiguous, and educational. Return ONLY valid JSON.`;
 
-      const aiResponse = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      const aiResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
         method: "POST",
         headers: {
-          "Authorization": `Bearer ${openrouterKey}`,
+          "Authorization": `Bearer ${lovableApiKey}`,
           "Content-Type": "application/json",
-          "HTTP-Referer": supabaseUrl,
         },
         body: JSON.stringify({
-          model: "google/gemini-2.0-flash-001",
+          model: "google/gemini-2.5-flash",
           messages: [
-            { role: "system", content: "You are an expert educational quiz generator. Create clear, accurate questions that test understanding. Always respond with valid JSON only." },
+            { role: "system", content: examConfig.system + " Always respond with valid JSON only." },
             { role: "user", content: prompt }
           ],
           temperature: 0.5,
@@ -210,7 +276,7 @@ Make questions clear, unambiguous, and educational. Return ONLY valid JSON.`;
       }
     }
 
-    // Create quiz with mode
+    // Create quiz with mode and exam_type
     const { data: quiz, error: quizError } = await supabase
       .from("quizzes")
       .insert({
@@ -220,6 +286,7 @@ Make questions clear, unambiguous, and educational. Return ONLY valid JSON.`;
         question_count: questions.length,
         mode: mode,
         time_limit_minutes: mode === 'exam' ? timeLimitMinutes : null,
+        exam_type: examType,
       })
       .select()
       .single();
@@ -248,6 +315,7 @@ Make questions clear, unambiguous, and educational. Return ONLY valid JSON.`;
           correct_answer: q.correct_answer,
           explanation: q.explanation,
           difficulty: q.difficulty || "medium",
+          exam_relevance: q.exam_relevance || null,
         })
         .select()
         .single();

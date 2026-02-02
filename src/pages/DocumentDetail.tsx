@@ -6,7 +6,8 @@ import { Layout } from '@/components/layout/Layout';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import type { Document, KnowledgeUnit, Quiz } from '@/types/database';
+import type { Document, KnowledgeUnit, Quiz, ExamType } from '@/types/database';
+import { EXAM_CONFIG } from '@/types/database';
 
 export default function DocumentDetail() {
   const { id } = useParams<{ id: string }>();
@@ -20,6 +21,10 @@ export default function DocumentDetail() {
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
   const [reprocessing, setReprocessing] = useState(false);
+  
+  // Quiz generation state
+  const [preparationType, setPreparationType] = useState<'general' | 'competitive'>('general');
+  const [examType, setExamType] = useState<ExamType>('general');
   const [quizMode, setQuizMode] = useState<'exam' | 'practice'>('practice');
   const [timeLimit, setTimeLimit] = useState(15);
 
@@ -117,6 +122,8 @@ export default function DocumentDetail() {
       return;
     }
 
+    const finalExamType = preparationType === 'competitive' ? examType : 'general';
+
     setGenerating(true);
     try {
       const { data, error } = await supabase.functions.invoke('generate-quiz', {
@@ -126,14 +133,19 @@ export default function DocumentDetail() {
           questionCount: 10,
           mode: quizMode,
           timeLimitMinutes: quizMode === 'exam' ? timeLimit : null,
+          examType: finalExamType,
         },
       });
 
       if (error) throw error;
 
+      const examLabel = finalExamType !== 'general' 
+        ? ` (${EXAM_CONFIG[finalExamType].name})` 
+        : '';
+      
       toast({
         title: 'Quiz generated',
-        description: `Your ${quizMode === 'exam' ? 'timed exam' : 'practice quiz'} is ready.`,
+        description: `Your ${quizMode === 'exam' ? 'timed exam' : 'practice quiz'}${examLabel} is ready.`,
       });
 
       if (data?.quizId) {
@@ -251,13 +263,85 @@ export default function DocumentDetail() {
 
         {/* Quiz Generation */}
         <div className="mb-12">
-          <h2 className="font-semibold text-foreground mb-4">
+          <h2 className="font-semibold text-foreground mb-6">
             Generate Quiz
           </h2>
 
-          {/* Mode Selection */}
+          {/* Step 1: Preparation Type */}
           <div className="mb-6">
-            <p className="text-sm text-muted-foreground mb-3">Select Mode</p>
+            <p className="text-sm text-muted-foreground mb-3">Step 1: Select Preparation Type</p>
+            <div className="space-y-3">
+              <label className="flex items-start gap-3 cursor-pointer">
+                <input
+                  type="radio"
+                  name="preparationType"
+                  checked={preparationType === 'general'}
+                  onChange={() => {
+                    setPreparationType('general');
+                    setExamType('general');
+                  }}
+                  className="mt-1"
+                />
+                <div>
+                  <div className="font-medium text-foreground">General Practice</div>
+                  <div className="text-sm text-muted-foreground">
+                    Standard quiz for general learning and revision
+                  </div>
+                </div>
+              </label>
+
+              <label className="flex items-start gap-3 cursor-pointer">
+                <input
+                  type="radio"
+                  name="preparationType"
+                  checked={preparationType === 'competitive'}
+                  onChange={() => setPreparationType('competitive')}
+                  className="mt-1"
+                />
+                <div>
+                  <div className="font-medium text-foreground">Competitive Exam Preparation</div>
+                  <div className="text-sm text-muted-foreground">
+                    Exam-style questions for GATE, JEE, NEET, UPSC
+                  </div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          {/* Step 2: Exam Selection (if competitive) */}
+          {preparationType === 'competitive' && (
+            <div className="mb-6 pl-6 border-l-2 border-muted">
+              <p className="text-sm text-muted-foreground mb-3">Step 2: Select Exam</p>
+              <div className="space-y-3">
+                {(['gate', 'jee', 'neet', 'upsc'] as const).map((exam) => (
+                  <label key={exam} className="flex items-start gap-3 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="examType"
+                      checked={examType === exam}
+                      onChange={() => setExamType(exam)}
+                      className="mt-1"
+                    />
+                    <div>
+                      <div className="font-medium text-foreground">{EXAM_CONFIG[exam].name}</div>
+                      <div className="text-sm text-muted-foreground">
+                        {EXAM_CONFIG[exam].description}
+                      </div>
+                      <div className="text-xs text-muted-foreground mt-1">
+                        {EXAM_CONFIG[exam].characteristics.join(' · ')}
+                      </div>
+                    </div>
+                  </label>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Step 3: Mode Selection */}
+          <div className="mb-6">
+            <p className="text-sm text-muted-foreground mb-3">
+              {preparationType === 'competitive' ? 'Step 3' : 'Step 2'}: Select Mode
+            </p>
             <div className="space-y-3">
               <label className="flex items-start gap-3 cursor-pointer">
                 <input
@@ -268,9 +352,9 @@ export default function DocumentDetail() {
                   className="mt-1"
                 />
                 <div>
-                  <div className="font-medium text-foreground">With Time — Exam Mode</div>
+                  <div className="font-medium text-foreground">Timed — Exam Simulation</div>
                   <div className="text-sm text-muted-foreground">
-                    Timed quiz with analysis after completion
+                    Strict time limit with analysis after completion
                   </div>
                 </div>
               </label>
@@ -284,7 +368,7 @@ export default function DocumentDetail() {
                   className="mt-1"
                 />
                 <div>
-                  <div className="font-medium text-foreground">Without Time — Practice Mode</div>
+                  <div className="font-medium text-foreground">Untimed — Practice Mode</div>
                   <div className="text-sm text-muted-foreground">
                     Learn at your pace with immediate feedback
                   </div>
@@ -317,7 +401,7 @@ export default function DocumentDetail() {
 
           <Button
             onClick={handleGenerateQuiz}
-            disabled={generating || knowledgeUnits.length === 0}
+            disabled={generating || knowledgeUnits.length === 0 || (preparationType === 'competitive' && examType === 'general')}
           >
             {generating ? (
               <>
@@ -417,13 +501,21 @@ export default function DocumentDetail() {
                       </div>
                       <div className="text-sm text-muted-foreground">
                         {quiz.question_count} questions
+                        {quiz.exam_type && quiz.exam_type !== 'general' && (
+                          <span className="ml-2">· {EXAM_CONFIG[quiz.exam_type]?.name || quiz.exam_type}</span>
+                        )}
                       </div>
                     </div>
-                    {quiz.time_limit_minutes && (
-                      <span className="text-xs text-muted-foreground">
-                        {quiz.time_limit_minutes} min
-                      </span>
-                    )}
+                    <div className="text-right">
+                      <div className="text-xs text-muted-foreground">
+                        {quiz.mode === 'exam' ? 'Timed' : 'Practice'}
+                      </div>
+                      {quiz.time_limit_minutes && (
+                        <span className="text-xs text-muted-foreground">
+                          {quiz.time_limit_minutes} min
+                        </span>
+                      )}
+                    </div>
                   </Link>
                 ))}
               </div>
