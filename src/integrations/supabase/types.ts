@@ -102,6 +102,7 @@ export type Database = {
           correct_answer: string
           created_at: string | null
           difficulty: Database["public"]["Enums"]["difficulty_level"] | null
+          exam_relevance: string | null
           explanation: string | null
           id: string
           knowledge_unit_id: string
@@ -113,6 +114,7 @@ export type Database = {
           correct_answer: string
           created_at?: string | null
           difficulty?: Database["public"]["Enums"]["difficulty_level"] | null
+          exam_relevance?: string | null
           explanation?: string | null
           id?: string
           knowledge_unit_id: string
@@ -124,6 +126,7 @@ export type Database = {
           correct_answer?: string
           created_at?: string | null
           difficulty?: Database["public"]["Enums"]["difficulty_level"] | null
+          exam_relevance?: string | null
           explanation?: string | null
           id?: string
           knowledge_unit_id?: string
@@ -226,6 +229,7 @@ export type Database = {
           created_at: string | null
           description: string | null
           document_id: string
+          exam_type: Database["public"]["Enums"]["exam_type"] | null
           id: string
           mode: string | null
           question_count: number | null
@@ -237,6 +241,7 @@ export type Database = {
           created_at?: string | null
           description?: string | null
           document_id: string
+          exam_type?: Database["public"]["Enums"]["exam_type"] | null
           id?: string
           mode?: string | null
           question_count?: number | null
@@ -248,6 +253,7 @@ export type Database = {
           created_at?: string | null
           description?: string | null
           document_id?: string
+          exam_type?: Database["public"]["Enums"]["exam_type"] | null
           id?: string
           mode?: string | null
           question_count?: number | null
@@ -275,6 +281,7 @@ export type Database = {
     Enums: {
       difficulty_level: "easy" | "medium" | "hard"
       document_status: "uploading" | "processing" | "ready" | "failed"
+      exam_type: "general" | "gate" | "jee" | "neet" | "upsc"
       question_type: "mcq" | "true_false" | "fill_blank"
     }
     CompositeTypes: {
@@ -405,6 +412,7 @@ export const Constants = {
     Enums: {
       difficulty_level: ["easy", "medium", "hard"],
       document_status: ["uploading", "processing", "ready", "failed"],
+      exam_type: ["general", "gate", "jee", "neet", "upsc"],
       question_type: ["mcq", "true_false", "fill_blank"],
     },
   },

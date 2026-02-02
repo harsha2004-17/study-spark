@@ -5,12 +5,23 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+type ExamType = 'general' | 'gate' | 'jee' | 'neet' | 'upsc';
+
 interface ExplainRequest {
   question_text: string;
   options: string[];
   correct_answer: string;
   mode: "exam" | "practice";
+  exam_type?: ExamType;
 }
+
+const EXAM_CONTEXT: Record<ExamType, string> = {
+  general: "general learning context",
+  gate: "GATE (Graduate Aptitude Test in Engineering) - focus on engineering depth, numerical reasoning, and conceptual understanding",
+  jee: "JEE (Joint Entrance Examination) - focus on speed, concept application, and formula-based reasoning",
+  neet: "NEET (National Eligibility cum Entrance Test) - focus on biology, factual density, and medical terminology",
+  upsc: "UPSC (Union Public Service Commission) - focus on conceptual clarity, factual recall, and governance context"
+};
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -18,7 +29,7 @@ serve(async (req) => {
   }
 
   try {
-    const { question_text, options, correct_answer, mode } = await req.json() as ExplainRequest;
+    const { question_text, options, correct_answer, mode, exam_type = 'general' } = await req.json() as ExplainRequest;
 
     if (!question_text || !correct_answer) {
       return new Response(
@@ -28,6 +39,7 @@ serve(async (req) => {
     }
 
     const lovableApiKey = Deno.env.get("LOVABLE_API_KEY");
+    const examContext = EXAM_CONTEXT[exam_type] || EXAM_CONTEXT.general;
     
     if (!lovableApiKey) {
       // Return a basic explanation if no API key
@@ -74,18 +86,24 @@ serve(async (req) => {
     const correctOptionIndex = options?.findIndex(opt => opt === correct_answer) ?? -1;
     const correctOptionLetter = correctOptionIndex >= 0 ? String.fromCharCode(65 + correctOptionIndex) : "";
     
+    const examContextNote = exam_type !== 'general' 
+      ? `\nEXAM CONTEXT: ${examContext}\nMake explanations relevant to this competitive exam. Highlight common traps and exam-specific tips.`
+      : '';
+    
     const prompt = mode === "exam" 
       ? `ROLE:
-You are an expert subject matter tutor performing post-exam analysis.
+You are an experienced competitive exam mentor performing post-test analysis.
 
 TASK:
-Analyze a multiple-choice question AFTER a timed quiz has ended.
+Explain an MCQ AFTER a timed${exam_type !== 'general' ? ` ${exam_type.toUpperCase()}` : ''} quiz has ended.
+${examContextNote}
 
 CONSTRAINTS:
 - Explain ALL options (correct and incorrect)
 - Each option explanation must be 1–2 lines only
-- Mention practical use or application where relevant
+- Mention practical use, application, or exam relevance
 - Be concise and exam-review oriented
+- Highlight common traps${exam_type !== 'general' ? ` specific to ${exam_type.toUpperCase()}` : ''}
 - Do NOT repeat the question text
 - Do NOT give step-by-step derivations
 - Output must be structured JSON only
@@ -98,38 +116,39 @@ Correct Option: ${correctOptionLetter}
 
 OUTPUT FORMAT (JSON ONLY):
 {
-  "question_concept": "short description of what the question tests",
+  "question_concept": "short description of what the question tests${exam_type !== 'general' ? ` (mention ${exam_type.toUpperCase()} relevance)` : ''}",
   "options_analysis": {
     "A": {
-      "explanation": "1–2 line explanation with use/application",
+      "explanation": "1–2 line explanation with exam relevance/application",
       "is_correct": false
     },
     "B": {
-      "explanation": "1–2 line explanation with use/application",
+      "explanation": "1–2 line explanation with exam relevance/application",
       "is_correct": true
     },
     "C": {
-      "explanation": "1–2 line explanation with use/application",
+      "explanation": "1–2 line explanation with exam relevance/application",
       "is_correct": false
     },
     "D": {
-      "explanation": "1–2 line explanation with use/application",
+      "explanation": "1–2 line explanation with exam relevance/application",
       "is_correct": false
     }
   },
-  "exam_tip": "one short tip to avoid confusion in similar questions"
+  "exam_tip": "one short tip to avoid confusion in similar ${exam_type !== 'general' ? exam_type.toUpperCase() + ' ' : ''}questions"
 }`
       : `ROLE:
 You are a patient and clear subject mentor.
 
 TASK:
 Explain an MCQ in a learning-focused way for practice mode.
+${examContextNote}
 
 CONSTRAINTS:
 - Explain EVERY option clearly
 - 2–4 lines per option
 - Include intuition or practical application
-- Assume the learner is revising concepts
+- Assume the learner is revising concepts${exam_type !== 'general' ? ` for ${exam_type.toUpperCase()}` : ''}
 
 INPUT:
 Question: ${question_text}
@@ -161,7 +180,7 @@ OUTPUT FORMAT (JSON ONLY):
   "final_takeaway": ""
 }`;
 
-    console.log("Generating explanation with mode:", mode);
+    console.log("Generating explanation with mode:", mode, "exam_type:", exam_type);
 
     const aiResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -174,7 +193,7 @@ OUTPUT FORMAT (JSON ONLY):
         messages: [
           { 
             role: "system", 
-            content: "You are an expert educational tutor. Respond ONLY with valid JSON matching the requested format. No markdown, no code blocks, just pure JSON." 
+            content: `You are an expert educational tutor${exam_type !== 'general' ? ` specializing in ${exam_type.toUpperCase()} exam preparation` : ''}. Respond ONLY with valid JSON matching the requested format. No markdown, no code blocks, just pure JSON.` 
           },
           { role: "user", content: prompt }
         ],

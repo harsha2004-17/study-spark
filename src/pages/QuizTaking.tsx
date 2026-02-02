@@ -101,6 +101,7 @@ export default function QuizTaking() {
               correct_answer: q.correct_answer as string,
               explanation: q.explanation as string | null,
               difficulty: q.difficulty as Question['difficulty'],
+              exam_relevance: (q.exam_relevance as string | null) || null,
               created_at: q.created_at as string,
               order_index: item.order_index,
             };

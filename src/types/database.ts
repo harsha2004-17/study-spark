@@ -1,6 +1,7 @@
 export type DifficultyLevel = 'easy' | 'medium' | 'hard';
 export type QuestionType = 'mcq' | 'true_false' | 'fill_blank';
 export type DocumentStatus = 'uploading' | 'processing' | 'ready' | 'failed';
+export type ExamType = 'general' | 'gate' | 'jee' | 'neet' | 'upsc';
 
 export interface Document {
   id: string;
@@ -36,6 +37,7 @@ export interface Question {
   correct_answer: string;
   explanation: string | null;
   difficulty: DifficultyLevel;
+  exam_relevance: string | null;
   created_at: string;
 }
 
@@ -48,6 +50,7 @@ export interface Quiz {
   question_count: number;
   time_limit_minutes: number | null;
   mode: 'exam' | 'practice';
+  exam_type: ExamType;
   created_at: string;
 }
 
@@ -89,3 +92,36 @@ export interface QuizFeedback {
 export interface QuizWithQuestions extends Quiz {
   questions: (Question & { order_index: number })[];
 }
+
+// Exam configuration for each competitive exam type
+export const EXAM_CONFIG: Record<ExamType, {
+  name: string;
+  description: string;
+  characteristics: string[];
+}> = {
+  general: {
+    name: 'General Practice',
+    description: 'Standard quiz for general learning',
+    characteristics: ['Balanced difficulty', 'Mixed question types', 'Concept-focused'],
+  },
+  gate: {
+    name: 'GATE',
+    description: 'Graduate Aptitude Test in Engineering',
+    characteristics: ['Higher weight on medium & hard', 'Numerical reasoning', 'Conceptual depth'],
+  },
+  jee: {
+    name: 'JEE',
+    description: 'Joint Entrance Examination',
+    characteristics: ['Speed + accuracy', 'Concept application', 'Formula-based reasoning'],
+  },
+  neet: {
+    name: 'NEET',
+    description: 'National Eligibility cum Entrance Test',
+    characteristics: ['High factual density', 'Memory + application', 'Biology-heavy'],
+  },
+  upsc: {
+    name: 'UPSC',
+    description: 'Union Public Service Commission',
+    characteristics: ['Conceptual + factual mix', 'Broad coverage', 'Assertion-based thinking'],
+  },
+};
