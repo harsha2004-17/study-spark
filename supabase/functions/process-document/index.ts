@@ -6,6 +6,13 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+function getChatCompletionsUrl() {
+  const base = Deno.env.get("AI_BASE_URL") || Deno.env.get("AI_GATEWAY_URL") || "";
+  if (!base) return null;
+  if (base.endsWith("/chat/completions")) return base;
+  return base.replace(/\/$/, "") + "/chat/completions";
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -23,7 +30,11 @@ serve(async (req) => {
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const openrouterKey = Deno.env.get("OPENROUTER_API_KEY");
+    const aiApiKey = Deno.env.get("AI_API_KEY");
+    const aiModel = Deno.env.get("AI_MODEL");
+    const aiCompletionsUrl = getChatCompletionsUrl();
+    const aiAppUrl = Deno.env.get("AI_APP_URL");
+    const aiAppName = Deno.env.get("AI_APP_NAME");
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
@@ -113,8 +124,8 @@ serve(async (req) => {
     console.log("Extracted text length:", extractedText.length);
 
     // Use AI to extract knowledge
-    if (!openrouterKey) {
-      console.error("OPENROUTER_API_KEY not configured");
+    if (!aiApiKey) {
+      console.error("AI_API_KEY not configured");
       // Create sample knowledge units for demo
       const sampleKnowledge = {
         units: [
@@ -157,7 +168,15 @@ serve(async (req) => {
       );
     }
 
-    // Call OpenRouter API
+    if (!aiCompletionsUrl) {
+      throw new Error("AI_BASE_URL (or AI_GATEWAY_URL) is required when AI_API_KEY is set");
+    }
+
+    if (!aiModel) {
+      throw new Error("AI_MODEL is required when AI_API_KEY is set");
+    }
+
+    // Call OpenRouter-compatible Chat Completions API
     const prompt = `Analyze the following educational text and extract structured knowledge units.
     
 TEXT:
@@ -179,15 +198,24 @@ Return a JSON object with the following structure:
 Extract 2-5 knowledge units based on the content. Be thorough and accurate.
 Return ONLY valid JSON, no markdown or explanations.`;
 
-    const aiResponse = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+    const headers: Record<string, string> = {
+      "Authorization": `Bearer ${aiApiKey}`,
+      "Content-Type": "application/json",
+    };
+
+    if (aiAppUrl) {
+      headers["HTTP-Referer"] = aiAppUrl;
+    }
+
+    if (aiAppName) {
+      headers["X-Title"] = aiAppName;
+    }
+
+    const aiResponse = await fetch(aiCompletionsUrl, {
       method: "POST",
-      headers: {
-        "Authorization": `Bearer ${openrouterKey}`,
-        "Content-Type": "application/json",
-        "HTTP-Referer": supabaseUrl,
-      },
+      headers,
       body: JSON.stringify({
-        model: "google/gemini-2.0-flash-001",
+        model: aiModel,
         messages: [
           { role: "system", content: "You are a knowledge extraction AI. Extract structured learning content from educational materials. Always respond with valid JSON only." },
           { role: "user", content: prompt }

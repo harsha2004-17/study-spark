@@ -85,8 +85,13 @@ export default function Auth() {
       <div className="w-full max-w-sm">
         {/* Header */}
         <div className="text-center mb-8">
-          <Link to="/" className="text-lg font-semibold text-foreground">
-            QuizForge
+          <Link to="/" className="inline-flex items-center justify-center gap-2 text-foreground">
+            <img
+              src="/quizforge%20logo.svg"
+              alt="QuizForge"
+              className="h-12 w-12 md:h-14 md:w-14"
+            />
+            <span className="text-lg font-semibold">QuizForge</span>
           </Link>
           <h1 className="mt-6 text-2xl font-semibold text-foreground">
             {isSignUp ? 'Create your account' : 'Welcome back'}

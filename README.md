@@ -1,73 +1,74 @@
-# Welcome to your Lovable project
+# QuizForge
 
-## Project info
+QuizForge is a study-focused web app that turns uploaded learning material into quizzes and helps you review with explanations.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## Tech stack
 
-## How can I edit this code?
+- Vite + React + TypeScript
+- Tailwind CSS + shadcn/ui
+- Supabase (Auth, Database, Storage, Edge Functions)
 
-There are several ways of editing your application.
+## Local development
 
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+Install dependencies:
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
 npm i
+```
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
+Start the dev server:
+
+```sh
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+## Environment variables
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+Create a `.env` file in the project root:
 
-**Use GitHub Codespaces**
+```sh
+VITE_SUPABASE_PROJECT_ID="..."
+VITE_SUPABASE_PUBLISHABLE_KEY="..."
+VITE_SUPABASE_URL="..."
+```
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+## Supabase Edge Functions
 
-## What technologies are used for this project?
+This repo includes Edge Functions under `supabase/functions`.
 
-This project is built with:
+- `generate-quiz`: generates quiz questions (uses optional AI provider)
+- `explain-question`: generates answer explanations (uses optional AI provider)
+ - `process-document`: extracts structured knowledge units from uploaded documents (uses optional AI provider)
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+If you want AI-powered generation, configure these function environment variables in Supabase:
 
-## How can I deploy this project?
+```sh
+AI_API_KEY="..."
+AI_BASE_URL="https://openrouter.ai/api/v1"
+AI_MODEL="nvidia/nemotron-3-nano-30b-a3b:free"
+```
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+Optional (recommended for OpenRouter analytics):
 
-## Can I connect a custom domain to my Lovable project?
+```sh
+AI_APP_URL="https://your-domain.example"
+AI_APP_NAME="QuizForge"
+```
 
-Yes, you can!
+Note: For backward compatibility, the functions also accept `AI_GATEWAY_URL`.
+If you set `AI_GATEWAY_URL`, it can be either:
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+- A base URL (e.g. `https://openrouter.ai/api/v1`)
+- A full chat completions URL (e.g. `https://openrouter.ai/api/v1/chat/completions`)
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+Do not commit API keys. Store `AI_API_KEY` as a Supabase Function secret in production.
+
+If `AI_API_KEY` is not set, the functions fall back to deterministic sample output.
+
+## Deployment
+
+This project is compatible with Netlify (see `netlify.toml`).
+
+- Build command: `npm run build`
+- Publish directory: `dist`
+

@@ -18,8 +18,12 @@ export function Navbar() {
     <header className="sticky top-0 z-50 w-full border-b bg-background">
       <nav className="container mx-auto flex h-14 items-center justify-between px-4">
         {/* Logo */}
-        <Link to="/" className="text-lg font-semibold text-foreground">
-          QuizForge
+        <Link to="/" className="flex items-center text-foreground">
+          <img
+            src="/quizforge%20logo.svg"
+            alt="QuizForge"
+            className="h-16 w-16 md:h-20 md:w-20"
+          />
         </Link>
 
         {/* Desktop Navigation */}

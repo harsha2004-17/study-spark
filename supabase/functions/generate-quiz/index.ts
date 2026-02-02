@@ -6,6 +6,13 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+function getChatCompletionsUrl() {
+  const base = Deno.env.get("AI_BASE_URL") || Deno.env.get("AI_GATEWAY_URL") || "";
+  if (!base) return null;
+  if (base.endsWith("/chat/completions")) return base;
+  return base.replace(/\/$/, "") + "/chat/completions";
+}
+
 interface KnowledgeUnit {
   id: string;
   topic: string;
@@ -88,7 +95,11 @@ serve(async (req) => {
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const lovableApiKey = Deno.env.get("LOVABLE_API_KEY");
+    const aiApiKey = Deno.env.get("AI_API_KEY");
+    const aiModel = Deno.env.get("AI_MODEL");
+    const aiCompletionsUrl = getChatCompletionsUrl();
+    const aiAppUrl = Deno.env.get("AI_APP_URL");
+    const aiAppName = Deno.env.get("AI_APP_NAME");
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
@@ -158,7 +169,7 @@ serve(async (req) => {
 
     const examConfig = EXAM_PROMPTS[examType as ExamType] || EXAM_PROMPTS.general;
 
-    if (!lovableApiKey) {
+    if (!aiApiKey) {
       console.log("No API key, generating sample questions");
       // Generate sample questions for demo
       questions = [
@@ -191,6 +202,14 @@ serve(async (req) => {
         }
       ];
     } else {
+      if (!aiCompletionsUrl) {
+        throw new Error("AI_BASE_URL (or AI_GATEWAY_URL) is required when AI_API_KEY is set");
+      }
+
+      if (!aiModel) {
+        throw new Error("AI_MODEL is required when AI_API_KEY is set");
+      }
+
       // Generate questions with AI
       const prompt = `Based on the following educational content, generate ${questionCount} quiz questions.
 
@@ -224,14 +243,24 @@ ${examType !== 'general' ? `IMPORTANT: Make questions match ${examType.toUpperCa
 
 Make questions clear, unambiguous, and educational. Return ONLY valid JSON.`;
 
-      const aiResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+      const headers: Record<string, string> = {
+        "Authorization": `Bearer ${aiApiKey}`,
+        "Content-Type": "application/json",
+      };
+
+      if (aiAppUrl) {
+        headers["HTTP-Referer"] = aiAppUrl;
+      }
+
+      if (aiAppName) {
+        headers["X-Title"] = aiAppName;
+      }
+
+      const aiResponse = await fetch(aiCompletionsUrl, {
         method: "POST",
-        headers: {
-          "Authorization": `Bearer ${lovableApiKey}`,
-          "Content-Type": "application/json",
-        },
+        headers,
         body: JSON.stringify({
-          model: "google/gemini-2.5-flash",
+          model: aiModel,
           messages: [
             { role: "system", content: examConfig.system + " Always respond with valid JSON only." },
             { role: "user", content: prompt }

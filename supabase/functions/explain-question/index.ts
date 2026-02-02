@@ -5,6 +5,13 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+function getChatCompletionsUrl() {
+  const base = Deno.env.get("AI_BASE_URL") || Deno.env.get("AI_GATEWAY_URL") || "";
+  if (!base) return null;
+  if (base.endsWith("/chat/completions")) return base;
+  return base.replace(/\/$/, "") + "/chat/completions";
+}
+
 type ExamType = 'general' | 'gate' | 'jee' | 'neet' | 'upsc';
 
 interface ExplainRequest {
@@ -38,10 +45,14 @@ serve(async (req) => {
       );
     }
 
-    const lovableApiKey = Deno.env.get("LOVABLE_API_KEY");
+    const aiApiKey = Deno.env.get("AI_API_KEY");
+    const aiModel = Deno.env.get("AI_MODEL");
+    const aiCompletionsUrl = getChatCompletionsUrl();
+    const aiAppUrl = Deno.env.get("AI_APP_URL");
+    const aiAppName = Deno.env.get("AI_APP_NAME");
     const examContext = EXAM_CONTEXT[exam_type] || EXAM_CONTEXT.general;
     
-    if (!lovableApiKey) {
+    if (!aiApiKey) {
       // Return a basic explanation if no API key
       const basicExplanation = mode === "exam" 
         ? {
@@ -77,6 +88,14 @@ serve(async (req) => {
         JSON.stringify({ success: true, explanation: basicExplanation }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
+    }
+
+    if (!aiCompletionsUrl) {
+      throw new Error("AI_BASE_URL (or AI_GATEWAY_URL) is required when AI_API_KEY is set");
+    }
+
+    if (!aiModel) {
+      throw new Error("AI_MODEL is required when AI_API_KEY is set");
     }
 
     // Build the prompt based on mode
@@ -182,14 +201,24 @@ OUTPUT FORMAT (JSON ONLY):
 
     console.log("Generating explanation with mode:", mode, "exam_type:", exam_type);
 
-    const aiResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+    const headers: Record<string, string> = {
+      "Authorization": `Bearer ${aiApiKey}`,
+      "Content-Type": "application/json",
+    };
+
+    if (aiAppUrl) {
+      headers["HTTP-Referer"] = aiAppUrl;
+    }
+
+    if (aiAppName) {
+      headers["X-Title"] = aiAppName;
+    }
+
+    const aiResponse = await fetch(aiCompletionsUrl, {
       method: "POST",
-      headers: {
-        "Authorization": `Bearer ${lovableApiKey}`,
-        "Content-Type": "application/json",
-      },
+      headers,
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
+        model: aiModel,
         messages: [
           { 
             role: "system", 
