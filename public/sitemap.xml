@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://YOUR_DOMAIN_HERE/</loc>
+    <loc>https://quizforge.in/</loc>
   </url>
   <url>
-    <loc>https://YOUR_DOMAIN_HERE/auth</loc>
+    <loc>https://quizforge.in/auth</loc>
   </url>
   <url>
-    <loc>https://YOUR_DOMAIN_HERE/dashboard</loc>
+    <loc>https://quizforge.in/dashboard</loc>
   </url>
   <url>
-    <loc>https://YOUR_DOMAIN_HERE/upload</loc>
+    <loc>https://quizforge.in/upload</loc>
   </url>
   <url>
-    <loc>https://YOUR_DOMAIN_HERE/quizzes</loc>
+    <loc>https://quizforge.in/quizzes</loc>
   </url>
 </urlset>
