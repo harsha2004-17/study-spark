@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
+import { Logo } from './Logo';
 
 export function Navbar() {
   const { user, signOut } = useAuth();
@@ -16,17 +16,9 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background">
-      <nav className="container mx-auto flex h-14 items-center justify-between px-4">
-        {/* Logo */}
-        <Link to="/" className="flex items-center text-foreground">
-          <img
-            src="/quizforge%20logo.svg"
-            alt="QuizForge"
-            className="h-16 w-16 md:h-20 md:w-20"
-          />
-        </Link>
+      <nav className="container mx-auto flex h-[120px] items-center justify-between px-4">
+        <Logo />
 
-        {/* Desktop Navigation */}
         {user && (
           <div className="hidden md:flex items-center gap-6">
             <Link to="/dashboard" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
@@ -41,7 +33,6 @@ export function Navbar() {
           </div>
         )}
 
-        {/* Auth Actions */}
         <div className="hidden md:flex items-center gap-4">
           {user ? (
             <div className="flex items-center gap-4">
@@ -53,9 +44,12 @@ export function Navbar() {
               </Button>
             </div>
           ) : (
-            <div className="flex items-center gap-2">
-              <Link to="/auth">
-                <Button variant="ghost" size="sm">Sign In</Button>
+            <div className="flex items-center gap-4">
+              <Link
+                to="/auth"
+                className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+              >
+                Sign In
               </Link>
               <Link to="/auth?mode=signup">
                 <Button size="sm">Get Started</Button>
@@ -64,18 +58,16 @@ export function Navbar() {
           )}
         </div>
 
-        {/* Mobile Menu Button */}
-        <Button 
-          variant="ghost" 
-          size="sm" 
-          className="md:hidden p-2"
+        <Button
+          variant="ghost"
+          size="sm"
+          className="md:hidden"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
         >
-          {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          {mobileMenuOpen ? 'Close' : 'Menu'}
         </Button>
       </nav>
 
-      {/* Mobile Menu */}
       {mobileMenuOpen && (
         <div className="md:hidden border-t bg-background">
           <div className="container mx-auto px-4 py-4 space-y-3">
@@ -110,8 +102,12 @@ export function Navbar() {
               </>
             ) : (
               <>
-                <Link to="/auth" onClick={() => setMobileMenuOpen(false)}>
-                  <Button variant="ghost" size="sm" className="w-full">Sign In</Button>
+                <Link
+                  to="/auth"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block text-sm py-2 text-muted-foreground hover:text-foreground"
+                >
+                  Sign In
                 </Link>
                 <Link to="/auth?mode=signup" onClick={() => setMobileMenuOpen(false)}>
                   <Button size="sm" className="w-full">Get Started</Button>
