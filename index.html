@@ -8,6 +8,10 @@
     <meta name="description" content="QuizForge - Generate quizzes from your study material" />
     <meta name="author" content="QuizForge" />
 
+    <meta name="google-site-verification" content="%VITE_GSC_VERIFICATION%" />
+
+    <link rel="canonical" href="%VITE_SITE_URL%" />
+
     <link rel="icon" type="image/svg+xml" href="/quizforge%20logo.svg" />
 
     <!-- TODO: Update og:title to match your application name -->
@@ -15,10 +19,35 @@
     <meta property="og:description" content="QuizForge - Generate quizzes from your study material" />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="/quizforge%20logo.svg" />
+    <meta property="og:url" content="%VITE_SITE_URL%" />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@QuizForge" />
     <meta name="twitter:image" content="/quizforge%20logo.svg" />
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=%VITE_GA_MEASUREMENT_ID%"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag('js', new Date());
+      gtag('config', '%VITE_GA_MEASUREMENT_ID%');
+    </script>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "QuizForge",
+        "url": "%VITE_SITE_URL%",
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "%VITE_SITE_URL%/?q={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      }
+    </script>
   </head>
 
   <body>
