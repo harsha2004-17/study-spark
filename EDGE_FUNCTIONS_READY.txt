@@ -1,0 +1,1540 @@
+# Study Spark - Supabase Edge Functions (Ready)
+
+This file contains the current "ready" versions of all Supabase Edge Functions in this repo.
+
+## 1) supabase/functions/process-document/index.ts
+
+```ts
+/// <reference path="../edge-runtime.d.ts" />
+
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const allowedOrigins = new Set([
+  "https://quizforge.in",
+  "http://localhost:5173",
+  "http://localhost:4173",
+]);
+
+function buildCorsHeaders(req: Request) {
+  const origin = req.headers.get("Origin") || "";
+  const allowOrigin = allowedOrigins.has(origin) ? origin : "*";
+
+  return {
+    "Access-Control-Allow-Origin": allowOrigin,
+    "Vary": "Origin",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers":
+      "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+  };
+}
+
+function getChatCompletionsUrl() {
+  const base = Deno.env.get("AI_BASE_URL") || Deno.env.get("AI_GATEWAY_URL") || "";
+  if (!base) return null;
+  if (base.endsWith("/chat/completions")) return base;
+  return base.replace(/\/$/, "") + "/chat/completions";
+}
+
+serve(async (req: Request) => {
+  const corsHeaders = buildCorsHeaders(req);
+
+  if (req.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: corsHeaders });
+  }
+
+  try {
+    const { documentId } = await req.json();
+
+    if (!documentId) {
+      return new Response(
+        JSON.stringify({ error: "documentId is required" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const aiApiKey = Deno.env.get("AI_API_KEY");
+    const aiModel = Deno.env.get("AI_MODEL");
+    const aiCompletionsUrl = getChatCompletionsUrl();
+    const aiAppUrl = Deno.env.get("AI_APP_URL");
+    const aiAppName = Deno.env.get("AI_APP_NAME");
+
+    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+    // Require auth and enforce ownership
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader?.startsWith("Bearer ")) {
+      return new Response(
+        JSON.stringify({ error: "Unauthorized" }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    const token = authHeader.replace("Bearer ", "");
+    const { data: authData, error: authError } = await supabase.auth.getUser(token);
+    if (authError || !authData?.user?.id) {
+      return new Response(
+        JSON.stringify({ error: "Unauthorized" }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+    const userId = authData.user.id;
+
+    // Get document
+    const { data: document, error: docError } = await supabase
+      .from("documents")
+      .select("*")
+      .eq("id", documentId)
+      .single();
+
+    if (docError || !document) {
+      console.error("Document error:", docError);
+      return new Response(
+        JSON.stringify({ error: "Document not found" }),
+        { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    if ((document.user_id as string) !== userId) {
+      return new Response(
+        JSON.stringify({ error: "Forbidden" }),
+        { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Update status to processing
+    await supabase
+      .from("documents")
+      .update({ status: "processing" })
+      .eq("id", documentId);
+
+    // Download PDF content from storage
+    const { data: fileData, error: fileError } = await supabase.storage
+      .from("documents")
+      .download(document.file_path);
+
+    if (fileError || !fileData) {
+      console.error("File download error:", fileError);
+      await supabase
+        .from("documents")
+        .update({ status: "failed", error_message: "Failed to download file" })
+        .eq("id", documentId);
+      return new Response(
+        JSON.stringify({ error: "Failed to download file" }),
+        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Convert PDF to text (basic extraction - in production use a PDF parsing library)
+    // For now, we'll simulate text extraction and use AI to process it
+    const pdfBuffer = await fileData.arrayBuffer();
+    const pdfBytes = new Uint8Array(pdfBuffer);
+
+    // Simple PDF text extraction (looks for text streams)
+    let extractedText = "";
+    const decoder = new TextDecoder("utf-8", { fatal: false });
+    const pdfString = decoder.decode(pdfBytes);
+
+    // Extract text between stream objects (basic approach)
+    const streamMatches = pdfString.match(/stream\n([\s\S]*?)endstream/g);
+    if (streamMatches) {
+      for (const match of streamMatches) {
+        const content = match.replace(/stream\n/, "").replace(/endstream/, "");
+        // Filter readable text
+        const readableText = content.replace(/[^\x20-\x7E\n]/g, " ").trim();
+        if (readableText.length > 20) {
+          extractedText += readableText + "\n\n";
+        }
+      }
+    }
+
+    // Also try to find text in parentheses (PDF text objects)
+    const textMatches = pdfString.match(/\(([^)]+)\)/g);
+    if (textMatches) {
+      const additionalText = textMatches
+        .map((m) => m.slice(1, -1))
+        .filter((t) => t.length > 3 && /[a-zA-Z]/.test(t))
+        .join(" ");
+      if (additionalText.length > extractedText.length) {
+        extractedText = additionalText;
+      }
+    }
+
+    // If we couldn't extract meaningful text, use a placeholder for demo
+    if (extractedText.length < 100) {
+      extractedText = `This is a placeholder for document: ${document.filename}. 
+      The PDF processing encountered limitations in text extraction. 
+      In a production environment, this would use a dedicated PDF parsing service.
+      Topics: General Knowledge, Learning Concepts, Study Material.
+      Key facts: Important information from the document would appear here.
+      Definitions: Key terms and their meanings would be extracted.`;
+    }
+
+    console.log("Extracted text length:", extractedText.length);
+
+    // Use AI to extract knowledge
+    if (!aiApiKey) {
+      console.error("AI_API_KEY not configured");
+      // Create sample knowledge units for demo
+      const sampleKnowledge = {
+        units: [
+          {
+            topic: "Main Concepts from " + document.filename,
+            concepts: ["Key Concept 1", "Key Concept 2", "Key Concept 3"],
+            definitions: [
+              { term: "Term 1", definition: "Definition of the first key term" },
+              { term: "Term 2", definition: "Definition of the second key term" },
+            ],
+            facts: [
+              "Important fact extracted from the document",
+              "Another significant piece of information",
+              "Third notable fact from the content",
+            ],
+            difficulty: "medium",
+          },
+        ],
+      };
+
+      for (const unit of sampleKnowledge.units) {
+        await supabase.from("knowledge_units").insert({
+          document_id: documentId,
+          topic: unit.topic,
+          concepts: unit.concepts,
+          definitions: unit.definitions,
+          facts: unit.facts,
+          difficulty: unit.difficulty,
+        });
+      }
+
+      await supabase
+        .from("documents")
+        .update({ status: "ready", page_count: 1 })
+        .eq("id", documentId);
+
+      return new Response(
+        JSON.stringify({ success: true, message: "Document processed with sample data (API key not configured)" }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    if (!aiCompletionsUrl) {
+      throw new Error("AI_BASE_URL (or AI_GATEWAY_URL) is required when AI_API_KEY is set");
+    }
+
+    if (!aiModel) {
+      throw new Error("AI_MODEL is required when AI_API_KEY is set");
+    }
+
+    // Call OpenRouter-compatible Chat Completions API
+    const prompt = `Analyze the following educational text and extract structured knowledge units.
+    
+TEXT:
+${extractedText.substring(0, 8000)}
+
+Return a JSON object with the following structure:
+{
+  "units": [
+    {
+      "topic": "Main topic name",
+      "concepts": ["concept1", "concept2", ...],
+      "definitions": [{"term": "term", "definition": "definition"}, ...],
+      "facts": ["fact1", "fact2", ...],
+      "difficulty": "easy" | "medium" | "hard"
+    }
+  ]
+}
+
+Extract 2-5 knowledge units based on the content. Be thorough and accurate.
+Return ONLY valid JSON, no markdown or explanations.`;
+
+    const headers: Record<string, string> = {
+      Authorization: `Bearer ${aiApiKey}`,
+      "Content-Type": "application/json",
+    };
+
+    if (aiAppUrl) {
+      headers["HTTP-Referer"] = aiAppUrl;
+    }
+
+    if (aiAppName) {
+      headers["X-Title"] = aiAppName;
+    }
+
+    const aiResponse = await fetch(aiCompletionsUrl, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        model: aiModel,
+        messages: [
+          {
+            role: "system",
+            content:
+              "You are a knowledge extraction AI. Extract structured learning content from educational materials. Always respond with valid JSON only.",
+          },
+          { role: "user", content: prompt },
+        ],
+        temperature: 0.3,
+        max_tokens: 4000,
+      }),
+    });
+
+    if (!aiResponse.ok) {
+      const errorText = await aiResponse.text();
+      console.error("AI API error:", aiResponse.status, errorText);
+      throw new Error("AI processing failed");
+    }
+
+    const aiData = await aiResponse.json();
+    const aiContent = aiData.choices?.[0]?.message?.content || "";
+
+    console.log("AI response:", aiContent.substring(0, 500));
+
+    // Parse AI response
+    let knowledge;
+    try {
+      // Try to extract JSON from the response
+      const jsonMatch = aiContent.match(/\{[\s\S]*\}/);
+      if (jsonMatch) {
+        knowledge = JSON.parse(jsonMatch[0]);
+      } else {
+        throw new Error("No JSON found in response");
+      }
+    } catch (parseError) {
+      console.error("Parse error:", parseError);
+      // Use fallback
+      knowledge = {
+        units: [
+          {
+            topic: document.filename.replace(".pdf", ""),
+            concepts: ["Concept 1", "Concept 2"],
+            definitions: [],
+            facts: ["Key information from the document"],
+            difficulty: "medium",
+          },
+        ],
+      };
+    }
+
+    // Save knowledge units
+    for (const unit of knowledge.units || []) {
+      const { error: insertError } = await supabase.from("knowledge_units").insert({
+        document_id: documentId,
+        topic: unit.topic || "Untitled Topic",
+        concepts: unit.concepts || [],
+        definitions: unit.definitions || [],
+        facts: unit.facts || [],
+        difficulty: unit.difficulty || "medium",
+      });
+
+      if (insertError) {
+        console.error("Insert error:", insertError);
+      }
+    }
+
+    // Update document status
+    await supabase
+      .from("documents")
+      .update({ status: "ready", page_count: 1 })
+      .eq("id", documentId);
+
+    return new Response(
+      JSON.stringify({ success: true, units: knowledge.units?.length || 0 }),
+      { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+    );
+  } catch (error) {
+    console.error("Process error:", error);
+
+    try {
+      const body = await req.clone().json().catch(() => null);
+      const documentId = body?.documentId as string | undefined;
+      if (documentId) {
+        const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+        const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+        const supabase = createClient(supabaseUrl, supabaseServiceKey);
+        await supabase
+          .from("documents")
+          .update({
+            status: "failed",
+            error_message: error instanceof Error ? error.message : "Processing failed",
+          })
+          .eq("id", documentId);
+      }
+    } catch (_e) {
+      // ignore
+    }
+
+    return new Response(
+      JSON.stringify({ error: error instanceof Error ? error.message : "Processing failed" }),
+      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+    );
+  }
+});
+```
+
+## 2) supabase/functions/generate-quiz/index.ts
+
+```ts
+/// <reference path="../edge-runtime.d.ts" />
+
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const allowedOrigins = new Set([
+  "https://quizforge.in",
+  "http://localhost:5173",
+  "http://localhost:4173",
+]);
+
+function buildCorsHeaders(req: Request) {
+  const origin = req.headers.get("Origin") || "";
+  const allowOrigin = allowedOrigins.has(origin) ? origin : "*";
+
+  return {
+    "Access-Control-Allow-Origin": allowOrigin,
+    "Vary": "Origin",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers":
+      "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+  };
+}
+
+function getChatCompletionsUrl() {
+  const base = Deno.env.get("AI_BASE_URL") || Deno.env.get("AI_GATEWAY_URL") || "";
+  if (!base) return null;
+  if (base.endsWith("/chat/completions")) return base;
+  return base.replace(/\/$/, "") + "/chat/completions";
+}
+
+interface KnowledgeUnit {
+  id: string;
+  topic: string;
+  concepts: string[];
+  definitions: { term: string; definition: string }[];
+  facts: string[];
+  difficulty: string;
+}
+
+type ExamType = "general" | "gate" | "jee" | "neet" | "upsc";
+
+const EXAM_PROMPTS: Record<ExamType, { system: string; questionStyle: string }> = {
+  general: {
+    system: "You are an expert educational quiz generator. Create clear, accurate questions that test understanding.",
+    questionStyle: "Generate balanced questions with a mix of easy, medium, and hard difficulty. Focus on concept understanding.",
+  },
+  gate: {
+    system: "You are an expert GATE exam question setter. Create engineering-depth questions with numerical reasoning and conceptual traps. Questions should match GATE pattern and difficulty.",
+    questionStyle: `Generate GATE-style questions with:
+ - Higher weight on medium & hard questions
+ - Emphasis on numerical reasoning and problem-solving
+ - Conceptual depth with subtle traps
+ - Fewer but deeper questions
+ - Options that test thorough understanding
+ - Make distractors realistic exam traps that test misconceptions.`,
+  },
+  jee: {
+    system: "You are an expert JEE exam question setter. Create speed-focused questions requiring concept application and formula-based reasoning. Questions should match JEE pattern.",
+    questionStyle: `Generate JEE-style questions with:
+ - Speed + accuracy focus
+ - Concept application over rote learning
+ - Close options with subtle differences
+ - Formula-based reasoning required
+ - Elimination logic for solving
+ - Make distractors test common calculation errors and conceptual misunderstandings.`,
+  },
+  neet: {
+    system: "You are an expert NEET exam question setter. Create questions with high factual density testing memory and application, especially in biology and life sciences.",
+    questionStyle: `Generate NEET-style questions with:
+ - High factual density
+ - Memory + application testing
+ - Biology-heavy terminology
+ - Definitions and precise usage
+ - Application of biological concepts
+ - Make distractors use similar-sounding terms and common confusions.`,
+  },
+  upsc: {
+    system: "You are an expert UPSC exam question setter. Create conceptual and factual questions with broad coverage and assertion-based thinking patterns.",
+    questionStyle: `Generate UPSC-style questions with:
+ - Conceptual + factual mix
+ - Broad coverage of topics
+ - Assertion-based thinking
+ - Testing conceptual boundaries
+ - Application to governance and society
+ - Make distractors test incomplete understanding and common misconceptions.`,
+  },
+};
+
+serve(async (req: Request) => {
+  const corsHeaders = buildCorsHeaders(req);
+
+  if (req.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: corsHeaders });
+  }
+
+  try {
+    const {
+      documentId,
+      title,
+      questionCount = 10,
+      mode = "practice",
+      timeLimitMinutes,
+      examType = "general",
+    } = await req.json();
+
+    if (!documentId) {
+      return new Response(
+        JSON.stringify({ error: "documentId is required" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const aiApiKey = Deno.env.get("AI_API_KEY");
+    const aiModel = Deno.env.get("AI_MODEL");
+    const aiCompletionsUrl = getChatCompletionsUrl();
+    const aiAppUrl = Deno.env.get("AI_APP_URL");
+    const aiAppName = Deno.env.get("AI_APP_NAME");
+
+    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+    // Get auth user (optional)
+    const authHeader = req.headers.get("Authorization");
+    let userId: string | null = null;
+    if (authHeader?.startsWith("Bearer ")) {
+      const token = authHeader.replace("Bearer ", "");
+      const { data: authData } = await supabase.auth.getUser(token);
+      userId = authData?.user?.id || null;
+    }
+
+    // Get document
+    const { data: document, error: docError } = await supabase
+      .from("documents")
+      .select("*")
+      .eq("id", documentId)
+      .single();
+
+    if (docError || !document) {
+      console.error("Document error:", docError);
+      return new Response(
+        JSON.stringify({ error: "Document not found" }),
+        { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    const quizUserId = userId || (document.user_id as string);
+
+    const { data: knowledgeUnits, error: kuError } = await supabase
+      .from("knowledge_units")
+      .select("*")
+      .eq("document_id", documentId);
+
+    if (kuError || !knowledgeUnits || knowledgeUnits.length === 0) {
+      return new Response(
+        JSON.stringify({ error: "No knowledge units found. Please process the document first." }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    const normalizedExamType = (examType as ExamType) || "general";
+    const examConfig = EXAM_PROMPTS[normalizedExamType] || EXAM_PROMPTS.general;
+
+    console.log(
+      "Generating quiz from",
+      knowledgeUnits.length,
+      "knowledge units for exam type:",
+      normalizedExamType
+    );
+
+    const context = (knowledgeUnits as KnowledgeUnit[])
+      .map((ku) => {
+        let text = `Topic: ${ku.topic}\n`;
+        if (ku.concepts?.length) text += `Concepts: ${ku.concepts.join(", ")}\n`;
+        if (ku.definitions?.length) {
+          text += `Definitions:\n${ku.definitions.map((d) => `- ${d.term}: ${d.definition}`).join("\n")}\n`;
+        }
+        if (ku.facts?.length) text += `Facts: ${ku.facts.join("; ")}\n`;
+        return text;
+      })
+      .join("\n---\n");
+
+    let questions: {
+      type: string;
+      question: string;
+      options?: string[];
+      correct_answer: string;
+      explanation: string;
+      difficulty: string;
+      knowledge_unit_index: number;
+      exam_relevance?: string;
+    }[] = [];
+
+    if (!aiApiKey) {
+      console.log("No API key, generating sample questions");
+      questions = [
+        {
+          type: "mcq",
+          question: "What is the main topic discussed in the document?",
+          options: ["Option A", "Option B", "Option C", "Option D"],
+          correct_answer: "Option A",
+          explanation: "This is the correct answer based on the document content.",
+          difficulty: "easy",
+          knowledge_unit_index: 0,
+          exam_relevance:
+            normalizedExamType !== "general"
+              ? `Relevant for ${normalizedExamType.toUpperCase()} preparation`
+              : undefined,
+        },
+        {
+          type: "true_false",
+          question: "The document contains important educational content.",
+          correct_answer: "True",
+          explanation: "The document was uploaded for learning purposes.",
+          difficulty: "easy",
+          knowledge_unit_index: 0,
+        },
+        {
+          type: "mcq",
+          question: "Which concept is most relevant to understanding this material?",
+          options: ["Concept A", "Concept B", "Concept C", "Concept D"],
+          correct_answer: "Concept B",
+          explanation: "This concept is central to the topic.",
+          difficulty: "medium",
+          knowledge_unit_index: 0,
+        },
+      ];
+    } else {
+      if (!aiCompletionsUrl) {
+        throw new Error("AI_BASE_URL (or AI_GATEWAY_URL) is required when AI_API_KEY is set");
+      }
+
+      if (!aiModel) {
+        throw new Error("AI_MODEL is required when AI_API_KEY is set");
+      }
+
+      const prompt = `Based on the following educational content, generate ${questionCount} quiz questions.
+
+ EXAM CONTEXT: ${normalizedExamType !== "general" ? normalizedExamType.toUpperCase() + " Competitive Exam" : "General Learning"}
+
+ ${examConfig.questionStyle}
+
+ CONTENT:
+ ${context.substring(0, 6000)}
+
+ Generate a mix of question types:
+ - MCQ (multiple choice with 4 options) - majority
+ - true_false
+ - fill_blank (where the answer is a specific word or short phrase)
+
+ Return a JSON array of questions:
+ [
+   {
+     "type": "mcq" | "true_false" | "fill_blank",
+     "question": "Question text",
+     "options": ["A", "B", "C", "D"] (only for mcq),
+     "correct_answer": "Correct answer text",
+     "explanation": "Brief explanation of why this is correct",
+     "difficulty": "easy" | "medium" | "hard",
+     "knowledge_unit_index": 0,
+     "exam_relevance": "Why this question matters for the exam (only for competitive exams)"
+   }
+ ]
+
+ ${normalizedExamType !== "general" ? `IMPORTANT: Make questions match ${normalizedExamType.toUpperCase()} exam pattern, difficulty, and language style. Avoid generic academic phrasing.` : ""}
+
+ Make questions clear, unambiguous, and educational. Return ONLY valid JSON.`;
+
+      const headers: Record<string, string> = {
+        Authorization: `Bearer ${aiApiKey}`,
+        "Content-Type": "application/json",
+      };
+
+      if (aiAppUrl) {
+        headers["HTTP-Referer"] = aiAppUrl;
+      }
+
+      if (aiAppName) {
+        headers["X-Title"] = aiAppName;
+      }
+
+      const aiResponse = await fetch(aiCompletionsUrl, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          model: aiModel,
+          messages: [
+            {
+              role: "system",
+              content: examConfig.system + " Always respond with valid JSON only.",
+            },
+            { role: "user", content: prompt },
+          ],
+          temperature: 0.5,
+          max_tokens: 4000,
+        }),
+      });
+
+      if (!aiResponse.ok) {
+        const errorText = await aiResponse.text();
+        console.error("AI error:", aiResponse.status, errorText);
+        throw new Error("AI quiz generation failed");
+      }
+
+      const aiData = await aiResponse.json();
+      const aiContent = aiData.choices?.[0]?.message?.content || "";
+
+      console.log("AI quiz response:", aiContent.substring(0, 500));
+
+      try {
+        const jsonMatch = aiContent.match(/\[[\s\S]*\]/);
+        if (jsonMatch) {
+          questions = JSON.parse(jsonMatch[0]);
+        } else {
+          throw new Error("No JSON array found");
+        }
+      } catch (parseError) {
+        console.error("Parse error:", parseError);
+        questions = [
+          {
+            type: "mcq",
+            question: "Based on the document content, what is a key takeaway?",
+            options: ["Option A", "Option B", "Option C", "Option D"],
+            correct_answer: "Option A",
+            explanation: "This represents the main learning from the document.",
+            difficulty: "medium",
+            knowledge_unit_index: 0,
+          },
+        ];
+      }
+    }
+
+    const { data: quiz, error: quizError } = await supabase
+      .from("quizzes")
+      .insert({
+        user_id: quizUserId,
+        document_id: documentId,
+        title: title || `Quiz: ${document.filename}`,
+        question_count: questions.length,
+        mode,
+        time_limit_minutes: mode === "exam" ? timeLimitMinutes : null,
+        exam_type: normalizedExamType,
+      })
+      .select()
+      .single();
+
+    if (quizError || !quiz) {
+      console.error("Quiz creation error:", quizError);
+      return new Response(
+        JSON.stringify({ error: "Failed to create quiz" }),
+        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    for (let i = 0; i < questions.length; i++) {
+      const q = questions[i];
+      const kuIndex = Math.min(q.knowledge_unit_index || 0, knowledgeUnits.length - 1);
+      const knowledgeUnit = knowledgeUnits[kuIndex] as { id: string };
+
+      const { data: question, error: qError } = await supabase
+        .from("questions")
+        .insert({
+          knowledge_unit_id: knowledgeUnit.id,
+          question_type:
+            q.type === "mcq" ? "mcq" : q.type === "true_false" ? "true_false" : "fill_blank",
+          question_text: q.question,
+          options: q.options || null,
+          correct_answer: q.correct_answer,
+          explanation: q.explanation,
+          difficulty: q.difficulty || "medium",
+          exam_relevance: q.exam_relevance || null,
+        })
+        .select()
+        .single();
+
+      if (qError || !question) {
+        console.error("Question insert error:", qError);
+        continue;
+      }
+
+      await supabase.from("quiz_questions").insert({
+        quiz_id: quiz.id,
+        question_id: question.id,
+        order_index: i,
+      });
+    }
+
+    await supabase.from("quizzes").update({ question_count: questions.length }).eq("id", quiz.id);
+
+    return new Response(
+      JSON.stringify({ success: true, quizId: quiz.id, questionCount: questions.length }),
+      { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+    );
+  } catch (error) {
+    console.error("Generate error:", error);
+    return new Response(
+      JSON.stringify({ error: error instanceof Error ? error.message : "Quiz generation failed" }),
+      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+    );
+  }
+});
+```
+
+## 3) supabase/functions/evaluate-quiz/index.ts
+
+```ts
+/// <reference path="../edge-runtime.d.ts" />
+
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const allowedOrigins = new Set([
+  "https://quizforge.in",
+  "http://localhost:5173",
+  "http://localhost:4173",
+]);
+
+function buildCorsHeaders(req: Request) {
+  const origin = req.headers.get("Origin") || "";
+  const allowOrigin = allowedOrigins.has(origin) ? origin : "*";
+
+  return {
+    "Access-Control-Allow-Origin": allowOrigin,
+    "Vary": "Origin",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers":
+      "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+  };
+}
+
+interface Question {
+  id: string;
+  question_text: string;
+  correct_answer: string;
+  question_type: string;
+  explanation: string | null;
+}
+
+interface QuestionFeedback {
+  question_id: string;
+  correct: boolean;
+  user_answer: string;
+  correct_answer: string;
+  explanation: string | null;
+}
+
+serve(async (req: Request) => {
+  const corsHeaders = buildCorsHeaders(req);
+
+  if (req.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: corsHeaders });
+  }
+
+  try {
+    const { quizId, answers } = await req.json();
+
+    if (!quizId || !answers) {
+      return new Response(
+        JSON.stringify({ error: "quizId and answers are required" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+
+    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+    // Require auth
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader?.startsWith("Bearer ")) {
+      return new Response(
+        JSON.stringify({ error: "Unauthorized" }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    const token = authHeader.replace("Bearer ", "");
+    const { data: authData, error: authError } = await supabase.auth.getUser(token);
+    const userId = authData?.user?.id || null;
+    if (authError || !userId) {
+      return new Response(
+        JSON.stringify({ error: "Unauthorized" }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Get quiz with questions
+    const { data: quiz, error: quizError } = await supabase
+      .from("quizzes")
+      .select("*")
+      .eq("id", quizId)
+      .single();
+
+    if (quizError || !quiz) {
+      return new Response(
+        JSON.stringify({ error: "Quiz not found" }),
+        { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    if (quiz.user_id !== userId) {
+      return new Response(
+        JSON.stringify({ error: "Forbidden" }),
+        { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Get questions
+    const { data: quizQuestions, error: qqError } = await supabase
+      .from("quiz_questions")
+      .select(`
+        question_id,
+        question:questions(*)
+      `)
+      .eq("quiz_id", quizId);
+
+    if (qqError || !quizQuestions) {
+      return new Response(
+        JSON.stringify({ error: "Failed to fetch questions" }),
+        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    const questions: Question[] = quizQuestions
+      .map((qq: { question: Question | Question[] }) => {
+        return Array.isArray(qq.question) ? qq.question[0] : qq.question;
+      })
+      .filter(Boolean);
+
+    // Evaluate answers
+    let score = 0;
+    const questionFeedback: QuestionFeedback[] = [];
+    const topicScores: Record<string, { correct: number; total: number }> = {};
+
+    for (const question of questions) {
+      const userAnswer = answers[question.id] || "";
+      let isCorrect = false;
+
+      // Compare answers (case-insensitive for text)
+      if (question.question_type === "fill_blank") {
+        // For fill in blank, check if answer contains key words
+        const normalizedUser = userAnswer.toLowerCase().trim();
+        const normalizedCorrect = question.correct_answer.toLowerCase().trim();
+        isCorrect =
+          normalizedUser === normalizedCorrect ||
+          normalizedCorrect.includes(normalizedUser) ||
+          normalizedUser.includes(normalizedCorrect);
+      } else {
+        // For MCQ and True/False, exact match
+        isCorrect = userAnswer.toLowerCase().trim() === question.correct_answer.toLowerCase().trim();
+      }
+
+      if (isCorrect) score++;
+
+      // Track for topic analysis
+      const topicKey = question.id.substring(0, 8); // Simplified topic tracking
+      if (!topicScores[topicKey]) {
+        topicScores[topicKey] = { correct: 0, total: 0 };
+      }
+      topicScores[topicKey].total++;
+      if (isCorrect) topicScores[topicKey].correct++;
+
+      questionFeedback.push({
+        question_id: question.id,
+        correct: isCorrect,
+        user_answer: userAnswer,
+        correct_answer: question.correct_answer,
+        explanation: question.explanation,
+      });
+    }
+
+    const total = questions.length;
+    const percentage = Math.round((score / total) * 100);
+
+    // Generate feedback
+    const weakTopics: string[] = [];
+    const strongTopics: string[] = [];
+    const suggestions: string[] = [];
+
+    // Analyze performance
+    if (percentage < 50) {
+      suggestions.push("Consider reviewing the source material more thoroughly before retaking.");
+      suggestions.push("Focus on understanding the key concepts rather than memorizing facts.");
+    } else if (percentage < 70) {
+      suggestions.push("Good effort! Review the questions you missed to improve.");
+      suggestions.push("Try taking the quiz again after reviewing weak areas.");
+    } else if (percentage < 90) {
+      suggestions.push("Great job! A few areas could use some extra attention.");
+    } else {
+      suggestions.push("Excellent performance! You have a strong grasp of this material.");
+    }
+
+    // Count wrong answers by type
+    const wrongByType: Record<string, number> = {};
+    for (const fb of questionFeedback) {
+      if (!fb.correct) {
+        const question = questions.find((q) => q.id === fb.question_id);
+        if (question) {
+          wrongByType[question.question_type] = (wrongByType[question.question_type] || 0) + 1;
+        }
+      }
+    }
+
+    if (wrongByType["fill_blank"] && wrongByType["fill_blank"] > 0) {
+      suggestions.push("Practice recalling specific terms and definitions without multiple choice options.");
+    }
+
+    const feedback = {
+      score,
+      total,
+      percentage,
+      weak_topics: weakTopics,
+      strong_topics: strongTopics,
+      suggestions,
+      question_feedback: questionFeedback,
+    };
+
+    // Save attempt
+    await supabase.from("quiz_attempts").insert({
+      user_id: userId,
+      quiz_id: quizId,
+      score,
+      total_questions: total,
+      answers,
+      feedback,
+      completed_at: new Date().toISOString(),
+    });
+
+    return new Response(JSON.stringify({ success: true, feedback }), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  } catch (error) {
+    console.error("Evaluate error:", error);
+    return new Response(
+      JSON.stringify({ error: error instanceof Error ? error.message : "Evaluation failed" }),
+      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+    );
+  }
+});
+```
+
+## 4) supabase/functions/explain-question/index.ts
+
+```ts
+/// <reference path="../edge-runtime.d.ts" />
+
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+
+const allowedOrigins = new Set([
+  "https://quizforge.in",
+  "http://localhost:5173",
+  "http://localhost:4173",
+]);
+
+function buildCorsHeaders(req: Request) {
+  const origin = req.headers.get("Origin") || "";
+  const allowOrigin = allowedOrigins.has(origin) ? origin : "*";
+
+  return {
+    "Access-Control-Allow-Origin": allowOrigin,
+    "Vary": "Origin",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers":
+      "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+  };
+}
+
+function getChatCompletionsUrl() {
+  const base = Deno.env.get("AI_BASE_URL") || Deno.env.get("AI_GATEWAY_URL") || "";
+  if (!base) return null;
+  if (base.endsWith("/chat/completions")) return base;
+  return base.replace(/\/$/, "") + "/chat/completions";
+}
+
+type ExamType = "general" | "gate" | "jee" | "neet" | "upsc";
+
+interface ExplainRequest {
+  question_text: string;
+  options: string[];
+  correct_answer: string;
+  mode: "exam" | "practice";
+  exam_type?: ExamType;
+}
+
+const EXAM_CONTEXT: Record<ExamType, string> = {
+  general: "general learning context",
+  gate: "GATE (Graduate Aptitude Test in Engineering) - focus on engineering depth, numerical reasoning, and conceptual understanding",
+  jee: "JEE (Joint Entrance Examination) - focus on speed, concept application, and formula-based reasoning",
+  neet: "NEET (National Eligibility cum Entrance Test) - focus on biology, factual density, and medical terminology",
+  upsc: "UPSC (Union Public Service Commission) - focus on conceptual clarity, factual recall, and governance context",
+};
+
+serve(async (req) => {
+  const corsHeaders = buildCorsHeaders(req);
+
+  if (req.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: corsHeaders });
+  }
+
+  try {
+    const { question_text, options, correct_answer, mode, exam_type = "general" } =
+      (await req.json()) as ExplainRequest;
+
+    if (!question_text || !correct_answer) {
+      return new Response(
+        JSON.stringify({ error: "question_text and correct_answer are required" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    const aiApiKey = Deno.env.get("AI_API_KEY");
+    const aiModel = Deno.env.get("AI_MODEL");
+    const aiCompletionsUrl = getChatCompletionsUrl();
+    const aiAppUrl = Deno.env.get("AI_APP_URL");
+    const aiAppName = Deno.env.get("AI_APP_NAME");
+    const examContext = EXAM_CONTEXT[exam_type] || EXAM_CONTEXT.general;
+
+    if (!aiApiKey) {
+      // Return a basic explanation if no API key
+      const basicExplanation =
+        mode === "exam"
+          ? {
+              question_concept: "This question tests understanding of the topic.",
+              options_analysis:
+                options?.reduce((acc, opt, i) => {
+                  const letter = String.fromCharCode(65 + i);
+                  acc[letter] = {
+                    explanation: opt === correct_answer ? "This is the correct answer." : "This option is incorrect.",
+                    is_correct: opt === correct_answer,
+                  };
+                  return acc;
+                }, {} as Record<string, { explanation: string; is_correct: boolean }>) || {},
+              exam_tip: "Review the core concepts related to this topic.",
+            }
+          : {
+              question_summary: question_text,
+              options_analysis:
+                options?.reduce((acc, opt, i) => {
+                  const letter = String.fromCharCode(65 + i);
+                  acc[letter] = {
+                    explanation:
+                      opt === correct_answer
+                        ? "This is the correct answer based on the concepts covered."
+                        : "This option does not match the expected answer.",
+                    use_case: "Review this concept in the source material.",
+                  };
+                  return acc;
+                }, {} as Record<string, { explanation: string; use_case: string }>) || {},
+              final_takeaway: `Remember: The correct answer is "${correct_answer}".`,
+            };
+
+      return new Response(JSON.stringify({ success: true, explanation: basicExplanation }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    if (!aiCompletionsUrl) {
+      throw new Error("AI_BASE_URL (or AI_GATEWAY_URL) is required when AI_API_KEY is set");
+    }
+
+    if (!aiModel) {
+      throw new Error("AI_MODEL is required when AI_API_KEY is set");
+    }
+
+    // Build the prompt based on mode
+    const optionsText = options?.map((opt, i) => `${String.fromCharCode(65 + i)}. ${opt}`).join("\n") || "";
+
+    // Find correct option letter
+    const correctOptionIndex = options?.findIndex((opt) => opt === correct_answer) ?? -1;
+    const correctOptionLetter = correctOptionIndex >= 0 ? String.fromCharCode(65 + correctOptionIndex) : "";
+
+    const examContextNote =
+      exam_type !== "general"
+        ? `\nEXAM CONTEXT: ${examContext}\nMake explanations relevant to this competitive exam. Highlight common traps and exam-specific tips.`
+        : "";
+
+    const prompt =
+      mode === "exam"
+        ? `ROLE:
+You are an experienced competitive exam mentor performing post-test analysis.
+
+TASK:
+Explain an MCQ AFTER a timed${exam_type !== "general" ? ` ${exam_type.toUpperCase()}` : ""} quiz has ended.
+${examContextNote}
+
+CONSTRAINTS:
+- Explain ALL options (correct and incorrect)
+- Each option explanation must be 1–2 lines only
+- Mention practical use, application, or exam relevance
+- Be concise and exam-review oriented
+- Highlight common traps${exam_type !== "general" ? ` specific to ${exam_type.toUpperCase()}` : ""}
+- Do NOT repeat the question text
+- Do NOT give step-by-step derivations
+- Output must be structured JSON only
+
+INPUT:
+Question: ${question_text}
+Options:
+${optionsText}
+Correct Option: ${correctOptionLetter}
+
+OUTPUT FORMAT (JSON ONLY):
+{
+  "question_concept": "short description of what the question tests${exam_type !== "general" ? ` (mention ${exam_type.toUpperCase()} relevance)` : ""}",
+  "options_analysis": {
+    "A": {
+      "explanation": "1–2 line explanation with exam relevance/application",
+      "is_correct": false
+    },
+    "B": {
+      "explanation": "1–2 line explanation with exam relevance/application",
+      "is_correct": true
+    },
+    "C": {
+      "explanation": "1–2 line explanation with exam relevance/application",
+      "is_correct": false
+    },
+    "D": {
+      "explanation": "1–2 line explanation with exam relevance/application",
+      "is_correct": false
+    }
+  },
+  "exam_tip": "one short tip to avoid confusion in similar ${exam_type !== "general" ? exam_type.toUpperCase() + " " : ""}questions"
+}`
+        : `ROLE:
+You are a patient and clear subject mentor.
+
+TASK:
+Explain an MCQ in a learning-focused way for practice mode.
+${examContextNote}
+
+CONSTRAINTS:
+- Explain EVERY option clearly
+- 2–4 lines per option
+- Include intuition or practical application
+- Assume the learner is revising concepts${exam_type !== "general" ? ` for ${exam_type.toUpperCase()}` : ""}
+
+INPUT:
+Question: ${question_text}
+Options:
+${optionsText}
+Correct Answer: ${correct_answer}
+
+OUTPUT FORMAT (JSON ONLY):
+{
+  "question_summary": "",
+  "options_analysis": {
+    "A": {
+      "explanation": "",
+      "use_case": ""
+    },
+    "B": {
+      "explanation": "",
+      "use_case": ""
+    },
+    "C": {
+      "explanation": "",
+      "use_case": ""
+    },
+    "D": {
+      "explanation": "",
+      "use_case": ""
+    }
+  },
+  "final_takeaway": ""
+}`;
+
+    console.log("Generating explanation with mode:", mode, "exam_type:", exam_type);
+
+    const headers: Record<string, string> = {
+      Authorization: `Bearer ${aiApiKey}`,
+      "Content-Type": "application/json",
+    };
+
+    if (aiAppUrl) {
+      headers["HTTP-Referer"] = aiAppUrl;
+    }
+
+    if (aiAppName) {
+      headers["X-Title"] = aiAppName;
+    }
+
+    const aiResponse = await fetch(aiCompletionsUrl, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        model: aiModel,
+        messages: [
+          {
+            role: "system",
+            content: `You are an expert educational tutor${exam_type !== "general" ? ` specializing in ${exam_type.toUpperCase()} exam preparation` : ""}. Respond ONLY with valid JSON matching the requested format. No markdown, no code blocks, just pure JSON.`,
+          },
+          { role: "user", content: prompt },
+        ],
+        temperature: 0.4,
+        max_tokens: 2000,
+      }),
+    });
+
+    if (!aiResponse.ok) {
+      const errorText = await aiResponse.text();
+      console.error("AI error:", aiResponse.status, errorText);
+      throw new Error("AI explanation generation failed");
+    }
+
+    const aiData = await aiResponse.json();
+    const aiContent = aiData.choices?.[0]?.message?.content || "";
+
+    console.log("AI response:", aiContent.substring(0, 300));
+
+    // Parse the JSON response
+    let explanation;
+    try {
+      // Try to extract JSON from the response
+      const jsonMatch = aiContent.match(/\{[\s\S]*\}/);
+      if (jsonMatch) {
+        explanation = JSON.parse(jsonMatch[0]);
+      } else {
+        throw new Error("No JSON found in response");
+      }
+    } catch (parseError) {
+      console.error("Parse error:", parseError);
+      // Fallback explanation
+      explanation =
+        mode === "exam"
+          ? {
+              question_concept: "This question tests understanding of the topic.",
+              options_analysis: {},
+              exam_tip: "Review the core concepts for better understanding.",
+            }
+          : {
+              question_summary: question_text,
+              options_analysis: {},
+              final_takeaway: `The correct answer is "${correct_answer}".`,
+            };
+    }
+
+    return new Response(JSON.stringify({ success: true, explanation }), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  } catch (error) {
+    console.error("Explain error:", error);
+    return new Response(
+      JSON.stringify({ error: error instanceof Error ? error.message : "Explanation failed" }),
+      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+    );
+  }
+});
+```
+
+## 5) supabase/functions/contact-support/index.ts
+
+```ts
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const allowedOrigins = new Set([
+  "https://quizforge.in",
+  "http://localhost:5173",
+  "http://localhost:4173",
+]);
+
+function buildCorsHeaders(req: Request) {
+  const origin = req.headers.get("Origin") || "";
+  const allowOrigin = allowedOrigins.has(origin) ? origin : "*";
+
+  return {
+    "Access-Control-Allow-Origin": allowOrigin,
+    "Vary": "Origin",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers":
+      "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+    "Access-Control-Max-Age": "86400",
+  };
+}
+
+type QueryType =
+  | "General Question"
+  | "Technical Issue"
+  | "Feature Request"
+  | "Exam Preparation Help"
+  | "Other";
+
+const allowedQueryTypes: QueryType[] = [
+  "General Question",
+  "Technical Issue",
+  "Feature Request",
+  "Exam Preparation Help",
+  "Other",
+];
+
+function jsonResponse(corsHeaders: Record<string, string>, body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}
+
+function toSafeText(input: unknown, maxLen: number) {
+  const str = typeof input === "string" ? input : "";
+  const trimmed = str.trim();
+  const withoutControls = trimmed.replace(/[\u0000-\u001F\u007F]/g, " ");
+  return withoutControls.slice(0, maxLen);
+}
+
+function isValidEmail(email: string) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+function getClientIp(req: Request) {
+  const cf = req.headers.get("cf-connecting-ip");
+  if (cf) return cf;
+
+  const forwarded = req.headers.get("x-forwarded-for");
+  if (!forwarded) return null;
+
+  const first = forwarded.split(",")[0]?.trim();
+  return first || null;
+}
+
+async function sendWithResend(params: {
+  apiKey: string;
+  from: string;
+  to: string;
+  subject: string;
+  text: string;
+}) {
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${params.apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from: params.from,
+      to: [params.to],
+      subject: params.subject,
+      text: params.text,
+    }),
+  });
+
+  if (!res.ok) {
+    const errText = await res.text().catch(() => "");
+    throw new Error(`Email delivery failed (${res.status}): ${errText}`);
+  }
+}
+
+serve(async (req) => {
+  const corsHeaders = buildCorsHeaders(req);
+
+  if (req.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: corsHeaders });
+  }
+
+  if (req.method !== "POST") {
+    return jsonResponse(corsHeaders, { error: "Method not allowed" }, 405);
+  }
+
+  try {
+    const body = await req.json().catch(() => null);
+
+    const fullName = toSafeText(body?.fullName, 120);
+    const emailRaw = toSafeText(body?.email, 254);
+    const email = emailRaw.toLowerCase();
+    const queryType = toSafeText(body?.queryType, 40) as QueryType;
+    const message = toSafeText(body?.message, 4000);
+
+    if (!fullName) return jsonResponse(corsHeaders, { error: "Please enter your full name." }, 400);
+    if (!email || !isValidEmail(email)) return jsonResponse(corsHeaders, { error: "Please enter a valid email address." }, 400);
+    if (!allowedQueryTypes.includes(queryType)) return jsonResponse(corsHeaders, { error: "Please select a query type." }, 400);
+    if (!message) return jsonResponse(corsHeaders, { error: "Please enter your message." }, 400);
+
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+    const ip = getClientIp(req);
+    const userAgent = toSafeText(req.headers.get("user-agent"), 256);
+
+    const RATE_LIMIT_WINDOW_SECONDS = 30;
+
+    const rateLimitQuery = supabase
+      .from("support_queries")
+      .select("id, created_at")
+      .order("created_at", { ascending: false })
+      .limit(1);
+
+    if (ip) {
+      rateLimitQuery.eq("ip", ip);
+    } else {
+      rateLimitQuery.eq("email", email);
+    }
+
+    const { data: recent, error: recentErr } = await rateLimitQuery;
+
+    if (recentErr) {
+      console.error("Rate limit check failed:", recentErr);
+    } else if (recent && recent[0]?.created_at) {
+      const last = new Date(recent[0].created_at as string).getTime();
+      const now = Date.now();
+      if (now - last < RATE_LIMIT_WINDOW_SECONDS * 1000) {
+        return jsonResponse(corsHeaders, { error: "Please wait a moment before sending another message." }, 429);
+      }
+    }
+
+    const submittedAt = new Date().toISOString();
+
+    const { error: insertErr } = await supabase.from("support_queries").insert({
+      full_name: fullName,
+      email,
+      query_type: queryType,
+      message,
+      ip,
+      user_agent: userAgent,
+    });
+
+    if (insertErr) {
+      console.error("Support query insert failed:", insertErr);
+      return jsonResponse(corsHeaders, { error: "Something went wrong. Please try again later." }, 500);
+    }
+
+    const to = Deno.env.get("SUPPORT_TO_EMAIL") || "info@quizforge.in";
+    const resendKey = Deno.env.get("RESEND_API_KEY");
+    const fromEmail = Deno.env.get("SUPPORT_FROM_EMAIL") || "QuizForge Support <info@quizforge.in>";
+
+    if (!resendKey) {
+      console.error("Missing RESEND_API_KEY env var");
+      return jsonResponse(corsHeaders, { error: "Support is temporarily unavailable. Please try again later." }, 500);
+    }
+
+    const subject = `QuizForge User Query – ${queryType}`;
+    const text = [
+      `Full Name: ${fullName}`,
+      `Email: ${email}`,
+      `Query Type: ${queryType}`,
+      `Submitted At: ${submittedAt}`,
+      ip ? `IP: ${ip}` : null,
+      userAgent ? `User Agent: ${userAgent}` : null,
+      "",
+      "Message:",
+      message,
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+    await sendWithResend({
+      apiKey: resendKey,
+      from: fromEmail,
+      to,
+      subject,
+      text,
+    });
+
+    return jsonResponse(corsHeaders, { success: true });
+  } catch (error) {
+    console.error("contact-support error:", error);
+    return jsonResponse(corsHeaders, { error: "Something went wrong. Please try again later." }, 500);
+  }
+});
+```

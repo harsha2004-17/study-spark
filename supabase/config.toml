@@ -1,16 +1,16 @@
 project_id = "loroktturkdicpffxlhm"
 
 [functions.process-document]
-verify_jwt = false
+verify_jwt = true
 
 [functions.generate-quiz]
-verify_jwt = false
+verify_jwt = true
 
 [functions.evaluate-quiz]
-verify_jwt = false
+verify_jwt = true
 
 [functions.explain-question]
-verify_jwt = false
+verify_jwt = true
 
 [functions.contact-support]
 verify_jwt = false

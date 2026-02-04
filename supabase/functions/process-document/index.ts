@@ -1,3 +1,5 @@
+/// <reference path="../edge-runtime.d.ts" />
+
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -5,6 +7,7 @@ const allowedOrigins = new Set([
   "https://quizforge.in",
   "http://localhost:5173",
   "http://localhost:4173",
+  "http://localhost:8080",
 ]);
 
 function buildCorsHeaders(req: Request) {
@@ -17,6 +20,7 @@ function buildCorsHeaders(req: Request) {
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Access-Control-Allow-Headers":
       "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+    "Access-Control-Max-Age": "86400",
   };
 }
 
@@ -27,11 +31,11 @@ function getChatCompletionsUrl() {
   return base.replace(/\/$/, "") + "/chat/completions";
 }
 
-serve(async (req) => {
+serve(async (req: Request) => {
   const corsHeaders = buildCorsHeaders(req);
 
   if (req.method === "OPTIONS") {
-    return new Response(null, { status: 204, headers: corsHeaders });
+    return new Response(null, { status: 200, headers: corsHeaders });
   }
 
   try {
@@ -54,6 +58,25 @@ serve(async (req) => {
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
+    // Require auth and enforce ownership
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader?.startsWith("Bearer ")) {
+      return new Response(
+        JSON.stringify({ error: "Unauthorized" }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    const token = authHeader.replace("Bearer ", "");
+    const { data: authData, error: authError } = await supabase.auth.getUser(token);
+    if (authError || !authData?.user?.id) {
+      return new Response(
+        JSON.stringify({ error: "Unauthorized" }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+    const userId = authData.user.id;
+
     // Get document
     const { data: document, error: docError } = await supabase
       .from("documents")
@@ -66,6 +89,13 @@ serve(async (req) => {
       return new Response(
         JSON.stringify({ error: "Document not found" }),
         { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    if ((document.user_id as string) !== userId) {
+      return new Response(
+        JSON.stringify({ error: "Forbidden" }),
+        { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
@@ -305,6 +335,26 @@ Return ONLY valid JSON, no markdown or explanations.`;
 
   } catch (error) {
     console.error("Process error:", error);
+
+    try {
+      const body = await req.clone().json().catch(() => null);
+      const documentId = body?.documentId as string | undefined;
+      if (documentId) {
+        const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+        const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+        const supabase = createClient(supabaseUrl, supabaseServiceKey);
+        await supabase
+          .from("documents")
+          .update({
+            status: "failed",
+            error_message: error instanceof Error ? error.message : "Processing failed",
+          })
+          .eq("id", documentId);
+      }
+    } catch (_e) {
+      // ignore
+    }
+
     return new Response(
       JSON.stringify({ error: error instanceof Error ? error.message : "Processing failed" }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }

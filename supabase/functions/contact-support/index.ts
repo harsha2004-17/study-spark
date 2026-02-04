@@ -1,13 +1,26 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-  "Access-Control-Max-Age": "86400",
-};
+const allowedOrigins = new Set([
+  "https://quizforge.in",
+  "http://localhost:5173",
+  "http://localhost:4173",
+  "http://localhost:8080",
+]);
+
+function buildCorsHeaders(req: Request) {
+  const origin = req.headers.get("Origin") || "";
+  const allowOrigin = allowedOrigins.has(origin) ? origin : "*";
+
+  return {
+    "Access-Control-Allow-Origin": allowOrigin,
+    "Vary": "Origin",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers":
+      "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+    "Access-Control-Max-Age": "86400",
+  };
+}
 
 type QueryType =
   | "General Question"
@@ -24,7 +37,7 @@ const allowedQueryTypes: QueryType[] = [
   "Other",
 ];
 
-function jsonResponse(body: unknown, status = 200) {
+function jsonResponse(corsHeaders: Record<string, string>, body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
     headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -81,12 +94,14 @@ async function sendWithResend(params: {
 }
 
 serve(async (req) => {
+  const corsHeaders = buildCorsHeaders(req);
+
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
+    return new Response(null, { status: 200, headers: corsHeaders });
   }
 
   if (req.method !== "POST") {
-    return jsonResponse({ error: "Method not allowed" }, 405);
+    return jsonResponse(corsHeaders, { error: "Method not allowed" }, 405);
   }
 
   try {
@@ -98,10 +113,10 @@ serve(async (req) => {
     const queryType = toSafeText(body?.queryType, 40) as QueryType;
     const message = toSafeText(body?.message, 4000);
 
-    if (!fullName) return jsonResponse({ error: "Please enter your full name." }, 400);
-    if (!email || !isValidEmail(email)) return jsonResponse({ error: "Please enter a valid email address." }, 400);
-    if (!allowedQueryTypes.includes(queryType)) return jsonResponse({ error: "Please select a query type." }, 400);
-    if (!message) return jsonResponse({ error: "Please enter your message." }, 400);
+    if (!fullName) return jsonResponse(corsHeaders, { error: "Please enter your full name." }, 400);
+    if (!email || !isValidEmail(email)) return jsonResponse(corsHeaders, { error: "Please enter a valid email address." }, 400);
+    if (!allowedQueryTypes.includes(queryType)) return jsonResponse(corsHeaders, { error: "Please select a query type." }, 400);
+    if (!message) return jsonResponse(corsHeaders, { error: "Please enter your message." }, 400);
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -132,7 +147,7 @@ serve(async (req) => {
       const last = new Date(recent[0].created_at as string).getTime();
       const now = Date.now();
       if (now - last < RATE_LIMIT_WINDOW_SECONDS * 1000) {
-        return jsonResponse({ error: "Please wait a moment before sending another message." }, 429);
+        return jsonResponse(corsHeaders, { error: "Please wait a moment before sending another message." }, 429);
       }
     }
 
@@ -149,7 +164,7 @@ serve(async (req) => {
 
     if (insertErr) {
       console.error("Support query insert failed:", insertErr);
-      return jsonResponse({ error: "Something went wrong. Please try again later." }, 500);
+      return jsonResponse(corsHeaders, { error: "Something went wrong. Please try again later." }, 500);
     }
 
     const to = Deno.env.get("SUPPORT_TO_EMAIL") || "info@quizforge.in";
@@ -158,7 +173,7 @@ serve(async (req) => {
 
     if (!resendKey) {
       console.error("Missing RESEND_API_KEY env var");
-      return jsonResponse({ error: "Support is temporarily unavailable. Please try again later." }, 500);
+      return jsonResponse(corsHeaders, { error: "Support is temporarily unavailable. Please try again later." }, 500);
     }
 
     const subject = `QuizForge User Query – ${queryType}`;
@@ -184,9 +199,9 @@ serve(async (req) => {
       text,
     });
 
-    return jsonResponse({ success: true });
+    return jsonResponse(corsHeaders, { success: true });
   } catch (error) {
     console.error("contact-support error:", error);
-    return jsonResponse({ error: "Something went wrong. Please try again later." }, 500);
+    return jsonResponse(corsHeaders, { error: "Something went wrong. Please try again later." }, 500);
   }
 });

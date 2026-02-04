@@ -1,10 +1,28 @@
+/// <reference path="../edge-runtime.d.ts" />
+
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-};
+const allowedOrigins = new Set([
+  "https://quizforge.in",
+  "http://localhost:5173",
+  "http://localhost:4173",
+  "http://localhost:8080",
+]);
+
+function buildCorsHeaders(req: Request) {
+  const origin = req.headers.get("Origin") || "";
+  const allowOrigin = allowedOrigins.has(origin) ? origin : "*";
+
+  return {
+    "Access-Control-Allow-Origin": allowOrigin,
+    "Vary": "Origin",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers":
+      "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+    "Access-Control-Max-Age": "86400",
+  };
+}
 
 function getChatCompletionsUrl() {
   const base = Deno.env.get("AI_BASE_URL") || Deno.env.get("AI_GATEWAY_URL") || "";
@@ -22,68 +40,70 @@ interface KnowledgeUnit {
   difficulty: string;
 }
 
-type ExamType = 'general' | 'gate' | 'jee' | 'neet' | 'upsc';
+type ExamType = "general" | "gate" | "jee" | "neet" | "upsc";
 
 const EXAM_PROMPTS: Record<ExamType, { system: string; questionStyle: string }> = {
   general: {
     system: "You are an expert educational quiz generator. Create clear, accurate questions that test understanding.",
-    questionStyle: "Generate balanced questions with a mix of easy, medium, and hard difficulty. Focus on concept understanding."
+    questionStyle: "Generate balanced questions with a mix of easy, medium, and hard difficulty. Focus on concept understanding.",
   },
   gate: {
     system: "You are an expert GATE exam question setter. Create engineering-depth questions with numerical reasoning and conceptual traps. Questions should match GATE pattern and difficulty.",
     questionStyle: `Generate GATE-style questions with:
-- Higher weight on medium & hard questions
-- Emphasis on numerical reasoning and problem-solving
-- Conceptual depth with subtle traps
-- Fewer but deeper questions
-- Options that test thorough understanding
-Make distractors realistic exam traps that test misconceptions.`
+ - Higher weight on medium & hard questions
+ - Emphasis on numerical reasoning and problem-solving
+ - Conceptual depth with subtle traps
+ - Fewer but deeper questions
+ - Options that test thorough understanding
+ - Make distractors realistic exam traps that test misconceptions.`,
   },
   jee: {
     system: "You are an expert JEE exam question setter. Create speed-focused questions requiring concept application and formula-based reasoning. Questions should match JEE pattern.",
     questionStyle: `Generate JEE-style questions with:
-- Speed + accuracy focus
-- Concept application over rote learning
-- Close options with subtle differences
-- Formula-based reasoning required
-- Elimination logic for solving
-Make distractors test common calculation errors and conceptual misunderstandings.`
+ - Speed + accuracy focus
+ - Concept application over rote learning
+ - Close options with subtle differences
+ - Formula-based reasoning required
+ - Elimination logic for solving
+ - Make distractors test common calculation errors and conceptual misunderstandings.`,
   },
   neet: {
     system: "You are an expert NEET exam question setter. Create questions with high factual density testing memory and application, especially in biology and life sciences.",
     questionStyle: `Generate NEET-style questions with:
-- High factual density
-- Memory + application testing
-- Biology-heavy terminology
-- Definitions and precise usage
-- Application of biological concepts
-Make distractors use similar-sounding terms and common confusions.`
+ - High factual density
+ - Memory + application testing
+ - Biology-heavy terminology
+ - Definitions and precise usage
+ - Application of biological concepts
+ - Make distractors use similar-sounding terms and common confusions.`,
   },
   upsc: {
     system: "You are an expert UPSC exam question setter. Create conceptual and factual questions with broad coverage and assertion-based thinking patterns.",
     questionStyle: `Generate UPSC-style questions with:
-- Conceptual + factual mix
-- Broad coverage of topics
-- Assertion-based thinking
-- Testing conceptual boundaries
-- Application to governance and society
-Make distractors test incomplete understanding and common misconceptions.`
-  }
+ - Conceptual + factual mix
+ - Broad coverage of topics
+ - Assertion-based thinking
+ - Testing conceptual boundaries
+ - Application to governance and society
+ - Make distractors test incomplete understanding and common misconceptions.`,
+  },
 };
 
-serve(async (req) => {
+serve(async (req: Request) => {
+  const corsHeaders = buildCorsHeaders(req);
+
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
+    return new Response(null, { status: 200, headers: corsHeaders });
   }
 
   try {
-    const { 
-      documentId, 
-      title, 
-      questionCount = 10, 
-      mode = 'practice', 
+    const {
+      documentId,
+      title,
+      questionCount = 10,
+      mode = "practice",
       timeLimitMinutes,
-      examType = 'general' 
+      examType = "general",
     } = await req.json();
 
     if (!documentId) {
@@ -103,10 +123,9 @@ serve(async (req) => {
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // Get auth user
+    // Get auth user (optional)
     const authHeader = req.headers.get("Authorization");
     let userId: string | null = null;
-    
     if (authHeader?.startsWith("Bearer ")) {
       const token = authHeader.replace("Bearer ", "");
       const { data: authData } = await supabase.auth.getUser(token);
@@ -121,16 +140,15 @@ serve(async (req) => {
       .single();
 
     if (docError || !document) {
+      console.error("Document error:", docError);
       return new Response(
         JSON.stringify({ error: "Document not found" }),
         { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
-    // Use document user_id if not authenticated
-    const quizUserId = userId || document.user_id;
+    const quizUserId = userId || (document.user_id as string);
 
-    // Get knowledge units
     const { data: knowledgeUnits, error: kuError } = await supabase
       .from("knowledge_units")
       .select("*")
@@ -143,18 +161,22 @@ serve(async (req) => {
       );
     }
 
-    console.log("Generating quiz from", knowledgeUnits.length, "knowledge units for exam type:", examType);
+    const normalizedExamType = (examType as ExamType) || "general";
+    const examConfig = EXAM_PROMPTS[normalizedExamType] || EXAM_PROMPTS.general;
 
-    // Build context from knowledge units
-    const context = (knowledgeUnits as KnowledgeUnit[]).map(ku => {
-      let text = `Topic: ${ku.topic}\n`;
-      if (ku.concepts?.length) text += `Concepts: ${ku.concepts.join(", ")}\n`;
-      if (ku.definitions?.length) {
-        text += `Definitions:\n${ku.definitions.map(d => `- ${d.term}: ${d.definition}`).join("\n")}\n`;
-      }
-      if (ku.facts?.length) text += `Facts: ${ku.facts.join("; ")}\n`;
-      return text;
-    }).join("\n---\n");
+    console.log("Generating quiz from", knowledgeUnits.length, "knowledge units for exam type:", normalizedExamType);
+
+    const context = (knowledgeUnits as KnowledgeUnit[])
+      .map((ku) => {
+        let text = `Topic: ${ku.topic}\n`;
+        if (ku.concepts?.length) text += `Concepts: ${ku.concepts.join(", ")}\n`;
+        if (ku.definitions?.length) {
+          text += `Definitions:\n${ku.definitions.map((d) => `- ${d.term}: ${d.definition}`).join("\n")}\n`;
+        }
+        if (ku.facts?.length) text += `Facts: ${ku.facts.join("; ")}\n`;
+        return text;
+      })
+      .join("\n---\n");
 
     let questions: {
       type: string;
@@ -167,11 +189,8 @@ serve(async (req) => {
       exam_relevance?: string;
     }[] = [];
 
-    const examConfig = EXAM_PROMPTS[examType as ExamType] || EXAM_PROMPTS.general;
-
     if (!aiApiKey) {
       console.log("No API key, generating sample questions");
-      // Generate sample questions for demo
       questions = [
         {
           type: "mcq",
@@ -181,7 +200,7 @@ serve(async (req) => {
           explanation: "This is the correct answer based on the document content.",
           difficulty: "easy",
           knowledge_unit_index: 0,
-          exam_relevance: examType !== 'general' ? `Relevant for ${examType.toUpperCase()} preparation` : undefined
+          exam_relevance: normalizedExamType !== "general" ? `Relevant for ${normalizedExamType.toUpperCase()} preparation` : undefined,
         },
         {
           type: "true_false",
@@ -189,7 +208,7 @@ serve(async (req) => {
           correct_answer: "True",
           explanation: "The document was uploaded for learning purposes.",
           difficulty: "easy",
-          knowledge_unit_index: 0
+          knowledge_unit_index: 0,
         },
         {
           type: "mcq",
@@ -198,8 +217,8 @@ serve(async (req) => {
           correct_answer: "Concept B",
           explanation: "This concept is central to the topic.",
           difficulty: "medium",
-          knowledge_unit_index: 0
-        }
+          knowledge_unit_index: 0,
+        },
       ];
     } else {
       if (!aiCompletionsUrl) {
@@ -210,38 +229,37 @@ serve(async (req) => {
         throw new Error("AI_MODEL is required when AI_API_KEY is set");
       }
 
-      // Generate questions with AI
       const prompt = `Based on the following educational content, generate ${questionCount} quiz questions.
 
-EXAM CONTEXT: ${examType !== 'general' ? examType.toUpperCase() + ' Competitive Exam' : 'General Learning'}
+ EXAM CONTEXT: ${normalizedExamType !== "general" ? normalizedExamType.toUpperCase() + " Competitive Exam" : "General Learning"}
 
-${examConfig.questionStyle}
+ ${examConfig.questionStyle}
 
-CONTENT:
-${context.substring(0, 6000)}
+ CONTENT:
+ ${context.substring(0, 6000)}
 
-Generate a mix of question types:
-- MCQ (multiple choice with 4 options) - majority
-- true_false 
-- fill_blank (where the answer is a specific word or short phrase)
+ Generate a mix of question types:
+ - MCQ (multiple choice with 4 options) - majority
+ - true_false
+ - fill_blank (where the answer is a specific word or short phrase)
 
-Return a JSON array of questions:
-[
-  {
-    "type": "mcq" | "true_false" | "fill_blank",
-    "question": "Question text",
-    "options": ["A", "B", "C", "D"] (only for mcq),
-    "correct_answer": "Correct answer text",
-    "explanation": "Brief explanation of why this is correct",
-    "difficulty": "easy" | "medium" | "hard",
-    "knowledge_unit_index": 0,
-    "exam_relevance": "Why this question matters for the exam (only for competitive exams)"
-  }
-]
+ Return a JSON array of questions:
+ [
+   {
+     "type": "mcq" | "true_false" | "fill_blank",
+     "question": "Question text",
+     "options": ["A", "B", "C", "D"] (only for mcq),
+     "correct_answer": "Correct answer text",
+     "explanation": "Brief explanation of why this is correct",
+     "difficulty": "easy" | "medium" | "hard",
+     "knowledge_unit_index": 0,
+     "exam_relevance": "Why this question matters for the exam (only for competitive exams)"
+   }
+ ]
 
-${examType !== 'general' ? `IMPORTANT: Make questions match ${examType.toUpperCase()} exam pattern, difficulty, and language style. Avoid generic academic phrasing.` : ''}
+ ${normalizedExamType !== "general" ? `IMPORTANT: Make questions match ${normalizedExamType.toUpperCase()} exam pattern, difficulty, and language style. Avoid generic academic phrasing.` : ""}
 
-Make questions clear, unambiguous, and educational. Return ONLY valid JSON.`;
+ Make questions clear, unambiguous, and educational. Return ONLY valid JSON.`;
 
       const headers: Record<string, string> = {
         "Authorization": `Bearer ${aiApiKey}`,
@@ -263,7 +281,7 @@ Make questions clear, unambiguous, and educational. Return ONLY valid JSON.`;
           model: aiModel,
           messages: [
             { role: "system", content: examConfig.system + " Always respond with valid JSON only." },
-            { role: "user", content: prompt }
+            { role: "user", content: prompt },
           ],
           temperature: 0.5,
           max_tokens: 4000,
@@ -290,7 +308,6 @@ Make questions clear, unambiguous, and educational. Return ONLY valid JSON.`;
         }
       } catch (parseError) {
         console.error("Parse error:", parseError);
-        // Fallback questions
         questions = [
           {
             type: "mcq",
@@ -299,13 +316,12 @@ Make questions clear, unambiguous, and educational. Return ONLY valid JSON.`;
             correct_answer: "Option A",
             explanation: "This represents the main learning from the document.",
             difficulty: "medium",
-            knowledge_unit_index: 0
-          }
+            knowledge_unit_index: 0,
+          },
         ];
       }
     }
 
-    // Create quiz with mode and exam_type
     const { data: quiz, error: quizError } = await supabase
       .from("quizzes")
       .insert({
@@ -313,9 +329,9 @@ Make questions clear, unambiguous, and educational. Return ONLY valid JSON.`;
         document_id: documentId,
         title: title || `Quiz: ${document.filename}`,
         question_count: questions.length,
-        mode: mode,
-        time_limit_minutes: mode === 'exam' ? timeLimitMinutes : null,
-        exam_type: examType,
+        mode,
+        time_limit_minutes: mode === "exam" ? timeLimitMinutes : null,
+        exam_type: normalizedExamType,
       })
       .select()
       .single();
@@ -328,11 +344,10 @@ Make questions clear, unambiguous, and educational. Return ONLY valid JSON.`;
       );
     }
 
-    // Insert questions
     for (let i = 0; i < questions.length; i++) {
       const q = questions[i];
       const kuIndex = Math.min(q.knowledge_unit_index || 0, knowledgeUnits.length - 1);
-      const knowledgeUnit = knowledgeUnits[kuIndex];
+      const knowledgeUnit = knowledgeUnits[kuIndex] as { id: string };
 
       const { data: question, error: qError } = await supabase
         .from("questions")
@@ -349,12 +364,11 @@ Make questions clear, unambiguous, and educational. Return ONLY valid JSON.`;
         .select()
         .single();
 
-      if (qError) {
+      if (qError || !question) {
         console.error("Question insert error:", qError);
         continue;
       }
 
-      // Link to quiz
       await supabase.from("quiz_questions").insert({
         quiz_id: quiz.id,
         question_id: question.id,
@@ -362,7 +376,6 @@ Make questions clear, unambiguous, and educational. Return ONLY valid JSON.`;
       });
     }
 
-    // Update quiz question count
     await supabase
       .from("quizzes")
       .update({ question_count: questions.length })
