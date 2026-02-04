@@ -1,4 +1,5 @@
 import { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import { Navbar } from './Navbar';
 
 interface LayoutProps {
@@ -14,7 +15,12 @@ export function Layout({ children }: LayoutProps) {
       </main>
       <footer className="border-t py-6">
         <div className="container mx-auto px-4 text-sm text-muted-foreground">
-          <p>© {new Date().getFullYear()} QuizForge</p>
+          <div className="flex items-center justify-between gap-6">
+            <p>© {new Date().getFullYear()} QuizForge</p>
+            <Link to="/support" className="hover:text-foreground transition-colors">
+              Contact
+            </Link>
+          </div>
         </div>
       </footer>
     </div>

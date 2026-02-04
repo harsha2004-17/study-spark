@@ -125,6 +125,9 @@ export default function Dashboard() {
                 <Button variant="outline">Generate Quiz</Button>
               </Link>
             )}
+            <Link to="/support" className="inline-flex">
+              <Button variant="ghost">Need help?</Button>
+            </Link>
           </div>
         </div>
 

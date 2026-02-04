@@ -11,3 +11,6 @@ verify_jwt = false
 
 [functions.explain-question]
 verify_jwt = false
+
+[functions.contact-support]
+verify_jwt = false

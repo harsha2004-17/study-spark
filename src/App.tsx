@@ -11,6 +11,7 @@ import Upload from "./pages/Upload";
 import DocumentDetail from "./pages/DocumentDetail";
 import QuizTaking from "./pages/QuizTaking";
 import QuizList from "./pages/QuizList";
+import Support from "./pages/Support";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -30,6 +31,7 @@ const App = () => (
             <Route path="/document/:id" element={<DocumentDetail />} />
             <Route path="/quiz/:id" element={<QuizTaking />} />
             <Route path="/quizzes" element={<QuizList />} />
+            <Route path="/support" element={<Support />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
