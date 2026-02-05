@@ -76,8 +76,16 @@ export default function UploadPage() {
           f.id === uploadFile.id ? { ...f, progress: 80, documentId: docData.id } : f
         ));
 
+        const { data: { session } } = await supabase.auth.getSession();
+        const accessToken = session?.access_token;
+
         const { error: processError } = await supabase.functions.invoke('process-document', {
           body: { documentId: docData.id },
+          headers: accessToken
+            ? {
+                Authorization: `Bearer ${accessToken}`,
+              }
+            : undefined,
         });
 
         if (processError) {

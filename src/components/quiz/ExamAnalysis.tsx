@@ -33,6 +33,9 @@ export function ExamAnalysis({ questions, feedback, quizMode, onBack }: ExamAnal
     setLoadingQuestions(prev => ({ ...prev, [question.id]: true }));
 
     try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const accessToken = session?.access_token;
+
       const { data, error } = await supabase.functions.invoke('explain-question', {
         body: {
           question_text: question.question_text,
@@ -40,6 +43,11 @@ export function ExamAnalysis({ questions, feedback, quizMode, onBack }: ExamAnal
           correct_answer: question.correct_answer,
           mode: 'exam',
         },
+        headers: accessToken
+          ? {
+              Authorization: `Bearer ${accessToken}`,
+            }
+          : undefined,
       });
 
       if (error) throw error;

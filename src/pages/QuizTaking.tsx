@@ -127,6 +127,9 @@ export default function QuizTaking() {
     setState(prev => ({ ...prev, loadingExplanation: question.id }));
 
     try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const accessToken = session?.access_token;
+
       const { data, error } = await supabase.functions.invoke('explain-question', {
         body: {
           question_text: question.question_text,
@@ -134,6 +137,11 @@ export default function QuizTaking() {
           correct_answer: question.correct_answer,
           mode: quiz.mode,
         },
+        headers: accessToken
+          ? {
+              Authorization: `Bearer ${accessToken}`,
+            }
+          : undefined,
       });
 
       if (error) throw error;

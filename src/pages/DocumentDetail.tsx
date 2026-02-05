@@ -88,8 +88,17 @@ export default function DocumentDetail() {
     
     setReprocessing(true);
     try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const accessToken = session?.access_token;
+      if (!accessToken) {
+        throw new Error('Not authenticated');
+      }
+
       const { error } = await supabase.functions.invoke('process-document', {
         body: { documentId: document.id },
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
       });
 
       if (error) throw error;
@@ -126,6 +135,9 @@ export default function DocumentDetail() {
 
     setGenerating(true);
     try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const accessToken = session?.access_token;
+
       const { data, error } = await supabase.functions.invoke('generate-quiz', {
         body: { 
           documentId: document.id,
@@ -135,6 +147,11 @@ export default function DocumentDetail() {
           timeLimitMinutes: quizMode === 'exam' ? timeLimit : null,
           examType: finalExamType,
         },
+        headers: accessToken
+          ? {
+              Authorization: `Bearer ${accessToken}`,
+            }
+          : undefined,
       });
 
       if (error) throw error;
