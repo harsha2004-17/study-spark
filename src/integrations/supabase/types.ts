@@ -271,6 +271,39 @@ export type Database = {
           },
         ]
       }
+      support_queries: {
+        Row: {
+          created_at: string | null
+          email: string
+          full_name: string
+          id: string
+          ip: string | null
+          message: string
+          query_type: string
+          user_agent: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          email: string
+          full_name: string
+          id?: string
+          ip?: string | null
+          message: string
+          query_type: string
+          user_agent?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          email?: string
+          full_name?: string
+          id?: string
+          ip?: string | null
+          message?: string
+          query_type?: string
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
