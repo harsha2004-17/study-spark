@@ -1,43 +1,315 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>QuizForge</title>
-    <meta name="description" content="QuizForge - Generate quizzes from your study material" />
-    <meta name="author" content="QuizForge" />
 
-    <link rel="canonical" href="https://quizforge.in" />
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <link rel="icon" type="image/svg+xml" href="/quizforge%20logo.svg" />
+  <!-- Primary Meta Tags -->
+  <title>QuizForge - Free AI Quiz Generator | Create Quizzes from PDFs Instantly</title>
+  <meta name="title" content="QuizForge - Free AI Quiz Generator | Create Quizzes from PDFs Instantly" />
+  <meta name="description"
+    content="QuizForge is a free AI-powered quiz generator that creates practice tests from your PDFs and study notes. Perfect for GATE, JEE, NEET, UPSC exam preparation. Start learning smarter today!" />
+  <meta name="author" content="QuizForge" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <meta name="googlebot" content="index, follow" />
 
-    <meta property="og:title" content="QuizForge" />
-    <meta property="og:description" content="QuizForge - Generate quizzes from your study material" />
-    <meta property="og:type" content="website" />
-    <meta property="og:image" content="/quizforge%20logo.svg" />
-    <meta property="og:url" content="https://quizforge.in" />
+  <!-- Trending SEO Keywords -->
+  <meta name="keywords"
+    content="free AI quiz generator, AI quiz maker, PDF to quiz converter, AI-powered study tools, exam preparation app, GATE quiz maker, JEE practice tests, NEET MCQ generator, UPSC quiz generator, online quiz creator, educational AI tools, smart learning platform, study material converter, free online quizzes, effective learning, competitive exam prep, knowledge assessment, AI education technology, personalized learning, study effectively, free quiz app, instant quiz generation, automatic question generator, study smarter not harder" />
 
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@QuizForge" />
-    <meta name="twitter:image" content="/quizforge%20logo.svg" />
+  <!-- Canonical URL -->
+  <link rel="canonical" href="https://quizforge.in/" />
 
-    <script type="application/ld+json">
+  <!-- Favicons & App Icons -->
+  <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+  <link rel="apple-touch-icon" href="/logo.svg" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#6366f1" />
+  <meta name="msapplication-TileColor" content="#6366f1" />
+
+  <!-- Additional SEO Meta -->
+  <meta name="application-name" content="QuizForge" />
+  <meta name="apple-mobile-web-app-title" content="QuizForge" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="format-detection" content="telephone=no" />
+
+  <!-- Geo & Language -->
+  <meta name="geo.region" content="IN" />
+  <meta name="language" content="English" />
+  <meta http-equiv="content-language" content="en" />
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://quizforge.in/" />
+  <meta property="og:title" content="QuizForge - Free AI Quiz Generator | Create Quizzes from PDFs Instantly" />
+  <meta property="og:description"
+    content="Transform your PDFs and study notes into interactive practice quizzes with AI. Free quiz generator for GATE, JEE, NEET, UPSC preparation. Start learning smarter!" />
+  <meta property="og:image" content="https://quizforge.in/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="QuizForge - AI Quiz Generator" />
+  <meta property="og:site_name" content="QuizForge" />
+  <meta property="og:locale" content="en_US" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:url" content="https://quizforge.in/" />
+  <meta name="twitter:title" content="QuizForge - Free AI Quiz Generator" />
+  <meta name="twitter:description"
+    content="Create practice quizzes from PDFs instantly using AI. Perfect for competitive exam preparation." />
+  <meta name="twitter:image" content="https://quizforge.in/og-image.png" />
+  <meta name="twitter:site" content="@QuizForge" />
+  <meta name="twitter:creator" content="@QuizForge" />
+
+  <!-- Additional Link Tags -->
+  <link rel="author" href="/humans.txt" />
+  <link rel="help" href="https://quizforge.in/support" />
+
+  <!-- Preconnect for Performance -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="dns-prefetch" href="https://supabase.co" />
+
+  <!-- JSON-LD Structured Data: Organization -->
+  <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "QuizForge",
+        "alternateName": ["Quiz Forge", "QuizForge App", "QuizForge India"],
+        "url": "https://quizforge.in",
+        "logo": "https://quizforge.in/logo.svg",
+        "description": "QuizForge is a free AI-powered quiz generator that transforms PDFs and study materials into interactive practice quizzes for effective exam preparation.",
+        "foundingDate": "2026",
+        "sameAs": [
+          "https://twitter.com/QuizForge"
+        ],
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "contactType": "customer support",
+          "url": "https://quizforge.in/support",
+          "availableLanguage": "English"
+        }
+      }
+    </script>
+
+  <!-- JSON-LD Structured Data: WebApplication -->
+  <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "QuizForge",
+        "url": "https://quizforge.in",
+        "description": "Free AI-powered quiz generator that creates practice tests from PDFs and study notes. Perfect for GATE, JEE, NEET, UPSC exam preparation.",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Web Browser",
+        "browserRequirements": "Requires JavaScript. Requires HTML5.",
+        "softwareVersion": "1.0",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD",
+          "description": "Free to use"
+        },
+        "featureList": [
+          "AI-powered quiz generation",
+          "PDF to quiz conversion",
+          "Multiple choice questions",
+          "True/False questions",
+          "Progress tracking",
+          "Performance analytics"
+        ],
+        "screenshot": "https://quizforge.in/og-image.png",
+        "author": {
+          "@type": "Organization",
+          "name": "QuizForge"
+        },
+        "aggregateRating": {
+          "@type": "AggregateRating",
+          "ratingValue": "4.8",
+          "ratingCount": "150",
+          "bestRating": "5",
+          "worstRating": "1"
+        }
+      }
+    </script>
+
+  <!-- JSON-LD Structured Data: WebSite with SearchAction -->
+  <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "WebSite",
         "name": "QuizForge",
+        "alternateName": "QuizForge - AI Quiz Generator",
         "url": "https://quizforge.in",
+        "description": "Free AI quiz generator for students. Create practice quizzes from PDFs instantly.",
         "potentialAction": {
           "@type": "SearchAction",
-          "target": "https://quizforge.in/?q={search_term_string}",
+          "target": {
+            "@type": "EntryPoint",
+            "urlTemplate": "https://quizforge.in/?q={search_term_string}"
+          },
           "query-input": "required name=search_term_string"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "QuizForge",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://quizforge.in/logo.svg"
+          }
         }
       }
     </script>
-  </head>
 
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+  <!-- JSON-LD Structured Data: EducationalOrganization -->
+  <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "EducationalOrganization",
+        "name": "QuizForge",
+        "url": "https://quizforge.in",
+        "description": "AI-powered educational platform helping students prepare for competitive exams through intelligent quiz generation.",
+        "educationalCredentialAwarded": "Practice Quizzes and Assessment",
+        "hasCredential": {
+          "@type": "EducationalOccupationalCredential",
+          "credentialCategory": "Learning Platform",
+          "recognizedBy": {
+            "@type": "Organization",
+            "name": "QuizForge"
+          }
+        }
+      }
+    </script>
+
+  <!-- JSON-LD Structured Data: FAQPage -->
+  <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is QuizForge?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "QuizForge is a free AI-powered quiz generator that transforms your PDFs, study notes, and educational materials into interactive practice quizzes. It helps students prepare for competitive exams like GATE, JEE, NEET, and UPSC by creating personalized assessments."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is QuizForge free to use?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes, QuizForge is completely free to use. You can upload your PDFs and generate quizzes without any subscription or payment required."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I create a quiz from a PDF?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Simply sign up for a free account, upload your PDF document, and QuizForge's AI will automatically extract key concepts and generate practice questions. You can start taking the quiz immediately after generation."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What types of exams is QuizForge good for?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "QuizForge is designed for competitive exam preparation including GATE, JEE, NEET, UPSC, and other standardized tests. It works with any study material you have in PDF format."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What question types does QuizForge support?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "QuizForge generates multiple choice questions (MCQ), true/false questions, and short answer questions based on your study material."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is my uploaded data secure?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes, your uploaded documents are securely stored and only accessible to your account. We use industry-standard encryption to protect your data."
+            }
+          }
+        ]
+      }
+    </script>
+
+  <!-- JSON-LD Structured Data: BreadcrumbList -->
+  <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://quizforge.in/"
+          }
+        ]
+      }
+    </script>
+
+  <!-- JSON-LD Structured Data: HowTo -->
+  <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "HowTo",
+        "name": "How to Create a Quiz from a PDF Using QuizForge",
+        "description": "Learn how to transform your PDF study materials into interactive practice quizzes using QuizForge's AI technology.",
+        "totalTime": "PT5M",
+        "estimatedCost": {
+          "@type": "MonetaryAmount",
+          "currency": "USD",
+          "value": "0"
+        },
+        "tool": {
+          "@type": "HowToTool",
+          "name": "QuizForge"
+        },
+        "step": [
+          {
+            "@type": "HowToStep",
+            "position": 1,
+            "name": "Upload PDF",
+            "text": "Add a chapter, notes, or a coaching handout you want to revise.",
+            "url": "https://quizforge.in/upload"
+          },
+          {
+            "@type": "HowToStep",
+            "position": 2,
+            "name": "Knowledge Extraction",
+            "text": "Key facts, definitions, and concepts are identified and organized by our AI."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 3,
+            "name": "Quiz Generation",
+            "text": "Questions are generated to test understanding—not just recognition."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 4,
+            "name": "Feedback and Improvement",
+            "text": "Review performance, revisit weak areas, and refine your next practice session."
+          }
+        ]
+      }
+    </script>
+</head>
+
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+
 </html>

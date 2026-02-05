@@ -1,0 +1,30 @@
+/* TEAM */
+Product: QuizForge
+Role: AI-Powered Quiz Generator
+Location: India
+Twitter: @QuizForge
+Website: https://quizforge.in
+
+/* THANKS */
+Special thanks to all the students and educators who use QuizForge
+to make learning more effective and engaging.
+
+/* SITE */
+Last update: 2026-02-05
+Language: English
+Doctype: HTML5
+Standards: HTML5, CSS3, JavaScript ES6+
+Framework: React + Vite
+Components: Tailwind CSS, shadcn/ui
+Hosting: Netlify
+Database: Supabase
+AI: Powered by advanced language models
+
+/* MISSION */
+Making education accessible through AI-powered learning tools.
+QuizForge transforms your study materials into personalized
+practice quizzes to help you learn smarter, not harder.
+
+/* KEYWORDS */
+Free AI Quiz Generator | PDF to Quiz Converter | Exam Preparation
+GATE | JEE | NEET | UPSC | Study Tools | EdTech | Smart Learning

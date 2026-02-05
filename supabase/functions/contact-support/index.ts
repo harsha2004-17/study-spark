@@ -171,9 +171,10 @@ serve(async (req) => {
     const resendKey = Deno.env.get("RESEND_API_KEY");
     const fromEmail = Deno.env.get("SUPPORT_FROM_EMAIL") || "QuizForge Support <info@quizforge.in>";
 
+    // Email is optional - if RESEND_API_KEY is not set, just save to DB
     if (!resendKey) {
-      console.error("Missing RESEND_API_KEY env var");
-      return jsonResponse(corsHeaders, { error: "Support is temporarily unavailable. Please try again later." }, 500);
+      console.warn("RESEND_API_KEY not configured - query saved to database but email not sent");
+      return jsonResponse(corsHeaders, { success: true, message: "Your message has been received. We'll get back to you soon!" });
     }
 
     const subject = `QuizForge User Query – ${queryType}`;
@@ -191,13 +192,18 @@ serve(async (req) => {
       .filter(Boolean)
       .join("\n");
 
-    await sendWithResend({
-      apiKey: resendKey,
-      from: fromEmail,
-      to,
-      subject,
-      text,
-    });
+    try {
+      await sendWithResend({
+        apiKey: resendKey,
+        from: fromEmail,
+        to,
+        subject,
+        text,
+      });
+    } catch (emailError) {
+      console.error("Email send failed (query still saved):", emailError);
+      // Still return success since the query was saved
+    }
 
     return jsonResponse(corsHeaders, { success: true });
   } catch (error) {

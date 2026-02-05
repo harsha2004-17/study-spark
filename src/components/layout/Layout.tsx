@@ -13,13 +13,25 @@ export function Layout({ children }: LayoutProps) {
       <main className="flex-1">
         {children}
       </main>
-      <footer className="border-t py-6">
-        <div className="container mx-auto px-4 text-sm text-muted-foreground">
-          <div className="flex items-center justify-between gap-6">
-            <p>© {new Date().getFullYear()} QuizForge</p>
-            <Link to="/support" className="hover:text-foreground transition-colors">
-              Contact
-            </Link>
+      <footer className="border-t py-8 mt-8">
+        <div className="container mx-auto px-4">
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div className="text-sm text-muted-foreground">
+              <p className="font-medium text-foreground mb-1">QuizForge</p>
+              <p>Free AI-powered quiz generator for effective learning</p>
+            </div>
+            <nav className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
+              <a href="/about" className="hover:text-foreground transition-colors">About</a>
+              <a href="/features" className="hover:text-foreground transition-colors">Features</a>
+              <a href="/faq" className="hover:text-foreground transition-colors">FAQ</a>
+              <Link to="/support" className="hover:text-foreground transition-colors">Support</Link>
+              <a href="/privacy" className="hover:text-foreground transition-colors">Privacy</a>
+              <a href="/terms" className="hover:text-foreground transition-colors">Terms</a>
+            </nav>
+          </div>
+          <div className="mt-6 pt-6 border-t text-xs text-muted-foreground flex flex-wrap items-center justify-between gap-4">
+            <p>© {new Date().getFullYear()} QuizForge. All rights reserved.</p>
+            <p>Made with ❤️ for students preparing for GATE, JEE, NEET, UPSC</p>
           </div>
         </div>
       </footer>

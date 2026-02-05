@@ -50,7 +50,7 @@ export default function Auth() {
     setLoading(true);
 
     try {
-      const { error } = isSignUp 
+      const { error } = isSignUp
         ? await signUp(email, password)
         : await signIn(email, password);
 
@@ -63,8 +63,8 @@ export default function Auth() {
       } else {
         toast({
           title: isSignUp ? 'Account created' : 'Welcome back',
-          description: isSignUp 
-            ? 'Your account has been created successfully.' 
+          description: isSignUp
+            ? 'Your account has been created successfully.'
             : 'You have been signed in successfully.',
         });
         navigate('/dashboard');
@@ -87,7 +87,7 @@ export default function Auth() {
         <div className="text-center mb-8">
           <Link to="/" className="inline-flex items-center justify-center gap-2 text-foreground">
             <img
-              src="/quizforge%20logo.svg"
+              src="/logo.svg"
               alt="QuizForge"
               className="h-12 w-12 md:h-14 md:w-14"
             />
@@ -97,8 +97,8 @@ export default function Auth() {
             {isSignUp ? 'Create your account' : 'Welcome back'}
           </h1>
           <p className="mt-2 text-muted-foreground">
-            {isSignUp 
-              ? 'Start transforming your PDFs into quizzes' 
+            {isSignUp
+              ? 'Start transforming your PDFs into quizzes'
               : 'Sign in to continue learning'}
           </p>
         </div>
@@ -147,8 +147,8 @@ export default function Auth() {
             </div>
 
             {/* Submit */}
-            <Button 
-              type="submit" 
+            <Button
+              type="submit"
               className="w-full"
               disabled={loading}
             >
