@@ -87,7 +87,7 @@ export default function Auth() {
         <div className="text-center mb-8">
           <Link to="/" className="inline-flex items-center justify-center gap-2 text-foreground">
             <img
-              src="/logo.svg"
+              src="/quizforge-logo.svg"
               alt="QuizForge"
               className="h-12 w-12 md:h-14 md:w-14"
             />
@@ -104,7 +104,7 @@ export default function Auth() {
         </div>
 
         {/* Form */}
-        <div className="border rounded-lg p-6">
+        <div className="border rounded-lg p-6 animate-fade-in">
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Email */}
             <div className="space-y-2">
@@ -117,7 +117,7 @@ export default function Auth() {
                 onChange={(e) => setEmail(e.target.value)}
               />
               {errors.email && (
-                <p className="text-sm text-destructive">{errors.email}</p>
+                <p className="text-sm text-destructive animate-fade-in">{errors.email}</p>
               )}
             </div>
 
@@ -142,7 +142,7 @@ export default function Auth() {
                 </button>
               </div>
               {errors.password && (
-                <p className="text-sm text-destructive">{errors.password}</p>
+                <p className="text-sm text-destructive animate-fade-in">{errors.password}</p>
               )}
             </div>
 

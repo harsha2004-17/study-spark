@@ -18,7 +18,8 @@ export function Layout({ children }: LayoutProps) {
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div className="text-sm text-muted-foreground">
               <p className="font-medium text-foreground mb-1">QuizForge</p>
-              <p>Free AI-powered quiz generator for effective learning</p>
+              <p>AI-powered quiz generator for exam-focused learning</p>
+              <p className="mt-1">Designed for students preparing for GATE, JEE, NEET, and UPSC</p>
             </div>
             <nav className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
               <a href="/about" className="hover:text-foreground transition-colors">About</a>
@@ -31,7 +32,6 @@ export function Layout({ children }: LayoutProps) {
           </div>
           <div className="mt-6 pt-6 border-t text-xs text-muted-foreground flex flex-wrap items-center justify-between gap-4">
             <p>© {new Date().getFullYear()} QuizForge. All rights reserved.</p>
-            <p>Made with ❤️ for students preparing for GATE, JEE, NEET, UPSC</p>
           </div>
         </div>
       </footer>

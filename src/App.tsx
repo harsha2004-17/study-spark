@@ -12,6 +12,10 @@ import DocumentDetail from "./pages/DocumentDetail";
 import QuizTaking from "./pages/QuizTaking";
 import QuizList from "./pages/QuizList";
 import Support from "./pages/Support";
+import GatePracticeQuizzes from "./pages/GatePracticeQuizzes";
+import JeePracticeQuizzes from "./pages/JeePracticeQuizzes";
+import NeetPracticeQuizzes from "./pages/NeetPracticeQuizzes";
+import UpscPracticeQuizzes from "./pages/UpscPracticeQuizzes";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -32,6 +36,10 @@ const App = () => (
             <Route path="/quiz/:id" element={<QuizTaking />} />
             <Route path="/quizzes" element={<QuizList />} />
             <Route path="/support" element={<Support />} />
+            <Route path="/gate-practice-quizzes" element={<GatePracticeQuizzes />} />
+            <Route path="/jee-practice-quizzes" element={<JeePracticeQuizzes />} />
+            <Route path="/neet-practice-quizzes" element={<NeetPracticeQuizzes />} />
+            <Route path="/upsc-practice-quizzes" element={<UpscPracticeQuizzes />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>

@@ -1,77 +1,23 @@
-import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Layout } from '@/components/layout/Layout';
 import { useAuth } from '@/hooks/useAuth';
-import { supabase } from '@/integrations/supabase/client';
+import { useDashboardData } from '@/hooks/useDashboardData';
 import type { Document, Quiz } from '@/types/database';
-
-interface DashboardAttempt {
-  id: string;
-  score: number | null;
-  total_questions: number | null;
-}
+import { useEffect } from 'react';
 
 export default function Dashboard() {
-  const { user, loading } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
-  const [documents, setDocuments] = useState<Document[]>([]);
-  const [quizzes, setQuizzes] = useState<Quiz[]>([]);
-  const [attempts, setAttempts] = useState<DashboardAttempt[]>([]);
-  const [dataLoading, setDataLoading] = useState(true);
+  const data = useDashboardData(user?.id);
 
   useEffect(() => {
-    if (!loading && !user) {
+    if (!authLoading && !user) {
       navigate('/auth');
     }
-  }, [user, loading, navigate]);
+  }, [user, authLoading, navigate]);
 
-  useEffect(() => {
-    if (user) {
-      fetchData();
-    }
-  }, [user]);
-
-  const fetchData = async () => {
-    try {
-      const [docsRes, quizzesRes, attemptsRes] = await Promise.all([
-        supabase
-          .from('documents')
-          .select('*')
-          .order('created_at', { ascending: false })
-          .limit(10),
-        supabase
-          .from('quizzes')
-          .select('*')
-          .order('created_at', { ascending: false })
-          .limit(10),
-        supabase
-          .from('quiz_attempts')
-          .select('id, score, total_questions')
-          .order('started_at', { ascending: false })
-          .limit(10),
-      ]);
-
-      if (docsRes.data) setDocuments(docsRes.data as Document[]);
-      if (quizzesRes.data) setQuizzes(quizzesRes.data as Quiz[]);
-      if (attemptsRes.data) setAttempts(attemptsRes.data as DashboardAttempt[]);
-    } catch (error) {
-      console.error('Error fetching dashboard data:', error);
-    } finally {
-      setDataLoading(false);
-    }
-  };
-
-  const calculateAvgScore = () => {
-    const completedAttempts = attempts.filter(a => a.score !== null && a.total_questions !== null);
-    if (completedAttempts.length === 0) return '—';
-    const totalPercentage = completedAttempts.reduce((acc, a) => {
-      return acc + ((a.score || 0) / (a.total_questions || 1)) * 100;
-    }, 0);
-    return `${Math.round(totalPercentage / completedAttempts.length)}%`;
-  };
-
-  if (loading) {
+  if (authLoading) {
     return (
       <Layout>
         <div className="flex items-center justify-center min-h-[60vh]">
@@ -81,167 +27,405 @@ export default function Dashboard() {
     );
   }
 
+  const {
+    documents,
+    quizzes,
+    documentsCount,
+    quizzesCount,
+    attemptsCount,
+    accuracy,
+    weakTopicsCount,
+    improvement,
+    insights,
+    lastIncompleteAttempt,
+    loading: dataLoading,
+  } = data;
+
+  /* ─── Helpers ─── */
+
+  const improvementLabel = (() => {
+    if (improvement === null) return 'Not enough data';
+    if (improvement === 0) return 'No change';
+    return improvement > 0 ? `+${improvement}%` : `${improvement}%`;
+  })();
+
+  const improvementArrow = (() => {
+    if (improvement === null || improvement === 0) return '';
+    return improvement > 0 ? ' ↑' : ' ↓';
+  })();
+
+  /* ─── Skeleton ─── */
+
+  const SkeletonLines = ({ count = 3 }: { count?: number }) => (
+    <div className="space-y-3">
+      {Array.from({ length: count }).map((_, i) => (
+        <div key={i} className="h-14 rounded bg-muted/60 animate-pulse" />
+      ))}
+    </div>
+  );
+
+  /* ═══════════════════════════════════════════
+     RENDER
+     ═══════════════════════════════════════════ */
+
   return (
     <Layout>
-      <div className="container mx-auto px-4 py-12">
-        {/* Header */}
-        <div className="mb-12">
-          <h1 className="text-2xl font-semibold text-foreground">
+      <div className="container mx-auto px-4 py-12 max-w-5xl">
+
+        {/* ━━━ SECTION 1 — HEADER ━━━ */}
+        <header className="mb-10">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
             Dashboard
           </h1>
-          <p className="mt-1 text-muted-foreground">
-            Overview of your learning progress
+          <p className="mt-1 text-muted-foreground text-sm">
+            Control center for learning &amp; exam prep
           </p>
-        </div>
+        </header>
+        <div className="border-t mb-10" />
 
-        {/* Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-border rounded-lg overflow-hidden mb-12">
-          <div className="bg-background p-6">
-            <div className="text-2xl font-semibold text-foreground">{documents.length}</div>
-            <div className="text-sm text-muted-foreground">Documents</div>
-          </div>
-          <div className="bg-background p-6">
-            <div className="text-2xl font-semibold text-foreground">{quizzes.length}</div>
-            <div className="text-sm text-muted-foreground">Quizzes</div>
-          </div>
-          <div className="bg-background p-6">
-            <div className="text-2xl font-semibold text-foreground">{attempts.length}</div>
-            <div className="text-sm text-muted-foreground">Attempts</div>
-          </div>
-          <div className="bg-background p-6">
-            <div className="text-2xl font-semibold text-foreground">{calculateAvgScore()}</div>
-            <div className="text-sm text-muted-foreground">Avg Score</div>
-          </div>
-        </div>
+        {/* ━━━ SECTION 2 — SIX METRICS ━━━ */}
+        <section className="mb-12 animate-fade-in">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-px bg-border rounded-lg overflow-hidden">
+            {/* Documents */}
+            <div className="bg-background p-6">
+              <div className="text-2xl font-semibold text-foreground tabular-nums">
+                {dataLoading ? '—' : documentsCount}
+              </div>
+              <div className="text-sm text-muted-foreground mt-1">Documents</div>
+            </div>
 
-        {/* Quick Actions */}
-        <div className="mb-12">
-          <div className="flex flex-wrap gap-3">
-            <Link to="/upload">
-              <Button>Upload PDF</Button>
+            {/* Quizzes Generated */}
+            <div className="bg-background p-6">
+              <div className="text-2xl font-semibold text-foreground tabular-nums">
+                {dataLoading ? '—' : quizzesCount}
+              </div>
+              <div className="text-sm text-muted-foreground mt-1">Quizzes Generated</div>
+            </div>
+
+            {/* Attempts */}
+            <div className="bg-background p-6">
+              <div className="text-2xl font-semibold text-foreground tabular-nums">
+                {dataLoading ? '—' : attemptsCount}
+              </div>
+              <div className="text-sm text-muted-foreground mt-1">Attempts</div>
+            </div>
+
+            {/* Accuracy */}
+            <div className="bg-background p-6">
+              <div className="text-2xl font-semibold text-foreground tabular-nums">
+                {dataLoading ? '—' : accuracy}
+              </div>
+              <div className="text-sm text-muted-foreground mt-1">Accuracy</div>
+            </div>
+
+            {/* Weak Topics */}
+            <div className="bg-background p-6">
+              <div className="text-2xl font-semibold text-foreground tabular-nums">
+                {dataLoading ? '—' : weakTopicsCount}
+              </div>
+              <div className="text-sm text-muted-foreground mt-1">Weak Topics</div>
+            </div>
+
+            {/* Improvement */}
+            <div className="bg-background p-6">
+              <div className="text-2xl font-semibold text-foreground tabular-nums">
+                {dataLoading ? '—' : (
+                  <>
+                    {improvementLabel}
+                    {improvementArrow && (
+                      <span className={`ml-1 text-base ${improvement && improvement > 0 ? 'text-success' : 'text-destructive'}`}>
+                        {improvementArrow}
+                      </span>
+                    )}
+                  </>
+                )}
+              </div>
+              <div className="text-sm text-muted-foreground mt-1">Improvement</div>
+            </div>
+          </div>
+        </section>
+
+        {/* ━━━ SECTION 3 — PRIMARY ACTIONS BAR ━━━ */}
+        <section className="mb-12">
+          <div className="flex flex-wrap items-start gap-4">
+            {/* Upload PDF */}
+            <Link to="/upload" className="group">
+              <Button size="lg">Upload PDF</Button>
+              <p className="text-xs text-muted-foreground mt-1.5 pl-1 group-hover:text-foreground transition-colors">
+                Add study material
+              </p>
             </Link>
+
+            {/* Generate Quiz */}
             {documents.length > 0 && (
-              <Link to={`/document/${documents[0].id}`}>
-                <Button variant="outline">Generate Quiz</Button>
+              <Link to={`/document/${documents[0].id}`} className="group">
+                <Button variant="outline" size="lg">Generate Quiz</Button>
+                <p className="text-xs text-muted-foreground mt-1.5 pl-1 group-hover:text-foreground transition-colors">
+                  From your documents
+                </p>
               </Link>
             )}
-            <Link to="/support" className="inline-flex">
-              <Button variant="ghost">Need help?</Button>
-            </Link>
-          </div>
-        </div>
 
-        {/* Divider */}
+            {/* Smart action: Resume or Practice */}
+            {lastIncompleteAttempt ? (
+              <Link to={`/quiz/${lastIncompleteAttempt.quiz_id}`} className="group">
+                <Button variant="outline" size="lg">Resume Last Quiz</Button>
+                <p className="text-xs text-muted-foreground mt-1.5 pl-1 group-hover:text-foreground transition-colors">
+                  {lastIncompleteAttempt.quizTitle || 'Continue where you left off'}
+                </p>
+              </Link>
+            ) : weakTopicsCount > 0 && documents.length > 0 ? (
+              <Link to={`/document/${documents[0].id}`} className="group">
+                <Button variant="outline" size="lg">Practice Weak Topics</Button>
+                <p className="text-xs text-muted-foreground mt-1.5 pl-1 group-hover:text-foreground transition-colors">
+                  {weakTopicsCount} topic{weakTopicsCount > 1 ? 's' : ''} need attention
+                </p>
+              </Link>
+            ) : null}
+          </div>
+        </section>
+
+        {/* ━━━ SECTION 4 — LEARNING INSIGHTS ━━━ */}
+        <section className="mb-12 animate-fade-in">
+          <h2 className="text-base font-semibold text-foreground mb-4">
+            Learning Insights
+          </h2>
+
+          {dataLoading ? (
+            <SkeletonLines count={2} />
+          ) : insights.length === 0 ? (
+            <div className="py-8 border rounded-lg">
+              <p className="text-center text-muted-foreground text-sm">
+                Upload a PDF and take a quiz to start seeing insights.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {insights.map((insight, i) => (
+                <div
+                  key={i}
+                  className="flex items-start gap-3 py-3 px-4 border rounded-lg bg-background"
+                >
+                  <span className="mt-0.5 text-xs select-none shrink-0">
+                    {insight.type === 'positive' ? '↑' : insight.type === 'negative' ? '↓' : '·'}
+                  </span>
+                  <p className="text-sm text-foreground leading-relaxed">
+                    {insight.text}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
         <div className="border-t mb-12" />
 
-        {/* Two Column Layout */}
+        {/* ━━━ SECTIONS 5 & 6 — RECENT DOCUMENTS & QUIZZES ━━━ */}
         <div className="grid lg:grid-cols-2 gap-12">
-          {/* Recent Documents */}
-          <div>
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="font-semibold text-foreground">
+
+          {/* ── Recent Documents ── */}
+          <section>
+            <div className="flex items-center justify-between mb-5">
+              <h2 className="text-base font-semibold text-foreground">
                 Recent Documents
               </h2>
-              <Link to="/upload" className="text-sm text-muted-foreground hover:text-foreground">
-                View all
-              </Link>
+              {documents.length > 0 && (
+                <Link
+                  to="/upload"
+                  className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  View all
+                </Link>
+              )}
             </div>
 
             {dataLoading ? (
-              <div className="space-y-3">
-                {[1, 2, 3].map((i) => (
-                  <div key={i} className="h-12 rounded bg-muted animate-pulse" />
-                ))}
-              </div>
+              <SkeletonLines count={3} />
             ) : documents.length === 0 ? (
-              <div className="text-center py-12 border rounded-lg">
-                <p className="text-muted-foreground mb-4">No documents yet</p>
+              /* ── Empty state (Section 7) ── */
+              <div className="py-12 border rounded-lg text-center">
+                <p className="text-sm text-muted-foreground mb-1">No documents yet</p>
+                <p className="text-xs text-muted-foreground mb-5">
+                  Upload your first PDF to start generating quizzes.
+                </p>
                 <Link to="/upload">
-                  <Button size="sm">Upload your first PDF</Button>
+                  <Button size="sm">Upload PDF</Button>
                 </Link>
               </div>
             ) : (
               <div className="divide-y border rounded-lg">
                 {documents.slice(0, 5).map((doc) => (
-                  <Link 
-                    key={doc.id} 
-                    to={`/document/${doc.id}`}
-                    className="flex items-center justify-between p-4 hover:bg-muted/50 transition-colors"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="font-medium text-foreground truncate">
-                        {doc.filename}
-                      </div>
-                      <div className="text-sm text-muted-foreground">
-                        {new Date(doc.created_at).toLocaleDateString()}
-                      </div>
-                    </div>
-                    <span className={`ml-4 text-xs px-2 py-1 rounded ${
-                      doc.status === 'ready' ? 'bg-success/10 text-success' :
-                      doc.status === 'processing' ? 'bg-warning/10 text-warning' :
-                      doc.status === 'failed' ? 'bg-destructive/10 text-destructive' :
-                      'bg-muted text-muted-foreground'
-                    }`}>
-                      {doc.status}
-                    </span>
-                  </Link>
+                  <DocumentRow key={doc.id} doc={doc} />
                 ))}
               </div>
             )}
-          </div>
+          </section>
 
-          {/* Recent Quizzes */}
-          <div>
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="font-semibold text-foreground">
+          {/* ── Recent Quizzes ── */}
+          <section>
+            <div className="flex items-center justify-between mb-5">
+              <h2 className="text-base font-semibold text-foreground">
                 Recent Quizzes
               </h2>
-              <Link to="/quizzes" className="text-sm text-muted-foreground hover:text-foreground">
-                View all
-              </Link>
+              {quizzes.length > 0 && (
+                <Link
+                  to="/quizzes"
+                  className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  View all
+                </Link>
+              )}
             </div>
 
             {dataLoading ? (
-              <div className="space-y-3">
-                {[1, 2, 3].map((i) => (
-                  <div key={i} className="h-12 rounded bg-muted animate-pulse" />
-                ))}
-              </div>
+              <SkeletonLines count={3} />
             ) : quizzes.length === 0 ? (
-              <div className="text-center py-12 border rounded-lg">
-                <p className="text-muted-foreground">No quizzes yet</p>
-                <p className="text-sm text-muted-foreground mt-1">
-                  Upload a PDF to generate your first quiz
+              /* ── Empty state (Section 7) ── */
+              <div className="py-12 border rounded-lg text-center">
+                <p className="text-sm text-muted-foreground mb-1">No quizzes yet</p>
+                <p className="text-xs text-muted-foreground">
+                  Upload a PDF to generate your first quiz.
                 </p>
               </div>
             ) : (
               <div className="divide-y border rounded-lg">
                 {quizzes.slice(0, 5).map((quiz) => (
-                  <Link 
-                    key={quiz.id} 
-                    to={`/quiz/${quiz.id}`}
-                    className="flex items-center justify-between p-4 hover:bg-muted/50 transition-colors"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="font-medium text-foreground truncate">
-                        {quiz.title}
-                      </div>
-                      <div className="text-sm text-muted-foreground">
-                        {quiz.question_count} questions
-                      </div>
-                    </div>
-                    {quiz.time_limit_minutes && (
-                      <span className="ml-4 text-xs text-muted-foreground">
-                        {quiz.time_limit_minutes} min
-                      </span>
-                    )}
-                  </Link>
+                  <QuizRow
+                    key={quiz.id}
+                    quiz={quiz}
+                    attempts={data.attempts}
+                  />
                 ))}
               </div>
             )}
-          </div>
+          </section>
         </div>
+
+        {/* ── Bottom guidance for users with only 1 attempt ── */}
+        {!dataLoading && attemptsCount === 1 && (
+          <div className="mt-12 py-6 border-t text-center">
+            <p className="text-sm text-muted-foreground">
+              Take one more quiz to unlock improvement tracking and deeper insights.
+            </p>
+          </div>
+        )}
       </div>
     </Layout>
+  );
+}
+
+/* ═══════════════════════════════════════════
+   Sub-components (co-located)
+   ═══════════════════════════════════════════ */
+
+function DocumentRow({ doc }: { doc: Document }) {
+  const statusClass =
+    doc.status === 'ready'
+      ? 'text-success'
+      : doc.status === 'processing'
+        ? 'text-warning'
+        : doc.status === 'failed'
+          ? 'text-destructive'
+          : 'text-muted-foreground';
+
+  return (
+    <div className="group flex items-center justify-between p-4 hover:bg-muted/30 transition-colors">
+      <Link
+        to={`/document/${doc.id}`}
+        className="min-w-0 flex-1"
+      >
+        <div className="font-medium text-foreground truncate text-sm">
+          {doc.filename}
+        </div>
+        <div className="flex items-center gap-2 mt-0.5">
+          <span className="text-xs text-muted-foreground">
+            {new Date(doc.created_at).toLocaleDateString()}
+          </span>
+          <span className={`text-xs ${statusClass}`}>
+            {doc.status}
+          </span>
+        </div>
+      </Link>
+
+      {/* Hover actions */}
+      <div className="hidden group-hover:flex items-center gap-2 ml-4 shrink-0">
+        {doc.status === 'ready' && (
+          <Link to={`/document/${doc.id}`}>
+            <Button variant="ghost" size="sm" className="text-xs h-7 px-2">
+              Generate Quiz
+            </Button>
+          </Link>
+        )}
+        <Link to={`/document/${doc.id}`}>
+          <Button variant="ghost" size="sm" className="text-xs h-7 px-2">
+            View
+          </Button>
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+function QuizRow({
+  quiz,
+  attempts,
+}: {
+  quiz: Quiz;
+  attempts: { quiz_id: string; score: number | null; total_questions: number | null; completed_at: string | null }[];
+}) {
+  const quizAttempts = attempts.filter((a) => a.quiz_id === quiz.id);
+  const lastCompleted = quizAttempts.find((a) => a.completed_at !== null);
+  const hasIncomplete = quizAttempts.some((a) => a.completed_at === null);
+
+  const scoreLabel = lastCompleted
+    ? `${Math.round(((lastCompleted.score ?? 0) / (lastCompleted.total_questions ?? 1)) * 100)}%`
+    : null;
+
+  const modeLabel = quiz.mode === 'exam' ? 'Timed' : 'Practice';
+
+  return (
+    <div className="group flex items-center justify-between p-4 hover:bg-muted/30 transition-colors">
+      <Link to={`/quiz/${quiz.id}`} className="min-w-0 flex-1">
+        <div className="font-medium text-foreground truncate text-sm">
+          {quiz.title}
+        </div>
+        <div className="flex items-center gap-2 mt-0.5">
+          <span className="text-xs text-muted-foreground">
+            {quiz.question_count} questions
+          </span>
+          <span className="text-xs text-muted-foreground/60">
+            {modeLabel}
+          </span>
+          {scoreLabel && (
+            <span className="text-xs text-foreground font-medium">
+              {scoreLabel}
+            </span>
+          )}
+        </div>
+      </Link>
+
+      {/* Actions */}
+      <div className="hidden group-hover:flex items-center gap-2 ml-4 shrink-0">
+        {hasIncomplete ? (
+          <Link to={`/quiz/${quiz.id}`}>
+            <Button variant="ghost" size="sm" className="text-xs h-7 px-2">
+              Resume
+            </Button>
+          </Link>
+        ) : lastCompleted ? (
+          <Link to={`/quiz/${quiz.id}`}>
+            <Button variant="ghost" size="sm" className="text-xs h-7 px-2">
+              View Analysis
+            </Button>
+          </Link>
+        ) : (
+          <Link to={`/quiz/${quiz.id}`}>
+            <Button variant="ghost" size="sm" className="text-xs h-7 px-2">
+              Start
+            </Button>
+          </Link>
+        )}
+      </div>
+    </div>
   );
 }

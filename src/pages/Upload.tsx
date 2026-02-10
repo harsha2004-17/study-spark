@@ -43,7 +43,7 @@ export default function UploadPage() {
 
     for (const uploadFile of newFiles) {
       try {
-        setFiles(prev => prev.map(f => 
+        setFiles(prev => prev.map(f =>
           f.id === uploadFile.id ? { ...f, progress: 30 } : f
         ));
 
@@ -54,7 +54,7 @@ export default function UploadPage() {
 
         if (uploadError) throw uploadError;
 
-        setFiles(prev => prev.map(f => 
+        setFiles(prev => prev.map(f =>
           f.id === uploadFile.id ? { ...f, progress: 60 } : f
         ));
 
@@ -72,7 +72,7 @@ export default function UploadPage() {
 
         if (docError) throw docError;
 
-        setFiles(prev => prev.map(f => 
+        setFiles(prev => prev.map(f =>
           f.id === uploadFile.id ? { ...f, progress: 80, documentId: docData.id } : f
         ));
 
@@ -83,8 +83,8 @@ export default function UploadPage() {
           body: { documentId: docData.id },
           headers: accessToken
             ? {
-                Authorization: `Bearer ${accessToken}`,
-              }
+              Authorization: `Bearer ${accessToken}`,
+            }
             : undefined,
         });
 
@@ -92,7 +92,7 @@ export default function UploadPage() {
           console.error('Processing error:', processError);
         }
 
-        setFiles(prev => prev.map(f => 
+        setFiles(prev => prev.map(f =>
           f.id === uploadFile.id ? { ...f, status: 'ready', progress: 100 } : f
         ));
 
@@ -103,14 +103,14 @@ export default function UploadPage() {
 
       } catch (error) {
         console.error('Upload error:', error);
-        setFiles(prev => prev.map(f => 
-          f.id === uploadFile.id ? { 
-            ...f, 
-            status: 'error', 
-            error: error instanceof Error ? error.message : 'Upload failed' 
+        setFiles(prev => prev.map(f =>
+          f.id === uploadFile.id ? {
+            ...f,
+            status: 'error',
+            error: error instanceof Error ? error.message : 'Upload failed'
           } : f
         ));
-        
+
         toast({
           variant: 'destructive',
           title: 'Upload failed',
@@ -150,7 +150,7 @@ export default function UploadPage() {
     <Layout>
       <div className="container mx-auto px-4 py-12 max-w-2xl">
         {/* Header */}
-        <div className="mb-8">
+        <div className="mb-8 animate-fade-in">
           <h1 className="text-2xl font-semibold text-foreground">
             Upload Document
           </h1>
@@ -162,9 +162,8 @@ export default function UploadPage() {
         {/* Dropzone */}
         <div
           {...getRootProps()}
-          className={`upload-zone cursor-pointer p-12 text-center ${
-            isDragActive ? 'active' : ''
-          }`}
+          className={`upload-zone cursor-pointer p-12 text-center ${isDragActive ? 'active' : ''
+            }`}
         >
           <input {...getInputProps()} />
           <div>
@@ -188,7 +187,7 @@ export default function UploadPage() {
             </h2>
             <div className="divide-y border rounded-lg">
               {files.map((file) => (
-                <div 
+                <div
                   key={file.id}
                   className="flex items-center gap-4 p-4"
                 >
@@ -202,31 +201,31 @@ export default function UploadPage() {
                       {file.status === 'ready' && 'Ready to generate quiz'}
                       {file.status === 'error' && (file.error || 'Upload failed')}
                     </div>
-                    
+
                     {(file.status === 'uploading' || file.status === 'processing') && (
                       <div className="mt-2 h-1 rounded-full bg-muted overflow-hidden">
-                        <div 
+                        <div
                           className="h-full bg-foreground transition-all duration-300"
                           style={{ width: `${file.progress}%` }}
                         />
                       </div>
                     )}
                   </div>
-                  
+
                   <div className="flex items-center gap-2">
                     {file.status === 'uploading' || file.status === 'processing' ? (
                       <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
                     ) : null}
                     {file.status === 'ready' && file.documentId && (
-                      <Button 
+                      <Button
                         size="sm"
                         onClick={() => viewDocument(file.documentId!)}
                       >
                         View
                       </Button>
                     )}
-                    <Button 
-                      variant="ghost" 
+                    <Button
+                      variant="ghost"
                       size="sm"
                       onClick={() => removeFile(file.id)}
                     >

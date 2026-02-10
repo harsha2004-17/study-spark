@@ -1,5 +1,16 @@
+// @ts-ignore - Deno runtime import (works in Supabase Edge Functions)
+// @deno-types="https://deno.land/std@0.168.0/http/server.ts"
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+// @ts-ignore - Deno runtime import (works in Supabase Edge Functions)
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+// Type declaration for Deno global (Supabase Edge Function runtime)
+declare const Deno: {
+  env: {
+    get(key: string): string | undefined;
+  };
+};
+
 
 const allowedOrigins = new Set([
   "https://quizforge.in",
@@ -93,7 +104,7 @@ async function sendWithResend(params: {
   }
 }
 
-serve(async (req) => {
+serve(async (req: Request) => {
   const corsHeaders = buildCorsHeaders(req);
 
   if (req.method === "OPTIONS") {

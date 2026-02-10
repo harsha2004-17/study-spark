@@ -4,7 +4,7 @@ export function Logo() {
   return (
     <Link to="/" className="flex items-center">
       <img
-        src="/logo.svg"
+        src="/quizforge-logo.svg"
         alt="QuizForge"
         className="h-[80px] w-auto"
       />

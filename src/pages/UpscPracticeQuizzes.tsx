@@ -1,0 +1,258 @@
+import { useEffect } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+import { Helmet } from 'react-helmet';
+import { Button } from '@/components/ui/button';
+import { Layout } from '@/components/layout/Layout';
+import { useAuth } from '@/hooks/useAuth';
+import { useScrollReveal } from '@/hooks/useScrollReveal';
+import { FAQSection } from '@/components/FAQSection';
+
+const baseTransition = 'opacity 500ms ease-out, transform 500ms ease-out';
+
+function revealStyle(visible: boolean, delayMs = 0) {
+    return {
+        opacity: visible ? 1 : 0,
+        transform: visible ? 'translateY(0)' : 'translateY(12px)',
+        transition: baseTransition,
+        transitionDelay: visible ? `${delayMs}ms` : '0ms',
+    };
+}
+
+export default function UpscPracticeQuizzes() {
+    const { user, loading } = useAuth();
+    const navigate = useNavigate();
+
+    useEffect(() => {
+        if (!loading && user) {
+            navigate('/dashboard');
+        }
+    }, [user, loading, navigate]);
+
+    const hero = useScrollReveal(0.1);
+    const section1 = useScrollReveal(0.15);
+    const section2 = useScrollReveal(0.15);
+    const section3 = useScrollReveal(0.15);
+    const step1 = useScrollReveal(0.2);
+    const step2 = useScrollReveal(0.2);
+    const step3 = useScrollReveal(0.2);
+    const step4 = useScrollReveal(0.2);
+    const cta = useScrollReveal(0.2);
+
+    return (
+        <>
+            <Helmet>
+                <title>UPSC Practice Quizzes from PDFs | QuizForge</title>
+                <meta
+                    name="description"
+                    content="Convert UPSC notes and PDFs into practice quizzes. Improve conceptual clarity and revision efficiency with QuizForge."
+                />
+                <link rel="canonical" href="https://quizforge.in/upsc-practice-quizzes" />
+                <meta property="og:title" content="UPSC Practice Quizzes from PDFs | QuizForge" />
+                <meta
+                    property="og:description"
+                    content="Convert UPSC notes and PDFs into practice quizzes. Improve conceptual clarity and revision efficiency with QuizForge."
+                />
+                <meta property="og:url" content="https://quizforge.in/upsc-practice-quizzes" />
+            </Helmet>
+
+            <Layout>
+                {/* Hero Section */}
+                <section className="py-16 md:py-24" ref={hero.ref}>
+                    <div className="container mx-auto px-4">
+                        <div className="max-w-3xl">
+                            <h1
+                                className="text-4xl md:text-5xl font-semibold tracking-tight text-foreground leading-tight"
+                                style={revealStyle(hero.visible, 0)}
+                            >
+                                UPSC practice quizzes from your PDFs and notes
+                            </h1>
+
+                            <p
+                                className="mt-6 text-base md:text-lg text-muted-foreground leading-relaxed max-w-2xl"
+                                style={revealStyle(hero.visible, 100)}
+                            >
+                                UPSC preparation requires conceptual clarity, factual recall, and repeated
+                                revision across multiple subjects. Most aspirants rely on PDFs, handwritten notes,
+                                and coaching material. QuizForge converts these into structured practice quizzes
+                                to support disciplined and focused preparation.
+                            </p>
+
+                            <div
+                                className="mt-10 flex flex-wrap items-center gap-4"
+                                style={revealStyle(hero.visible, 200)}
+                            >
+                                <Link to="/auth?mode=signup">
+                                    <Button size="lg">Start UPSC Practice</Button>
+                                </Link>
+                                <Link to="/auth">
+                                    <Button variant="outline" size="lg">
+                                        Sign In
+                                    </Button>
+                                </Link>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <div className="border-t" />
+
+                {/* How QuizForge supports UPSC preparation */}
+                <section className="py-16 md:py-20">
+                    <div className="container mx-auto px-4">
+                        <div className="max-w-3xl">
+                            <div ref={section1.ref}>
+                                <h2
+                                    className="text-2xl md:text-3xl font-semibold tracking-tight text-foreground"
+                                    style={revealStyle(section1.visible, 0)}
+                                >
+                                    How QuizForge supports UPSC preparation
+                                </h2>
+                            </div>
+
+                            <ul
+                                className="mt-8 space-y-4 text-muted-foreground max-w-2xl"
+                                style={revealStyle(section1.visible, 100)}
+                            >
+                                <li className="flex gap-3">
+                                    <span className="text-foreground">•</span>
+                                    <span>Generate quizzes from GS, optional, and current affairs PDFs</span>
+                                </li>
+                                <li className="flex gap-3">
+                                    <span className="text-foreground">•</span>
+                                    <span>Support factual recall and conceptual understanding</span>
+                                </li>
+                                <li className="flex gap-3">
+                                    <span className="text-foreground">•</span>
+                                    <span>Practice without distraction</span>
+                                </li>
+                                <li className="flex gap-3">
+                                    <span className="text-foreground">•</span>
+                                    <span>Review mistakes to improve retention</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+                <div className="border-t" />
+
+                {/* Who should use QuizForge for UPSC */}
+                <section className="py-16 md:py-20">
+                    <div className="container mx-auto px-4">
+                        <div className="max-w-3xl">
+                            <div ref={section2.ref}>
+                                <h2
+                                    className="text-2xl md:text-3xl font-semibold tracking-tight text-foreground"
+                                    style={revealStyle(section2.visible, 0)}
+                                >
+                                    Who should use QuizForge for UPSC
+                                </h2>
+                            </div>
+
+                            <div
+                                className="mt-8 space-y-3 text-muted-foreground max-w-2xl"
+                                style={revealStyle(section2.visible, 100)}
+                            >
+                                <p>UPSC aspirants preparing for Prelims and Mains</p>
+                                <p>Students revising from digital notes and PDFs</p>
+                                <p>Learners focusing on consistency and revision discipline</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <div className="border-t" />
+
+                {/* How to use QuizForge for UPSC revision */}
+                <section className="py-16 md:py-20">
+                    <div className="container mx-auto px-4">
+                        <div className="max-w-3xl">
+                            <div ref={section3.ref}>
+                                <h2
+                                    className="text-2xl md:text-3xl font-semibold tracking-tight text-foreground"
+                                    style={revealStyle(section3.visible, 0)}
+                                >
+                                    How to use QuizForge for UPSC revision
+                                </h2>
+                            </div>
+
+                            <div className="mt-10 space-y-10">
+                                <div className="flex gap-6 items-start" ref={step1.ref} style={revealStyle(step1.visible, 0)}>
+                                    <div className="text-sm font-medium text-muted-foreground w-8">01</div>
+                                    <div className="max-w-2xl">
+                                        <div className="font-semibold text-foreground">Upload UPSC notes or study PDFs</div>
+                                        <div className="mt-1 text-muted-foreground">
+                                            Add your GS, optional subject, or current affairs material.
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="flex gap-6 items-start" ref={step2.ref} style={revealStyle(step2.visible, 100)}>
+                                    <div className="text-sm font-medium text-muted-foreground w-8">02</div>
+                                    <div className="max-w-2xl">
+                                        <div className="font-semibold text-foreground">Generate topic-wise practice quizzes</div>
+                                        <div className="mt-1 text-muted-foreground">
+                                            QuizForge creates focused questions to test recall and understanding.
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="flex gap-6 items-start" ref={step3.ref} style={revealStyle(step3.visible, 200)}>
+                                    <div className="text-sm font-medium text-muted-foreground w-8">03</div>
+                                    <div className="max-w-2xl">
+                                        <div className="font-semibold text-foreground">Analyze incorrect answers</div>
+                                        <div className="mt-1 text-muted-foreground">
+                                            Identify gaps in knowledge and strengthen weak areas.
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="flex gap-6 items-start" ref={step4.ref} style={revealStyle(step4.visible, 300)}>
+                                    <div className="text-sm font-medium text-muted-foreground w-8">04</div>
+                                    <div className="max-w-2xl">
+                                        <div className="font-semibold text-foreground">Refine revision strategy over time</div>
+                                        <div className="mt-1 text-muted-foreground">
+                                            Build discipline through consistent, focused practice.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <div className="border-t" />
+
+                {/* FAQ Section */}
+                <FAQSection variant="extended" examType="UPSC" />
+
+                <div className="border-t" />
+
+                {/* CTA Section */}
+                <section className="py-12 md:py-16" ref={cta.ref}>
+                    <div className="container mx-auto px-4">
+                        <div className="max-w-3xl">
+                            <h2
+                                className="text-2xl md:text-3xl font-semibold tracking-tight text-foreground"
+                                style={revealStyle(cta.visible, 0)}
+                            >
+                                Begin UPSC-focused practice with your PDFs
+                            </h2>
+                            <p
+                                className="mt-3 text-muted-foreground max-w-2xl"
+                                style={revealStyle(cta.visible, 80)}
+                            >
+                                Upload your study material and start disciplined revision today.
+                            </p>
+                            <div className="mt-8" style={revealStyle(cta.visible, 160)}>
+                                <Link to="/auth?mode=signup">
+                                    <Button size="lg">Get Started</Button>
+                                </Link>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </Layout>
+        </>
+    );
+}

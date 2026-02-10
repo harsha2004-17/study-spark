@@ -69,26 +69,26 @@ export function Navbar() {
       </nav>
 
       {mobileMenuOpen && (
-        <div className="md:hidden border-t bg-background">
+        <div className="md:hidden border-t bg-background animate-fade-in">
           <div className="container mx-auto px-4 py-4 space-y-3">
             {user ? (
               <>
-                <Link 
-                  to="/dashboard" 
+                <Link
+                  to="/dashboard"
                   onClick={() => setMobileMenuOpen(false)}
                   className="block text-sm py-2 text-muted-foreground hover:text-foreground"
                 >
                   Dashboard
                 </Link>
-                <Link 
-                  to="/upload" 
+                <Link
+                  to="/upload"
                   onClick={() => setMobileMenuOpen(false)}
                   className="block text-sm py-2 text-muted-foreground hover:text-foreground"
                 >
                   Upload
                 </Link>
-                <Link 
-                  to="/quizzes" 
+                <Link
+                  to="/quizzes"
                   onClick={() => setMobileMenuOpen(false)}
                   className="block text-sm py-2 text-muted-foreground hover:text-foreground"
                 >
