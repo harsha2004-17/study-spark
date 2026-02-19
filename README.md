@@ -1,177 +1,107 @@
-# Supabase CLI
+# QuizForge - Study Spark Platform
 
-[![Coverage Status](https://coveralls.io/repos/github/supabase/cli/badge.svg?branch=main)](https://coveralls.io/github/supabase/cli?branch=main) [![Bitbucket Pipelines](https://img.shields.io/bitbucket/pipelines/supabase-cli/setup-cli/master?style=flat-square&label=Bitbucket%20Canary)](https://bitbucket.org/supabase-cli/setup-cli/pipelines) [![Gitlab Pipeline Status](https://img.shields.io/gitlab/pipeline-status/sweatybridge%2Fsetup-cli?label=Gitlab%20Canary)
-](https://gitlab.com/sweatybridge/setup-cli/-/pipelines)
+A modern, intelligent quiz and study platform designed to help students prepare for competitive exams through AI-powered document analysis and personalized quiz generation.
 
-[Supabase](https://supabase.io) is an open source Firebase alternative. We're building the features of Firebase using enterprise-grade open source tools.
+## 🎯 Project Goals
 
-This repository contains all the functionality for Supabase CLI.
+QuizForge aims to revolutionize exam preparation by:
 
-- [x] Running Supabase locally
-- [x] Managing database migrations
-- [x] Creating and deploying Supabase Functions
-- [x] Generating types directly from your database schema
-- [x] Making authenticated HTTP requests to [Management API](https://supabase.com/docs/reference/api/introduction)
+- **Intelligent Document Processing**: Automatically analyze study materials (PDFs, documents) to extract key concepts and generate relevant questions
+- **Personalized Learning**: Create tailored quizzes based on individual learning patterns and knowledge gaps
+- **Multi-Exam Support**: Comprehensive preparation for various competitive exams including GATE, JEE, NEET, and UPSC
+- **Interactive Study Experience**: Engaging interface with real-time feedback and progress tracking
+- **Collaborative Learning**: Enable students to share quizzes and study materials
 
-## Getting started
+## 🚀 Key Features
 
-### Install the CLI
+### Document Management
+- Upload and process study materials in various formats
+- AI-powered content extraction and analysis
+- Organize documents by subject and exam type
 
-Available via [NPM](https://www.npmjs.com) as dev dependency. To install:
+### Quiz Generation
+- Automatic question generation from uploaded documents
+- Multiple question types (multiple choice, true/false, short answer)
+- Difficulty-based question categorization
+- Customizable quiz parameters
 
-```bash
-npm i supabase --save-dev
-```
+### Exam-Specific Preparation
+- **GATE**: Engineering and technology focused questions
+- **JEE**: Physics, Chemistry, Mathematics preparation
+- **NEET**: Medical entrance exam preparation
+- **UPSC**: Civil services exam preparation
 
-When installing with yarn 4, you need to disable experimental fetch with the following nodejs config.
+### User Experience
+- Intuitive dashboard with progress tracking
+- Real-time quiz performance analytics
+- Personalized recommendations
+- Responsive design for all devices
 
-```
-NODE_OPTIONS=--no-experimental-fetch yarn add supabase
-```
+## 🛠 Technology Stack
 
-> **Note**
-For Bun versions below v1.0.17, you must add `supabase` as a [trusted dependency](https://bun.sh/guides/install/trusted) before running `bun add -D supabase`.
+### Frontend
+- **React 18** with TypeScript for robust, type-safe development
+- **Vite** for fast development and building
+- **Tailwind CSS** for modern, responsive styling
+- **Radix UI** components for accessible UI elements
+- **React Router** for seamless navigation
+- **React Query** for efficient data management
+- **Framer Motion** for smooth animations
 
-<details>
-  <summary><b>macOS</b></summary>
+### Backend & Database
+- **Supabase** for authentication, database, and real-time features
+- **PostgreSQL** for reliable data storage
+- **Edge Functions** for serverless backend logic
 
-  Available via [Homebrew](https://brew.sh). To install:
+### Development Tools
+- **ESLint** for code quality
+- **Vitest** for testing
+- **TypeScript** for type safety
 
-  ```sh
-  brew install supabase/tap/supabase
-  ```
+## 📱 Core Pages & Functionality
 
-  To install the beta release channel:
-  
-  ```sh
-  brew install supabase/tap/supabase-beta
-  brew link --overwrite supabase-beta
-  ```
-  
-  To upgrade:
+- **Home**: Landing page with platform overview
+- **Authentication**: Secure user login and registration
+- **Dashboard**: Personalized learning dashboard
+- **Upload**: Document upload and processing
+- **Document Detail**: View and analyze processed documents
+- **Quiz Taking**: Interactive quiz interface
+- **Quiz List**: Browse and manage generated quizzes
+- **Practice Quizzes**: Exam-specific practice sessions
+- **Support**: Help and documentation
 
-  ```sh
-  brew upgrade supabase
-  ```
-</details>
+## 🎨 Design Principles
 
-<details>
-  <summary><b>Windows</b></summary>
+- **User-Centric**: Intuitive interface focused on learning outcomes
+- **Accessibility**: WCAG compliant design for all users
+- **Performance**: Optimized for fast loading and smooth interactions
+- **Responsive**: Seamless experience across devices
+- **Modern**: Clean, contemporary design with thoughtful micro-interactions
 
-  Available via [Scoop](https://scoop.sh). To install:
+## 🔒 Security & Privacy
 
-  ```powershell
-  scoop bucket add supabase https://github.com/supabase/scoop-bucket.git
-  scoop install supabase
-  ```
+- Secure user authentication with Supabase Auth
+- Data encryption for sensitive information
+- Privacy-focused design with minimal data collection
+- Regular security updates and best practices
 
-  To upgrade:
+## 🌟 Future Roadmap
 
-  ```powershell
-  scoop update supabase
-  ```
-</details>
+- **AI Enhancements**: Advanced ML models for better question generation
+- **Collaboration Features**: Study groups and shared quizzes
+- **Mobile App**: Native mobile applications
+- **Analytics Dashboard**: Advanced learning analytics
+- **Integration**: LMS and educational platform integrations
+- **Offline Mode**: Downloadable content for offline study
 
-<details>
-  <summary><b>Linux</b></summary>
+## 🤝 Contributing
 
-  Available via [Homebrew](https://brew.sh) and Linux packages.
+We welcome contributions from the community! Please refer to our contribution guidelines for details on how to help improve QuizForge.
 
-  #### via Homebrew
+## 📄 License
 
-  To install:
+This project is licensed under the MIT License - see the LICENSE file for details.
 
-  ```sh
-  brew install supabase/tap/supabase
-  ```
+---
 
-  To upgrade:
-
-  ```sh
-  brew upgrade supabase
-  ```
-
-  #### via Linux packages
-
-  Linux packages are provided in [Releases](https://github.com/supabase/cli/releases). To install, download the `.apk`/`.deb`/`.rpm`/`.pkg.tar.zst` file depending on your package manager and run the respective commands.
-
-  ```sh
-  sudo apk add --allow-untrusted <...>.apk
-  ```
-
-  ```sh
-  sudo dpkg -i <...>.deb
-  ```
-
-  ```sh
-  sudo rpm -i <...>.rpm
-  ```
-
-  ```sh
-  sudo pacman -U <...>.pkg.tar.zst
-  ```
-</details>
-
-<details>
-  <summary><b>Other Platforms</b></summary>
-
-  You can also install the CLI via [go modules](https://go.dev/ref/mod#go-install) without the help of package managers.
-
-  ```sh
-  go install github.com/supabase/cli@latest
-  ```
-
-  Add a symlink to the binary in `$PATH` for easier access:
-
-  ```sh
-  ln -s "$(go env GOPATH)/bin/cli" /usr/bin/supabase
-  ```
-
-  This works on other non-standard Linux distros.
-</details>
-
-<details>
-  <summary><b>Community Maintained Packages</b></summary>
-
-  Available via [pkgx](https://pkgx.sh/). Package script [here](https://github.com/pkgxdev/pantry/blob/main/projects/supabase.com/cli/package.yml).
-  To install in your working directory:
-
-  ```bash
-  pkgx install supabase
-  ```
-
-  Available via [Nixpkgs](https://nixos.org/). Package script [here](https://github.com/NixOS/nixpkgs/blob/master/pkgs/development/tools/supabase-cli/default.nix).
-</details>
-
-### Run the CLI
-
-```bash
-supabase bootstrap
-```
-
-Or using npx:
-
-```bash
-npx supabase bootstrap
-```
-
-The bootstrap command will guide you through the process of setting up a Supabase project using one of the [starter](https://github.com/supabase-community/supabase-samples/blob/main/samples.json) templates.
-
-## Docs
-
-Command & config reference can be found [here](https://supabase.com/docs/reference/cli/about).
-
-## Breaking changes
-
-We follow semantic versioning for changes that directly impact CLI commands, flags, and configurations.
-
-However, due to dependencies on other service images, we cannot guarantee that schema migrations, seed.sql, and generated types will always work for the same CLI major version. If you need such guarantees, we encourage you to pin a specific version of CLI in package.json.
-
-## Developing
-
-To run from source:
-
-```sh
-# Go >= 1.22
-go run . help
-```
+**QuizForge** - Empowering students to learn smarter, not harder. 🎓✨
