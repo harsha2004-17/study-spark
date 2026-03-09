@@ -14,3 +14,6 @@ verify_jwt = false
 
 [functions.contact-support]
 verify_jwt = false
+
+[functions.generate-topic-quiz]
+verify_jwt = false

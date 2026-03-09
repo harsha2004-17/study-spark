@@ -30,7 +30,7 @@ export interface KnowledgeUnit {
 
 export interface Question {
   id: string;
-  knowledge_unit_id: string;
+  knowledge_unit_id: string | null;
   question_type: QuestionType;
   question_text: string;
   options: string[] | null;
@@ -38,19 +38,22 @@ export interface Question {
   explanation: string | null;
   difficulty: DifficultyLevel;
   exam_relevance: string | null;
+  source_chunk_id: string | null;
   created_at: string;
 }
 
 export interface Quiz {
   id: string;
   user_id: string;
-  document_id: string;
+  document_id: string | null;
   title: string;
   description: string | null;
   question_count: number;
   time_limit_minutes: number | null;
   mode: 'exam' | 'practice';
   exam_type: ExamType;
+  topic_name?: string | null;
+  source_type?: 'pdf' | 'topic';
   created_at: string;
 }
 
@@ -91,6 +94,30 @@ export interface QuizFeedback {
 
 export interface QuizWithQuestions extends Quiz {
   questions: (Question & { order_index: number })[];
+}
+
+export interface ScrapedSource {
+  id: string;
+  quiz_id: string;
+  topic: string;
+  url: string;
+  domain: string;
+  title: string | null;
+  content: string | null;
+  char_count: number | null;
+  chunk_count: number | null;
+  scraped_at: string;
+}
+
+export interface ScrapedChunk {
+  id: string;
+  source_id: string;
+  quiz_id: string;
+  chunk_index: number;
+  content: string;
+  char_count: number;
+  token_estimate: number;
+  created_at: string;
 }
 
 // Exam configuration for each competitive exam type

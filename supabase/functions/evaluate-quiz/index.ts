@@ -1,3 +1,4 @@
+// @ts-nocheck — Supabase Edge Function (runs on Deno, not Node/browser)
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -120,6 +121,9 @@ serve(async (req: Request) => {
       return Array.isArray(qq.question) ? qq.question[0] : qq.question;
     }).filter(Boolean);
 
+    // Helper: strip leading letter-prefix like "A. ", "B) ", "1. ", "2) " etc.
+    const stripPrefix = (s: string) => s.replace(/^[A-Da-d1-4][.)]\s*/, "").trim();
+
     // Evaluate answers
     let score = 0;
     const questionFeedback: QuestionFeedback[] = [];
@@ -133,13 +137,16 @@ serve(async (req: Request) => {
       if (question.question_type === "fill_blank") {
         // For fill in blank, check if answer contains key words
         const normalizedUser = userAnswer.toLowerCase().trim();
-        const normalizedCorrect = question.correct_answer.toLowerCase().trim();
-        isCorrect = normalizedUser === normalizedCorrect || 
-                   normalizedCorrect.includes(normalizedUser) ||
-                   normalizedUser.includes(normalizedCorrect);
+        const normalizedCorrect = stripPrefix(question.correct_answer).toLowerCase();
+        isCorrect = normalizedUser === normalizedCorrect ||
+          normalizedCorrect.includes(normalizedUser) ||
+          normalizedUser.includes(normalizedCorrect);
       } else {
-        // For MCQ and True/False, exact match
-        isCorrect = userAnswer.toLowerCase().trim() === question.correct_answer.toLowerCase().trim();
+        // For MCQ and True/False: normalize both sides to strip any letter-prefix
+        // (the UI strips prefixes from options but the DB may store them on correct_answer)
+        const normalizedUser = stripPrefix(userAnswer).toLowerCase();
+        const normalizedCorrect = stripPrefix(question.correct_answer).toLowerCase();
+        isCorrect = normalizedUser === normalizedCorrect;
       }
 
       if (isCorrect) score++;
@@ -156,7 +163,7 @@ serve(async (req: Request) => {
         question_id: question.id,
         correct: isCorrect,
         user_answer: userAnswer,
-        correct_answer: question.correct_answer,
+        correct_answer: stripPrefix(question.correct_answer),
         explanation: question.explanation,
       });
     }

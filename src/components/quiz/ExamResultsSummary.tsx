@@ -7,7 +7,7 @@ interface ExamResultsSummaryProps {
   percentage: number;
   timeTaken?: string;
   quizTitle: string;
-  documentId: string;
+  documentId?: string;
   onViewAnalysis: () => void;
 }
 
@@ -47,13 +47,21 @@ export function ExamResultsSummary({
           <Button onClick={onViewAnalysis} className="w-full">
             View Detailed Analysis
           </Button>
-          
+
           <div className="flex gap-3">
-            <Link to={`/document/${documentId}`} className="flex-1">
-              <Button variant="outline" className="w-full">
-                Back to Document
-              </Button>
-            </Link>
+            {documentId ? (
+              <Link to={`/document/${documentId}`} className="flex-1">
+                <Button variant="outline" className="w-full">
+                  Back to Document
+                </Button>
+              </Link>
+            ) : (
+              <Link to="/topic-practice" className="flex-1">
+                <Button variant="outline" className="w-full">
+                  Try Another Topic
+                </Button>
+              </Link>
+            )}
             <Link to="/dashboard" className="flex-1">
               <Button variant="outline" className="w-full">
                 Dashboard

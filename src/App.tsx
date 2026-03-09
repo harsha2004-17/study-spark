@@ -16,6 +16,7 @@ import GatePracticeQuizzes from "./pages/GatePracticeQuizzes";
 import JeePracticeQuizzes from "./pages/JeePracticeQuizzes";
 import NeetPracticeQuizzes from "./pages/NeetPracticeQuizzes";
 import UpscPracticeQuizzes from "./pages/UpscPracticeQuizzes";
+import TopicPractice from "./pages/TopicPractice";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -26,7 +27,7 @@ const App = () => (
       <TooltipProvider>
         <Toaster />
         <Sonner />
-        <BrowserRouter>
+        <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Auth />} />
@@ -40,6 +41,7 @@ const App = () => (
             <Route path="/jee-practice-quizzes" element={<JeePracticeQuizzes />} />
             <Route path="/neet-practice-quizzes" element={<NeetPracticeQuizzes />} />
             <Route path="/upsc-practice-quizzes" element={<UpscPracticeQuizzes />} />
+            <Route path="/topic-practice" element={<TopicPractice />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>

@@ -1,3 +1,4 @@
+// @ts-nocheck — Supabase Edge Function (runs on Deno, not Node/browser)
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -187,46 +188,73 @@ serve(async (req: Request) => {
       exam_relevance?: string;
     }[] = [];
 
-    if (!aiApiKey) {
-      console.log("No API key, generating sample questions");
-      questions = [
-        {
+    if (!aiApiKey || !aiCompletionsUrl || !aiModel) {
+      // AI not fully configured — generate questions directly from knowledge_units data
+      console.log("AI not fully configured, generating questions from knowledge units data");
+
+      for (let kuIdx = 0; kuIdx < (knowledgeUnits as KnowledgeUnit[]).length && questions.length < questionCount; kuIdx++) {
+        const ku = (knowledgeUnits as KnowledgeUnit[])[kuIdx];
+        const allConcepts = (knowledgeUnits as KnowledgeUnit[]).flatMap(k => k.concepts || []);
+
+        // Generate fill_blank from definitions
+        for (const def of (ku.definitions || []).slice(0, 3)) {
+          if (questions.length >= questionCount) break;
+          questions.push({
+            type: "fill_blank",
+            question: `What is the meaning of "${def.term}"?`,
+            correct_answer: def.definition,
+            explanation: `${def.term} refers to: ${def.definition}`,
+            difficulty: ku.difficulty || "medium",
+            knowledge_unit_index: kuIdx,
+          });
+        }
+
+        // Generate MCQ from concepts (one correct, three random others as distractors)
+        for (const concept of (ku.concepts || []).slice(0, 3)) {
+          if (questions.length >= questionCount) break;
+          const distractors = allConcepts.filter(c => c !== concept).slice(0, 3);
+          if (distractors.length < 3) continue;
+          const opts = [concept, ...distractors].sort(() => Math.random() - 0.5);
+          questions.push({
+            type: "mcq",
+            question: `Which of the following is a key concept in "${ku.topic}"?`,
+            options: opts,
+            correct_answer: concept,
+            explanation: `"${concept}" is a core concept of ${ku.topic}.`,
+            difficulty: ku.difficulty || "medium",
+            knowledge_unit_index: kuIdx,
+          });
+        }
+
+        // Generate true_false from facts
+        for (const fact of (ku.facts || []).slice(0, 2)) {
+          if (questions.length >= questionCount) break;
+          questions.push({
+            type: "true_false",
+            question: fact,
+            options: ["True", "False"],
+            correct_answer: "True",
+            explanation: `This is a verified fact: ${fact}`,
+            difficulty: "easy",
+            knowledge_unit_index: kuIdx,
+          });
+        }
+      }
+
+      // Ensure we always have at least 1 question
+      if (questions.length === 0) {
+        const ku = (knowledgeUnits as KnowledgeUnit[])[0];
+        questions.push({
           type: "mcq",
-          question: "What is the main topic discussed in the document?",
-          options: ["Option A", "Option B", "Option C", "Option D"],
-          correct_answer: "Option A",
-          explanation: "This is the correct answer based on the document content.",
+          question: `What is the main topic of this document?`,
+          options: [ku.topic, "Unknown Topic", "Not Specified", "None of the above"],
+          correct_answer: ku.topic,
+          explanation: `The document covers the topic: ${ku.topic}`,
           difficulty: "easy",
           knowledge_unit_index: 0,
-          exam_relevance: normalizedExamType !== "general" ? `Relevant for ${normalizedExamType.toUpperCase()} preparation` : undefined,
-        },
-        {
-          type: "true_false",
-          question: "The document contains important educational content.",
-          correct_answer: "True",
-          explanation: "The document was uploaded for learning purposes.",
-          difficulty: "easy",
-          knowledge_unit_index: 0,
-        },
-        {
-          type: "mcq",
-          question: "Which concept is most relevant to understanding this material?",
-          options: ["Concept A", "Concept B", "Concept C", "Concept D"],
-          correct_answer: "Concept B",
-          explanation: "This concept is central to the topic.",
-          difficulty: "medium",
-          knowledge_unit_index: 0,
-        },
-      ];
+        });
+      }
     } else {
-      if (!aiCompletionsUrl) {
-        throw new Error("AI_BASE_URL (or AI_GATEWAY_URL) is required when AI_API_KEY is set");
-      }
-
-      if (!aiModel) {
-        throw new Error("AI_MODEL is required when AI_API_KEY is set");
-      }
-
       const prompt = `Based on the following educational content, generate ${questionCount} quiz questions.
 
  EXAM CONTEXT: ${normalizedExamType !== "general" ? normalizedExamType.toUpperCase() + " Competitive Exam" : "General Learning"}
@@ -234,20 +262,20 @@ serve(async (req: Request) => {
  ${examConfig.questionStyle}
 
  CONTENT:
- ${context.substring(0, 6000)}
+ ${context.substring(0, 10000)}
 
  Generate a mix of question types:
  - MCQ (multiple choice with 4 options) - majority
  - true_false
  - fill_blank (where the answer is a specific word or short phrase)
 
- Return a JSON array of questions:
+ Return a JSON array of questions with this EXACT schema:
  [
    {
      "type": "mcq" | "true_false" | "fill_blank",
-     "question": "Question text",
-     "options": ["A", "B", "C", "D"] (only for mcq),
-     "correct_answer": "Correct answer text",
+     "question": "Question text here",
+     "options": ["First answer choice", "Second answer choice", "Third answer choice", "Fourth answer choice"],
+     "correct_answer": "First answer choice",
      "explanation": "Brief explanation of why this is correct",
      "difficulty": "easy" | "medium" | "hard",
      "knowledge_unit_index": 0,
@@ -255,22 +283,24 @@ serve(async (req: Request) => {
    }
  ]
 
+ CRITICAL RULES FOR OPTIONS:
+ - Each option MUST be the full answer text (e.g. "4", "Newton", "True", "Paris")
+ - NEVER use just a single letter like "A", "B", "C", "D" as an option
+ - NEVER prefix options with letters like "A)", "B)", "A.", "B." etc.
+ - The options array must contain the actual answer choices, not labels
+ - correct_answer MUST exactly match one of the option strings
+
  ${normalizedExamType !== "general" ? `IMPORTANT: Make questions match ${normalizedExamType.toUpperCase()} exam pattern, difficulty, and language style. Avoid generic academic phrasing.` : ""}
 
- Make questions clear, unambiguous, and educational. Return ONLY valid JSON.`;
+ Make questions clear, unambiguous, and educational. Return ONLY valid JSON array, no markdown.`;
 
       const headers: Record<string, string> = {
         "Authorization": `Bearer ${aiApiKey}`,
         "Content-Type": "application/json",
       };
 
-      if (aiAppUrl) {
-        headers["HTTP-Referer"] = aiAppUrl;
-      }
-
-      if (aiAppName) {
-        headers["X-Title"] = aiAppName;
-      }
+      if (aiAppUrl) headers["HTTP-Referer"] = aiAppUrl;
+      if (aiAppName) headers["X-Title"] = aiAppName;
 
       const aiResponse = await fetch(aiCompletionsUrl, {
         method: "POST",
@@ -282,7 +312,7 @@ serve(async (req: Request) => {
             { role: "user", content: prompt },
           ],
           temperature: 0.5,
-          max_tokens: 4000,
+          max_tokens: 6000,
         }),
       });
 
@@ -294,32 +324,50 @@ serve(async (req: Request) => {
 
       const aiData = await aiResponse.json();
       const aiContent = aiData.choices?.[0]?.message?.content || "";
-
       console.log("AI quiz response:", aiContent.substring(0, 500));
 
+      const cleanedContent = aiContent
+        .replace(/```json/gi, "")
+        .replace(/```/g, "")
+        .trim();
+
       try {
-        const jsonMatch = aiContent.match(/\[[\s\S]*\]/);
-        if (jsonMatch) {
-          questions = JSON.parse(jsonMatch[0]);
-        } else {
-          throw new Error("No JSON array found");
+        try {
+          const direct = JSON.parse(cleanedContent);
+          if (Array.isArray(direct)) {
+            questions = direct;
+          } else {
+            throw new Error("Not an array");
+          }
+        } catch {
+          const jsonMatch = cleanedContent.match(/\[[\s\S]*\]/);
+          if (jsonMatch) {
+            questions = JSON.parse(jsonMatch[0]);
+          } else {
+            throw new Error("No JSON array found in AI response");
+          }
         }
       } catch (parseError) {
-        console.error("Parse error:", parseError);
-        questions = [
-          {
-            type: "mcq",
-            question: "Based on the document content, what is a key takeaway?",
-            options: ["Option A", "Option B", "Option C", "Option D"],
-            correct_answer: "Option A",
-            explanation: "This represents the main learning from the document.",
-            difficulty: "medium",
-            knowledge_unit_index: 0,
-          },
-        ];
+        console.error("JSON parse error:", parseError);
+        console.error("Raw AI content (first 1000 chars):", aiContent.substring(0, 1000));
+        return new Response(
+          JSON.stringify({ error: "Quiz generation failed: The AI returned invalid JSON. Please try again." }),
+          { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
       }
+
+      if (!Array.isArray(questions) || questions.length === 0) {
+        console.error("No questions parsed from AI response");
+        return new Response(
+          JSON.stringify({ error: "Quiz generation failed: No questions were generated. Please try again." }),
+          { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+
+      console.log(`Parsed ${questions.length} questions from AI response`);
     }
 
+    // ── Shared: Save quiz + questions to the database ──────────────────────
     const { data: quiz, error: quizError } = await supabase
       .from("quizzes")
       .insert({
@@ -342,6 +390,7 @@ serve(async (req: Request) => {
       );
     }
 
+    let savedCount = 0;
     for (let i = 0; i < questions.length; i++) {
       const q = questions[i];
       const kuIndex = Math.min(q.knowledge_unit_index || 0, knowledgeUnits.length - 1);
@@ -363,24 +412,41 @@ serve(async (req: Request) => {
         .single();
 
       if (qError || !question) {
-        console.error("Question insert error:", qError);
+        console.error(`Question[${i}] insert error:`, JSON.stringify(qError));
         continue;
       }
 
-      await supabase.from("quiz_questions").insert({
+      const { error: qqError } = await supabase.from("quiz_questions").insert({
         quiz_id: quiz.id,
         question_id: question.id,
-        order_index: i,
+        order_index: savedCount,
       });
+
+      if (qqError) {
+        console.error(`quiz_questions[${i}] insert error:`, JSON.stringify(qqError));
+        continue;
+      }
+
+      savedCount++;
+    }
+
+    console.log(`Saved ${savedCount} of ${questions.length} questions`);
+
+    if (savedCount === 0) {
+      console.error("All question inserts failed — check RLS policies or column constraints");
+      return new Response(
+        JSON.stringify({ error: "Quiz generation failed: could not save questions. Please try again." }),
+        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
     }
 
     await supabase
       .from("quizzes")
-      .update({ question_count: questions.length })
+      .update({ question_count: savedCount })
       .eq("id", quiz.id);
 
     return new Response(
-      JSON.stringify({ success: true, quizId: quiz.id, questionCount: questions.length }),
+      JSON.stringify({ success: true, quizId: quiz.id, questionCount: savedCount }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
 

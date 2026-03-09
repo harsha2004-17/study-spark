@@ -1,3 +1,4 @@
+// @ts-nocheck — Supabase Edge Function (runs on Deno, not Node/browser)
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
 const allowedOrigins = new Set([
@@ -69,65 +70,95 @@ serve(async (req) => {
     const aiAppUrl = Deno.env.get("AI_APP_URL");
     const aiAppName = Deno.env.get("AI_APP_NAME");
     const examContext = EXAM_CONTEXT[exam_type] || EXAM_CONTEXT.general;
-    
+
     if (!aiApiKey) {
       // Return a basic explanation if no API key
-      const basicExplanation = mode === "exam" 
+      const basicExplanation = mode === "exam"
         ? {
-            question_concept: "This question tests understanding of the topic.",
-            options_analysis: options?.reduce((acc, opt, i) => {
-              const letter = String.fromCharCode(65 + i);
-              acc[letter] = {
-                explanation: opt === correct_answer 
-                  ? "This is the correct answer."
-                  : "This option is incorrect.",
-                is_correct: opt === correct_answer
-              };
-              return acc;
-            }, {} as Record<string, { explanation: string; is_correct: boolean }>) || {},
-            exam_tip: "Review the core concepts related to this topic."
-          }
+          question_concept: "This question tests understanding of the topic.",
+          options_analysis: options?.reduce((acc, opt, i) => {
+            const letter = String.fromCharCode(65 + i);
+            acc[letter] = {
+              explanation: opt === correct_answer
+                ? "This is the correct answer."
+                : "This option is incorrect.",
+              is_correct: opt === correct_answer
+            };
+            return acc;
+          }, {} as Record<string, { explanation: string; is_correct: boolean }>) || {},
+          exam_tip: "Review the core concepts related to this topic."
+        }
         : {
-            question_summary: question_text,
-            options_analysis: options?.reduce((acc, opt, i) => {
-              const letter = String.fromCharCode(65 + i);
-              acc[letter] = {
-                explanation: opt === correct_answer 
-                  ? "This is the correct answer based on the concepts covered."
-                  : "This option does not match the expected answer.",
-                use_case: "Review this concept in the source material."
-              };
-              return acc;
-            }, {} as Record<string, { explanation: string; use_case: string }>) || {},
-            final_takeaway: `Remember: The correct answer is "${correct_answer}".`
-          };
-      
+          question_summary: question_text,
+          options_analysis: options?.reduce((acc, opt, i) => {
+            const letter = String.fromCharCode(65 + i);
+            acc[letter] = {
+              explanation: opt === correct_answer
+                ? "This is the correct answer based on the concepts covered."
+                : "This option does not match the expected answer.",
+              use_case: "Review this concept in the source material."
+            };
+            return acc;
+          }, {} as Record<string, { explanation: string; use_case: string }>) || {},
+          final_takeaway: `Remember: The correct answer is "${correct_answer}".`
+        };
+
       return new Response(
         JSON.stringify({ success: true, explanation: basicExplanation }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
-    if (!aiCompletionsUrl) {
-      throw new Error("AI_BASE_URL (or AI_GATEWAY_URL) is required when AI_API_KEY is set");
-    }
+    if (!aiCompletionsUrl || !aiModel) {
+      // AI not fully configured — return a basic static explanation
+      const basicExplanation = mode === "exam"
+        ? {
+          question_concept: "This question tests understanding of the topic.",
+          options_analysis: options?.reduce((acc, opt, i) => {
+            const letter = String.fromCharCode(65 + i);
+            acc[letter] = {
+              explanation: opt === correct_answer
+                ? "This is the correct answer."
+                : "This option is incorrect.",
+              is_correct: opt === correct_answer
+            };
+            return acc;
+          }, {} as Record<string, { explanation: string; is_correct: boolean }>) || {},
+          exam_tip: "Review the core concepts related to this topic."
+        }
+        : {
+          question_summary: question_text,
+          options_analysis: options?.reduce((acc, opt, i) => {
+            const letter = String.fromCharCode(65 + i);
+            acc[letter] = {
+              explanation: opt === correct_answer
+                ? "This is the correct answer based on the concepts covered."
+                : "This option does not match the expected answer.",
+              use_case: "Review this concept in the source material."
+            };
+            return acc;
+          }, {} as Record<string, { explanation: string; use_case: string }>) || {},
+          final_takeaway: `Remember: The correct answer is "${correct_answer}".`
+        };
 
-    if (!aiModel) {
-      throw new Error("AI_MODEL is required when AI_API_KEY is set");
+      return new Response(
+        JSON.stringify({ success: true, explanation: basicExplanation }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
     }
 
     // Build the prompt based on mode
     const optionsText = options?.map((opt, i) => `${String.fromCharCode(65 + i)}. ${opt}`).join("\n") || "";
-    
+
     // Find correct option letter
     const correctOptionIndex = options?.findIndex(opt => opt === correct_answer) ?? -1;
     const correctOptionLetter = correctOptionIndex >= 0 ? String.fromCharCode(65 + correctOptionIndex) : "";
-    
-    const examContextNote = exam_type !== 'general' 
+
+    const examContextNote = exam_type !== 'general'
       ? `\nEXAM CONTEXT: ${examContext}\nMake explanations relevant to this competitive exam. Highlight common traps and exam-specific tips.`
       : '';
-    
-    const prompt = mode === "exam" 
+
+    const prompt = mode === "exam"
       ? `ROLE:
 You are an experienced competitive exam mentor performing post-test analysis.
 
@@ -238,9 +269,9 @@ OUTPUT FORMAT (JSON ONLY):
       body: JSON.stringify({
         model: aiModel,
         messages: [
-          { 
-            role: "system", 
-            content: `You are an expert educational tutor${exam_type !== 'general' ? ` specializing in ${exam_type.toUpperCase()} exam preparation` : ''}. Respond ONLY with valid JSON matching the requested format. No markdown, no code blocks, just pure JSON.` 
+          {
+            role: "system",
+            content: `You are an expert educational tutor${exam_type !== 'general' ? ` specializing in ${exam_type.toUpperCase()} exam preparation` : ''}. Respond ONLY with valid JSON matching the requested format. No markdown, no code blocks, just pure JSON.`
           },
           { role: "user", content: prompt }
         ],
@@ -275,15 +306,15 @@ OUTPUT FORMAT (JSON ONLY):
       // Fallback explanation
       explanation = mode === "exam"
         ? {
-            question_concept: "This question tests understanding of the topic.",
-            options_analysis: {},
-            exam_tip: "Review the core concepts for better understanding."
-          }
+          question_concept: "This question tests understanding of the topic.",
+          options_analysis: {},
+          exam_tip: "Review the core concepts for better understanding."
+        }
         : {
-            question_summary: question_text,
-            options_analysis: {},
-            final_takeaway: `The correct answer is "${correct_answer}".`
-          };
+          question_summary: question_text,
+          options_analysis: {},
+          final_takeaway: `The correct answer is "${correct_answer}".`
+        };
     }
 
     return new Response(

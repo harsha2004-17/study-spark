@@ -182,6 +182,14 @@ export default function Dashboard() {
                 </p>
               </Link>
             ) : null}
+
+            {/* Topic Practice */}
+            <Link to="/topic-practice" className="group">
+              <Button variant="outline" size="lg">Topic Practice</Button>
+              <p className="text-xs text-muted-foreground mt-1.5 pl-1 group-hover:text-foreground transition-colors">
+                Quiz from any topic
+              </p>
+            </Link>
           </div>
         </section>
 
@@ -396,6 +404,11 @@ function QuizRow({
           <span className="text-xs text-muted-foreground/60">
             {modeLabel}
           </span>
+          {quiz.source_type === 'topic' && (
+            <span className="text-xs px-1.5 py-0.5 rounded bg-primary/10 text-primary">
+              Topic
+            </span>
+          )}
           {scoreLabel && (
             <span className="text-xs text-foreground font-medium">
               {scoreLabel}

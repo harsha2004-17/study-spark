@@ -11,6 +11,7 @@ import { QuestionExplanation } from '@/components/quiz/QuestionExplanation';
 import { ExamResultsSummary } from '@/components/quiz/ExamResultsSummary';
 import { ExamAnalysis } from '@/components/quiz/ExamAnalysis';
 import type { Quiz, Question, QuizFeedback } from '@/types/database';
+import { QuizSources } from '@/components/quiz/QuizSources';
 
 type ResultsView = 'summary' | 'analysis';
 
@@ -29,12 +30,13 @@ export default function QuizTaking() {
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
-  
+
   const [quiz, setQuiz] = useState<Quiz | null>(null);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [resultsView, setResultsView] = useState<ResultsView>('summary');
+  const [sources, setSources] = useState<{ url: string; domain: string; title?: string | null }[]>([]);
   const startTimeRef = useRef<Date | null>(null);
   const [timeTaken, setTimeTaken] = useState<string>('');
   const [state, setState] = useState<QuizState>({
@@ -57,6 +59,22 @@ export default function QuizTaking() {
     if (id && user) {
       fetchQuiz();
       startTimeRef.current = new Date();
+      // Load source attribution: sessionStorage first, then DB fallback
+      try {
+        const stored = sessionStorage.getItem(`quiz_sources_${id}`);
+        if (stored) {
+          setSources(JSON.parse(stored));
+        } else {
+          // Fallback: load from DB for revisited quizzes
+          (supabase as unknown as { from: (t: string) => any })
+            .from('scraped_sources')
+            .select('url, domain, title')
+            .eq('quiz_id', id)
+            .then(({ data }: { data: { url: string; domain: string; title?: string | null }[] | null }) => {
+              if (data && data.length > 0) setSources(data as { url: string; domain: string; title?: string | null }[]);
+            });
+        }
+      } catch { /* ignore */ }
     }
   }, [id, user]);
 
@@ -79,35 +97,42 @@ export default function QuizTaking() {
       ]);
 
       if (quizRes.error) throw quizRes.error;
-      
+
       const quizData = quizRes.data;
       setQuiz({
         ...quizData,
         mode: (quizData.mode === 'exam' || quizData.mode === 'practice' ? quizData.mode : 'practice') as 'exam' | 'practice',
       } as Quiz);
-      
+
       if (questionsRes.data) {
         const qs = questionsRes.data
           .map((qq) => {
             const item = qq as { order_index: number; question: Record<string, unknown> | Record<string, unknown>[] | null };
             const q = Array.isArray(item.question) ? item.question[0] : item.question;
             if (!q) return null;
-            return { 
+            return {
               id: q.id as string,
-              knowledge_unit_id: q.knowledge_unit_id as string,
+              knowledge_unit_id: (q.knowledge_unit_id as string | null) || null,
               question_type: q.question_type as Question['question_type'],
               question_text: q.question_text as string,
-              options: q.options as string[] | null,
-              correct_answer: q.correct_answer as string,
+              options: q.options
+                ? (q.options as string[]).map((opt: string) =>
+                  // Strip leading letter-prefixes like "A)", "A.", "a)", "1)", "1." etc.
+                  opt.replace(/^[A-Da-d1-4][.)]\s*/, '').trim()
+                )
+                : null,
+              correct_answer: ((q.correct_answer as string) || '').replace(/^[A-Da-d1-4][.)]\s*/, '').trim(),
               explanation: q.explanation as string | null,
               difficulty: q.difficulty as Question['difficulty'],
               exam_relevance: (q.exam_relevance as string | null) || null,
+              source_chunk_id: (q.source_chunk_id as string | null) || null,
               created_at: q.created_at as string,
               order_index: item.order_index,
             };
           })
           .filter(Boolean) as Question[];
         setQuestions(qs);
+        console.log('Loaded quiz:', { quizId: quizData.id, title: quizData.title, questionCount: qs.length });
       }
     } catch (error) {
       console.error('Error fetching quiz:', error);
@@ -137,11 +162,7 @@ export default function QuizTaking() {
           correct_answer: question.correct_answer,
           mode: quiz.mode,
         },
-        headers: accessToken
-          ? {
-              Authorization: `Bearer ${accessToken}`,
-            }
-          : undefined,
+        headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined,
       });
 
       if (error) throw error;
@@ -152,10 +173,43 @@ export default function QuizTaking() {
         loadingExplanation: null,
       }));
     } catch (error) {
-      console.error('Explanation error:', error);
-      setState(prev => ({ ...prev, loadingExplanation: null }));
+      console.warn('Explanation edge function failed, using local fallback:', error);
+
+      // Build a static explanation from question's stored data
+      const options = question.options || [];
+      const optionsAnalysis: Record<string, { explanation: string; is_correct: boolean }> = {};
+      options.forEach((opt, i) => {
+        const letter = String.fromCharCode(65 + i);
+        const isCorrect = opt === question.correct_answer;
+        optionsAnalysis[letter] = {
+          explanation: isCorrect
+            ? `✓ Correct — ${question.explanation || `"${opt}" is the right answer.`}`
+            : `✗ Incorrect — "${opt}" is not the right answer.`,
+          is_correct: isCorrect,
+        };
+      });
+
+      const fallbackExplanation = quiz.mode === 'exam'
+        ? {
+          question_concept: question.explanation || 'Review the core concept behind this question.',
+          options_analysis: optionsAnalysis,
+          exam_tip: `The correct answer is: "${question.correct_answer}".`,
+        }
+        : {
+          question_summary: question.question_text,
+          options_analysis: optionsAnalysis,
+          final_takeaway: question.explanation || `Correct answer: "${question.correct_answer}".`,
+        };
+
+      setState(prev => ({
+        ...prev,
+        explanations: { ...prev.explanations, [question.id]: fallbackExplanation },
+        loadingExplanation: null,
+      }));
     }
   };
+
+
 
   const handleAnswer = (questionId: string, answer: string) => {
     setState(prev => ({
@@ -169,7 +223,7 @@ export default function QuizTaking() {
     if (!currentQuestion || state.practiceAnswered[currentQuestion.id]) return;
 
     const userAnswer = state.answers[currentQuestion.id] || '';
-    
+
     setState(prev => ({
       ...prev,
       practiceAnswered: { ...prev.practiceAnswered, [currentQuestion.id]: true },
@@ -203,7 +257,7 @@ export default function QuizTaking() {
     if (!quiz || !user) return;
 
     setSubmitting(true);
-    
+
     if (startTimeRef.current) {
       const endTime = new Date();
       const diffMs = endTime.getTime() - startTimeRef.current.getTime();
@@ -211,6 +265,9 @@ export default function QuizTaking() {
       const diffSecs = Math.floor((diffMs % 60000) / 1000);
       setTimeTaken(`${diffMins}:${diffSecs.toString().padStart(2, '0')}`);
     }
+
+    // Helper: strip letter-prefixes like "A. ", "B) " from answer strings
+    const stripPrefix = (s: string) => (s || '').replace(/^[A-Da-d1-4][.)]\s*/, '').trim();
 
     try {
       const { data, error } = await supabase.functions.invoke('evaluate-quiz', {
@@ -222,17 +279,56 @@ export default function QuizTaking() {
 
       if (error) throw error;
 
+      // Re-evaluate correctness on the frontend using the already-normalized
+      // questions array (correct_answer already has prefixes stripped),
+      // because the deployed edge function may still use the old comparison logic.
+      const rawFeedback = data.feedback as QuizFeedback;
+      let recalcScore = 0;
+
+      const fixedQuestionFeedback = rawFeedback.question_feedback.map(qf => {
+        // Find the local question (which has the normalized correct_answer)
+        const localQ = questions.find(q => q.id === qf.question_id);
+        if (!localQ) return qf;
+
+        const normalizedUser = stripPrefix(qf.user_answer || '').toLowerCase();
+        const normalizedCorrect = localQ.correct_answer.toLowerCase();
+
+        let isCorrect: boolean;
+        if (localQ.question_type === 'fill_blank') {
+          isCorrect =
+            normalizedUser === normalizedCorrect ||
+            normalizedCorrect.includes(normalizedUser) ||
+            normalizedUser.includes(normalizedCorrect);
+        } else {
+          isCorrect = normalizedUser === normalizedCorrect;
+        }
+
+        if (isCorrect) recalcScore++;
+
+        return {
+          ...qf,
+          correct: isCorrect,
+          correct_answer: localQ.correct_answer, // use clean version
+        };
+      });
+
+      const fixedFeedback: QuizFeedback = {
+        ...rawFeedback,
+        score: recalcScore,
+        question_feedback: fixedQuestionFeedback,
+      };
+
       setState(prev => ({
         ...prev,
         submitted: true,
-        feedback: data.feedback as QuizFeedback,
+        feedback: fixedFeedback,
       }));
-      
+
       setResultsView('summary');
 
       toast({
         title: 'Quiz submitted',
-        description: `You scored ${data.feedback.score} out of ${data.feedback.total}`,
+        description: `You scored ${recalcScore} out of ${rawFeedback.total}`,
       });
     } catch (error) {
       console.error('Submit error:', error);
@@ -245,6 +341,7 @@ export default function QuizTaking() {
       setSubmitting(false);
     }
   };
+
 
   if (authLoading || loading) {
     return (
@@ -261,10 +358,12 @@ export default function QuizTaking() {
       <Layout>
         <div className="container mx-auto px-4 py-12 text-center">
           <h1 className="text-xl font-semibold text-foreground mb-2">
-            Quiz not found
+            {!quiz ? 'Quiz not found' : 'No questions available'}
           </h1>
           <p className="text-muted-foreground mb-6">
-            This quiz may not exist or has no questions.
+            {!quiz
+              ? 'This quiz may have been deleted or does not exist.'
+              : 'This quiz exists but has no questions. It may still be generating — please try again in a moment.'}
           </p>
           <Link to="/dashboard">
             <Button>Go to Dashboard</Button>
@@ -286,15 +385,22 @@ export default function QuizTaking() {
         <Layout>
           <div className="container mx-auto px-4 py-12">
             {resultsView === 'summary' ? (
-              <ExamResultsSummary
-                score={feedback.score}
-                total={feedback.total}
-                percentage={percentage}
-                timeTaken={timeTaken}
-                quizTitle={quiz.title}
-                documentId={quiz.document_id}
-                onViewAnalysis={() => setResultsView('analysis')}
-              />
+              <>
+                <ExamResultsSummary
+                  score={feedback.score}
+                  total={feedback.total}
+                  percentage={percentage}
+                  timeTaken={timeTaken}
+                  quizTitle={quiz.title}
+                  documentId={quiz.document_id || undefined}
+                  onViewAnalysis={() => setResultsView('analysis')}
+                />
+                {sources.length > 0 && (
+                  <div className="max-w-2xl mx-auto mt-6">
+                    <QuizSources sources={sources} />
+                  </div>
+                )}
+              </>
             ) : (
               <ExamAnalysis
                 questions={questions}
@@ -316,7 +422,7 @@ export default function QuizTaking() {
             <div className="text-4xl font-semibold text-foreground mb-2">
               {percentage}%
             </div>
-            
+
             <h1 className="text-xl font-semibold text-foreground mb-2">
               {percentage >= 70 ? 'Great job!' : percentage >= 50 ? 'Good effort!' : 'Keep learning!'}
             </h1>
@@ -325,14 +431,23 @@ export default function QuizTaking() {
             </p>
 
             <div className="flex justify-center gap-3">
-              <Link to={`/document/${quiz.document_id}`}>
-                <Button variant="outline">Review Document</Button>
-              </Link>
+              {quiz.document_id ? (
+                <Link to={`/document/${quiz.document_id}`}>
+                  <Button variant="outline">Review Document</Button>
+                </Link>
+              ) : (
+                <Link to="/topic-practice">
+                  <Button variant="outline">Try Another Topic</Button>
+                </Link>
+              )}
               <Link to="/dashboard">
                 <Button>Back to Dashboard</Button>
               </Link>
             </div>
           </div>
+
+          {/* Source attribution */}
+          <QuizSources sources={sources} />
 
           {/* Suggestions */}
           {feedback.suggestions.length > 0 && (
@@ -361,13 +476,12 @@ export default function QuizTaking() {
                 if (!question) return null;
 
                 return (
-                  <div 
+                  <div
                     key={qf.question_id}
-                    className={`p-4 rounded-lg border ${
-                      qf.correct 
-                        ? 'bg-success/5 border-success/20' 
-                        : 'bg-destructive/5 border-destructive/20'
-                    }`}
+                    className={`p-4 rounded-lg border ${qf.correct
+                      ? 'bg-success/5 border-success/20'
+                      : 'bg-destructive/5 border-destructive/20'
+                      }`}
                   >
                     <div className="flex items-start gap-3">
                       <span className={`text-sm font-medium ${qf.correct ? 'text-success' : 'text-destructive'}`}>
@@ -415,10 +529,10 @@ export default function QuizTaking() {
       <div className="container mx-auto px-4 py-12 max-w-2xl">
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
-          <Link to={`/document/${quiz.document_id}`} className="text-sm text-muted-foreground hover:text-foreground">
+          <Link to={quiz.document_id ? `/document/${quiz.document_id}` : '/dashboard'} className="text-sm text-muted-foreground hover:text-foreground">
             ← Exit Quiz
           </Link>
-          
+
           {/* Timer for exam mode */}
           {quiz.mode === 'exam' && quiz.time_limit_minutes && (
             <QuizTimer
@@ -441,7 +555,7 @@ export default function QuizTaking() {
             <span>{answeredCount} answered</span>
           </div>
           <div className="h-1 rounded-full bg-muted overflow-hidden">
-            <div 
+            <div
               className="h-full bg-foreground transition-all duration-300"
               style={{ width: `${progress}%` }}
             />
@@ -468,23 +582,22 @@ export default function QuizTaking() {
                 const isSelected = state.answers[currentQuestion.id] === option;
                 const showResult = isPracticeMode && isCurrentAnswered;
                 const isCorrectOption = option === currentQuestion.correct_answer;
-                
+
                 return (
                   <button
                     key={index}
                     onClick={() => !isCurrentAnswered && handleAnswer(currentQuestion.id, option)}
                     disabled={isCurrentAnswered}
-                    className={`w-full text-left p-4 rounded border transition-colors ${
-                      showResult
-                        ? isCorrectOption
-                          ? 'border-success bg-success/5'
-                          : isSelected
-                            ? 'border-destructive bg-destructive/5'
-                            : 'border-border'
+                    className={`w-full text-left p-4 rounded border transition-colors ${showResult
+                      ? isCorrectOption
+                        ? 'border-success bg-success/5'
                         : isSelected
-                          ? 'border-foreground bg-muted'
-                          : 'border-border hover:border-foreground/30'
-                    }`}
+                          ? 'border-destructive bg-destructive/5'
+                          : 'border-border'
+                      : isSelected
+                        ? 'border-foreground bg-muted'
+                        : 'border-border hover:border-foreground/30'
+                      }`}
                   >
                     <span className="font-medium mr-3">{letter}.</span>
                     {option}
@@ -570,18 +683,17 @@ export default function QuizTaking() {
             {questions.map((q, index) => {
               const isAnswered = !!state.answers[q.id];
               const isCurrent = index === state.currentIndex;
-              
+
               return (
                 <button
                   key={q.id}
                   onClick={() => setState(prev => ({ ...prev, currentIndex: index }))}
-                  className={`w-8 h-8 rounded text-sm transition-colors ${
-                    isCurrent
-                      ? 'bg-foreground text-background'
-                      : isAnswered
-                        ? 'bg-muted text-foreground'
-                        : 'border text-muted-foreground hover:border-foreground/30'
-                  }`}
+                  className={`w-8 h-8 rounded text-sm transition-colors ${isCurrent
+                    ? 'bg-foreground text-background'
+                    : isAnswered
+                      ? 'bg-muted text-foreground'
+                      : 'border text-muted-foreground hover:border-foreground/30'
+                    }`}
                 >
                   {index + 1}
                 </button>

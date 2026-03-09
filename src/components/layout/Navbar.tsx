@@ -30,6 +30,9 @@ export function Navbar() {
             <Link to="/quizzes" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
               Quizzes
             </Link>
+            <Link to="/topic-practice" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+              Topic Practice
+            </Link>
           </div>
         )}
 
@@ -93,6 +96,13 @@ export function Navbar() {
                   className="block text-sm py-2 text-muted-foreground hover:text-foreground"
                 >
                   Quizzes
+                </Link>
+                <Link
+                  to="/topic-practice"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block text-sm py-2 text-muted-foreground hover:text-foreground"
+                >
+                  Topic Practice
                 </Link>
                 <div className="pt-3 border-t">
                   <Button variant="ghost" size="sm" onClick={handleSignOut} className="w-full justify-start">
