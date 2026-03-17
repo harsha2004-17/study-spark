@@ -1,19 +1,15 @@
-import { useEffect, CSSProperties } from 'react';
+import { useEffect, CSSProperties, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Layout } from '@/components/layout/Layout';
 import { useAuth } from '@/hooks/useAuth';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
-import { FAQSection } from '@/components/FAQSection';
 
 /* ─────────────────────────────────────────────
    Animation helpers
    ───────────────────────────────────────────── */
-
-/** Base transition style for every animated element */
 const baseTransition = 'opacity 500ms ease-out, transform 500ms ease-out';
 
-/** Returns inline styles for a reveal element with optional stagger delay */
 function revealStyle(visible: boolean, delayMs = 0): CSSProperties {
   return {
     opacity: visible ? 1 : 0,
@@ -23,10 +19,108 @@ function revealStyle(visible: boolean, delayMs = 0): CSSProperties {
   };
 }
 
+/* ─────────────────────────────────────────────
+   Data
+   ───────────────────────────────────────────── */
+const valueProps = [
+  { title: 'Instant Generation', desc: 'Create quizzes from any topic in seconds using our advanced models.' },
+  { title: 'PDF Extraction', desc: 'Upload materials and convert them into structured MCQs automatically.' },
+  { title: 'Exam-Focused', desc: 'Questions calibrated strictly for competitive exams like JEE, NEET, UPSC.' },
+  { title: 'Detailed Explanations', desc: 'Get in-depth rationale for every answer to deepen your understanding.' },
+  { title: 'Performance Metrics', desc: 'Track accuracy over time to methodically improve your baseline score.' },
+];
+
+const features = [
+  {
+    title: 'AI Generation Engine',
+    desc: 'Input any syllabus topic to instantly generate exam-level MCQs. Our engine ensures high accuracy, providing correct answers and comprehensive explanations to eliminate rote memorization.',
+  },
+  {
+    title: 'Document Processing',
+    desc: 'Securely upload your study materials, coaching handouts, or compiled notes. The platform parses the document and constructs a focused, highly relevant practice set aligned with the text.',
+  },
+  {
+    title: 'Instant Analysis',
+    desc: 'Receive immediate, actionable feedback after submission. Review detailed explanations for incorrect answers and access historical performance data to identify structural weak points.',
+  },
+  {
+    title: 'Framework Alignment',
+    desc: 'Practice targeted questions optimized for UPSC, NEET, JEE, and GATE. The system dynamically adjusts the difficulty curve to accurately mimic the pressure and parameters of real examinations.',
+  },
+];
+
+const howItWorks = [
+  { step: '01', title: 'Upload Material', desc: 'Provide a topic constraint or upload a PDF document for analysis.' },
+  { step: '02', title: 'Knowledge Extraction', desc: 'The system maps core concepts, definitions, and key variables.' },
+  { step: '03', title: 'Quiz Assembly', desc: 'Exam-level MCQs are programmatically generated and structured.' },
+  { step: '04', title: 'Practice & Review', desc: 'Test your baseline and review the resulting detailed explanations.' },
+];
+
+const examCards = [
+  { label: 'UPSC Practice', href: '/upsc-practice-quizzes' },
+  { label: 'JEE Mock Tests', href: '/jee-practice-quizzes' },
+  { label: 'NEET Questions', href: '/neet-practice-quizzes' },
+  { label: 'GATE Quiz', href: '/gate-practice-quizzes' },
+  { label: 'General Knowledge', href: '/topic-practice' },
+];
+
+const faqs = [
+  {
+    q: 'How does the generation engine ensure quality?',
+    a: 'We utilize advanced models to programmatically generate practice questions. Parameters are strict, ensuring questions meet exam-level standards with accurate answers and detailed explanations, rather than generic trivia.',
+  },
+  {
+    q: 'What document formats are supported?',
+    a: 'Currently, you can upload standard PDF files containing textbooks, notes, or structured handouts. The system parses the raw text to construct MCQs based exclusively on the provided context.',
+  },
+  {
+    q: 'Is the platform free?',
+    a: 'Yes, basic utilization for topic and document processing is currently free. You can generate professional mock tests at no initial cost.',
+  },
+  {
+    q: 'Which standardized tests are supported?',
+    a: 'The framework is optimized for UPSC, NEET, JEE, GATE, and general knowledge assessments. We continuously integrate updated parameters for additional standardized examinations.',
+  },
+  {
+    q: 'Are answers and explanations provided?',
+    a: 'Yes. Every generated item includes the validated correct answer alongside an in-depth explanation, allowing you to understand the underlying rationale and foundational concepts.',
+  },
+];
+
+/* ─────────────────────────────────────────────
+   FAQ Accordion item
+   ───────────────────────────────────────────── */
+function FAQItem({ q, a }: { q: string; a: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="border-b border-zinc-200 dark:border-zinc-800 last:border-0">
+      <button
+        id={`faq-${q.slice(0, 20).replace(/\s+/g, '-').toLowerCase()}`}
+        className="w-full flex justify-between items-center py-5 text-left font-medium text-zinc-900 dark:text-zinc-100 hover:text-zinc-500 dark:hover:text-zinc-400 transition-colors"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        <span className="text-[15px]">{q}</span>
+        <span className="text-zinc-400 dark:text-zinc-500 font-mono text-xl leading-none">
+          {open ? '−' : '+'}
+        </span>
+      </button>
+      <div
+        style={{
+          maxHeight: open ? '300px' : '0px',
+          overflow: 'hidden',
+          transition: 'max-height 300ms ease-out',
+        }}
+      >
+        <p className="pb-5 text-zinc-600 dark:text-zinc-400 text-[15px] leading-relaxed pr-8">{a}</p>
+      </div>
+    </div>
+  );
+}
+
 /* ═══════════════════════════════════════════
    Page Component
    ═══════════════════════════════════════════ */
-
 export default function Index() {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
@@ -38,265 +132,296 @@ export default function Index() {
   }, [user, loading, navigate]);
 
   /* ── Scroll reveal refs ── */
-  const hero = useScrollReveal(0.1);
-  const supporting = useScrollReveal(0.3);
-  const howTitle = useScrollReveal(0.15);
-  const step1 = useScrollReveal(0.2);
-  const step2 = useScrollReveal(0.2);
-  const step3 = useScrollReveal(0.2);
-  const step4 = useScrollReveal(0.2);
-  const examTitle = useScrollReveal(0.15);
-  const examBody = useScrollReveal(0.2);
-  const outcomesTitle = useScrollReveal(0.15);
-  const outcome1 = useScrollReveal(0.15);
-  const outcome2 = useScrollReveal(0.15);
-  const outcome3 = useScrollReveal(0.15);
-  const outcome4 = useScrollReveal(0.15);
-  const ctaSection = useScrollReveal(0.2);
-  const footerReveal = useScrollReveal(0.1);
+  const hero = useScrollReveal(0.05);
+  const valueSection = useScrollReveal(0.05);
+  const featuresSection = useScrollReveal(0.05);
+  const howSection = useScrollReveal(0.05);
+  const examSection = useScrollReveal(0.05);
+  const seoSection = useScrollReveal(0.05);
+  const faqSection = useScrollReveal(0.05);
+  const ctaSection = useScrollReveal(0.05);
 
   return (
     <Layout>
-      {/* ━━━ HERO ━━━ */}
-      <section className="py-16 md:py-24" ref={hero.ref}>
-        <div className="container mx-auto px-4">
-          <div className="max-w-3xl">
-            {/* Eyebrow */}
-            <div
-              className="text-sm text-muted-foreground"
-              style={revealStyle(hero.visible, 0)}
-            >
-              AI-powered quiz generator for serious exam preparation
+      {/* ━━━ SECTION 1 — HERO ━━━ */}
+      <section
+        className="py-16 md:py-24"
+        ref={hero.ref}
+        aria-label="Hero section"
+      >
+        <div className="container mx-auto px-4 max-w-5xl text-center">
+            {/* Badge */}
+            <div style={revealStyle(hero.visible, 0)} className="mb-6 flex justify-center">
+              <span className="inline-flex items-center gap-2 px-3 py-1 text-[11px] font-mono tracking-wide uppercase bg-zinc-100 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200">
+                AI Generation Engine · V1.0
+              </span>
             </div>
 
-            {/* Headline */}
+            {/* H1 */}
             <h1
-              className="mt-4 text-4xl md:text-5xl font-semibold tracking-tight text-foreground leading-tight max-w-2xl"
-              style={revealStyle(hero.visible, 100)}
+              className="text-4xl md:text-6xl lg:text-7xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 leading-[1.05]"
+              style={revealStyle(hero.visible, 50)}
             >
-              Turn your PDFs into exam-ready practice quizzes for competitive exams
+              Generate Quizzes Instantly.
+              <br />
+              <span className="text-zinc-400 dark:text-zinc-500">Master Any Subject.</span>
             </h1>
 
-            {/* Supporting text */}
+            {/* Subtext */}
             <p
-              className="mt-6 text-base md:text-lg text-muted-foreground leading-relaxed max-w-2xl"
-              style={revealStyle(hero.visible, 200)}
+              className="mt-6 text-base md:text-lg text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl mx-auto"
+              style={revealStyle(hero.visible, 100)}
             >
-              Upload your notes, textbooks, or coaching material. QuizForge generates structured quizzes to help you revise, identify weak areas, and prepare with intent.
+              Transform your PDFs and study materials into proper, exam-grade MCQs. Engineered specifically for rigorous preparation in JEE, NEET, UPSC, and GATE.
             </p>
 
             {/* CTA Buttons */}
             <div
-              className="mt-10 flex flex-wrap items-center gap-4"
-              style={revealStyle(hero.visible, 320)}
+              className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4"
+              style={revealStyle(hero.visible, 150)}
             >
-              <Link to="/auth?mode=signup">
-                <Button size="lg">Get Started</Button>
+              <Link to="/topic-practice" id="hero-generate-quiz-btn" className="w-full sm:w-auto">
+                <Button
+                  size="lg"
+                  className="w-full sm:w-auto font-semibold px-8 hover:-translate-y-0.5 transition-all duration-200"
+                >
+                  Generate Quiz
+                </Button>
               </Link>
-              <Link to="/auth">
-                <Button variant="outline" size="lg">Sign In</Button>
+              <Link to="/upload" id="hero-upload-pdf-btn" className="w-full sm:w-auto">
+                <Button
+                  variant="outline"
+                  size="lg"
+                  className="w-full sm:w-auto font-semibold px-8 hover:-translate-y-0.5 transition-all duration-200"
+                >
+                  Upload PDF
+                </Button>
               </Link>
             </div>
-          </div>
         </div>
       </section>
 
-      <div className="border-t" />
-
-      {/* ━━━ SUPPORTING TEXT (SERIOUS LEARNERS) ━━━ */}
-      <section className="py-12 md:py-16" ref={supporting.ref}>
-        <div className="container mx-auto px-4">
-          <div className="max-w-3xl" style={revealStyle(supporting.visible)}>
-            <div className="space-y-3 text-sm md:text-base text-muted-foreground leading-relaxed">
-              <div>QuizForge is designed for students who prepare from PDFs and written notes. Instead of passive reading, it helps you practice recall, test understanding, and improve accuracy through structured quizzes.</div>
-              <div>This approach is best suited for disciplined preparation for high-stakes competitive exams.</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <div className="border-t" />
-
-      {/* ━━━ HOW QUIZFORGE WORKS ━━━ */}
-      <section className="py-16 md:py-20">
-        <div className="container mx-auto px-4">
-          <div className="max-w-3xl">
-            {/* Title */}
-            <div ref={howTitle.ref}>
-              <h2
-                className="text-2xl md:text-3xl font-semibold tracking-tight text-foreground"
-                style={revealStyle(howTitle.visible)}
-              >
-                How QuizForge works
-              </h2>
-              <p
-                className="mt-3 text-muted-foreground max-w-2xl"
-                style={revealStyle(howTitle.visible, 80)}
-              >
-                A simple workflow from study material to focused exam practice.
-              </p>
-            </div>
-
-            <div className="mt-10 space-y-10">
-              {/* Step 01 */}
-              <div className="flex gap-6 items-start" ref={step1.ref} style={revealStyle(step1.visible, 0)}>
-                <div className="text-sm font-medium text-muted-foreground w-8">01</div>
-                <div className="max-w-2xl">
-                  <div className="font-semibold text-foreground">Upload PDF</div>
-                  <div className="mt-1 text-muted-foreground">Add a chapter, lecture notes, or coaching handout you want to revise.</div>
-                </div>
-              </div>
-
-              {/* Step 02 */}
-              <div className="flex gap-6 items-start" ref={step2.ref} style={revealStyle(step2.visible, 100)}>
-                <div className="text-sm font-medium text-muted-foreground w-8">02</div>
-                <div className="max-w-2xl">
-                  <div className="font-semibold text-foreground">Knowledge extraction</div>
-                  <div className="mt-1 text-muted-foreground">Important concepts, definitions, and facts are identified and organized.</div>
-                </div>
-              </div>
-
-              {/* Step 03 */}
-              <div className="flex gap-6 items-start" ref={step3.ref} style={revealStyle(step3.visible, 200)}>
-                <div className="text-sm font-medium text-muted-foreground w-8">03</div>
-                <div className="max-w-2xl">
-                  <div className="font-semibold text-foreground">Quiz generation</div>
-                  <div className="mt-1 text-muted-foreground">Practice questions are generated to test understanding, not just surface-level recognition.</div>
-                </div>
-              </div>
-
-              {/* Step 04 */}
-              <div className="flex gap-6 items-start" ref={step4.ref} style={revealStyle(step4.visible, 300)}>
-                <div className="text-sm font-medium text-muted-foreground w-8">04</div>
-                <div className="max-w-2xl">
-                  <div className="font-semibold text-foreground">Feedback and improvement</div>
-                  <div className="mt-1 text-muted-foreground">Review answers, analyze mistakes, and plan your next revision session.</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <div className="border-t" />
-
-      {/* ━━━ COMPETITIVE EXAM SECTION ━━━ */}
-      <section className="py-16 md:py-20">
-        <div className="container mx-auto px-4">
-          <div className="max-w-3xl">
-            <div ref={examTitle.ref}>
-              <h2
-                className="text-2xl md:text-3xl font-semibold tracking-tight text-foreground"
-                style={revealStyle(examTitle.visible)}
-              >
-                Built for competitive exam preparation
-              </h2>
-              <p
-                className="mt-3 text-muted-foreground max-w-2xl"
-                style={revealStyle(examTitle.visible, 80)}
-              >
-                QuizForge supports structured revision for competitive exams where accuracy, recall, and time management matter.
-              </p>
-            </div>
-            <div
-              className="mt-6 text-sm md:text-base text-muted-foreground space-y-3"
-              ref={examBody.ref}
-              style={revealStyle(examBody.visible, 100)}
-            >
-              <p>It is especially useful for preparation for:</p>
-              <p className="font-medium">GATE · JEE · NEET · UPSC</p>
-              <p>The platform is designed to support repeated practice, concept clarity, and exam-oriented learning.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <div className="border-t" />
-
-      {/* ━━━ LEARNING OUTCOMES ━━━ */}
-      <section className="py-16 md:py-20">
-        <div className="container mx-auto px-4">
-          <div className="max-w-3xl">
-            <div ref={outcomesTitle.ref}>
-              <h2
-                className="text-2xl md:text-3xl font-semibold tracking-tight text-foreground"
-                style={revealStyle(outcomesTitle.visible)}
-              >
-                Learning outcomes
-              </h2>
-              <p
-                className="mt-3 text-muted-foreground max-w-2xl"
-                style={revealStyle(outcomesTitle.visible, 80)}
-              >
-                Use quizzes as a feedback loop for your preparation.
-              </p>
-            </div>
-
-            <div className="mt-10 space-y-6 max-w-2xl">
-              <div ref={outcome1.ref} style={revealStyle(outcome1.visible, 0)}>
-                <div className="font-semibold text-foreground">Identify weak areas</div>
-                <div className="mt-1 text-muted-foreground">Quickly spot topics you struggle to recall and focus your revision.</div>
-              </div>
-              <div ref={outcome2.ref} style={revealStyle(outcome2.visible, 80)}>
-                <div className="font-semibold text-foreground">Practice under exam conditions</div>
-                <div className="mt-1 text-muted-foreground">Use timed or untimed quizzes to build consistency and confidence.</div>
-              </div>
-              <div ref={outcome3.ref} style={revealStyle(outcome3.visible, 160)}>
-                <div className="font-semibold text-foreground">Learn from mistakes</div>
-                <div className="mt-1 text-muted-foreground">Review detailed explanations and correct misconceptions early.</div>
-              </div>
-              <div ref={outcome4.ref} style={revealStyle(outcome4.visible, 240)}>
-                <div className="font-semibold text-foreground">Improve accuracy and confidence</div>
-                <div className="mt-1 text-muted-foreground">Repeated recall strengthens retention and reduces avoidable errors.</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <div className="border-t" />
-
-      {/* ━━━ FAQ SECTION ━━━ */}
-      <FAQSection variant="short" />
-
-      <div className="border-t" />
-
-      {/* ━━━ FINAL CTA ━━━ */}
-      <section className="py-12 md:py-16" ref={ctaSection.ref}>
-        <div className="container mx-auto px-4">
-          <div className="max-w-3xl">
-            <h2
-              className="text-2xl md:text-3xl font-semibold tracking-tight text-foreground max-w-2xl"
-              style={revealStyle(ctaSection.visible, 0)}
-            >
-              Start your next revision session with a quiz built from your material.
+      {/* ━━━ SECTION 2 — VALUE PROPOSITION ━━━ */}
+      <section
+        className="py-16 md:py-24 border-t border-zinc-200 dark:border-zinc-800"
+        ref={valueSection.ref}
+        aria-label="Core advantages"
+      >
+        <div className="container mx-auto px-4 max-w-6xl">
+          <div className="mb-12" style={revealStyle(valueSection.visible, 0)}>
+            <h2 className="text-xs font-mono tracking-widest text-zinc-500 dark:text-zinc-400 uppercase">
+              Core Framework
             </h2>
-            <p
-              className="mt-3 text-muted-foreground max-w-2xl"
-              style={revealStyle(ctaSection.visible, 80)}
-            >
-              Upload a PDF and begin structured practice in minutes.
-            </p>
-            <div
-              className="mt-8"
-              style={revealStyle(ctaSection.visible, 160)}
-            >
-              <Link to="/auth?mode=signup">
-                <Button size="lg">Get Started</Button>
-              </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-x-8 gap-y-12">
+            {valueProps.slice(0, 3).map((item, i) => (
+              <div
+                key={item.title}
+                style={revealStyle(valueSection.visible, 50 + i * 50)}
+              >
+                <h3 className="text-lg font-medium text-zinc-900 dark:text-zinc-100 mb-2">{item.title}</h3>
+                <p className="text-[15px] text-zinc-600 dark:text-zinc-400 leading-relaxed">{item.desc}</p>
+              </div>
+            ))}
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-12 mt-12 pt-12 border-t border-zinc-100 dark:border-zinc-800/50">
+             {valueProps.slice(3).map((item, i) => (
+              <div
+                key={item.title}
+                style={revealStyle(valueSection.visible, 150 + i * 50)}
+              >
+                <h3 className="text-lg font-medium text-zinc-900 dark:text-zinc-100 mb-2">{item.title}</h3>
+                <p className="text-[15px] text-zinc-600 dark:text-zinc-400 leading-relaxed">{item.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ━━━ SECTION 3 — FEATURES ━━━ */}
+      <section
+        className="py-16 md:py-24 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/20"
+        ref={featuresSection.ref}
+        aria-label="Platform capabilities"
+      >
+        <div className="container mx-auto px-4 max-w-6xl">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+            <div className="lg:col-span-4" style={revealStyle(featuresSection.visible, 0)}>
+              <h2 className="text-2xl md:text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100 max-w-xs">
+                A comprehensive toolset for structural preparation.
+              </h2>
+            </div>
+            
+            <div className="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-12">
+              {features.map((f, i) => (
+                <div
+                  key={f.title}
+                  style={revealStyle(featuresSection.visible, 50 + i * 50)}
+                >
+                  <h3 className="text-[17px] font-medium text-zinc-900 dark:text-zinc-100 mb-3">{f.title}</h3>
+                  <p className="text-[15px] text-zinc-600 dark:text-zinc-400 leading-relaxed">{f.desc}</p>
+                </div>
+              ))}
             </div>
           </div>
         </div>
       </section>
 
-      {/* ━━━ FOOTER (animated via Layout — apply to wrapper) ━━━ */}
-      <div
-        ref={footerReveal.ref}
-        style={{
-          opacity: footerReveal.visible ? 1 : 0,
-          transition: 'opacity 500ms ease-out',
-        }}
-      />
+      {/* ━━━ SECTION 4 — HOW IT WORKS ━━━ */}
+      <section
+        className="py-16 md:py-24 border-t border-zinc-200 dark:border-zinc-800"
+        ref={howSection.ref}
+        aria-label="Process timeline"
+      >
+        <div className="container mx-auto px-4 max-w-6xl">
+          <div className="mb-16" style={revealStyle(howSection.visible, 0)}>
+            <h2 className="text-xs font-mono tracking-widest text-zinc-500 dark:text-zinc-400 uppercase">
+              Operational Workflow
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+            {howItWorks.map((item, i) => (
+              <div
+                key={item.step}
+                className="border-t border-zinc-200 dark:border-zinc-800 pt-6"
+                style={revealStyle(howSection.visible, 50 + i * 50)}
+              >
+                <div className="text-xs font-mono text-zinc-400 dark:text-zinc-500 mb-4">{item.step}</div>
+                <h3 className="text-base font-medium text-zinc-900 dark:text-zinc-100 mb-2">{item.title}</h3>
+                <p className="text-[14px] text-zinc-600 dark:text-zinc-400 leading-relaxed">{item.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ━━━ SECTION 5 — EXAM PREPARATION ━━━ */}
+      <section
+        className="py-16 md:py-24 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/20"
+        ref={examSection.ref}
+        aria-label="Exam categories"
+      >
+        <div className="container mx-auto px-4 max-w-6xl">
+          <div className="mb-12" style={revealStyle(examSection.visible, 0)}>
+            <h2 className="text-xs font-mono tracking-widest text-zinc-500 dark:text-zinc-400 uppercase mb-4">
+              Supported Parameters
+            </h2>
+            <p className="text-xl md:text-2xl font-medium text-zinc-900 dark:text-zinc-100 max-w-2xl">
+              Practice sets modeled against official examination frameworks for high-fidelity preparation.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-3">
+            {examCards.map((card, i) => (
+              <Link
+                key={card.label}
+                to={card.href}
+                className="inline-block px-5 py-3 border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[14px] font-medium text-zinc-900 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+                style={revealStyle(examSection.visible, 50 + i * 30)}
+              >
+                {card.label} 
+                <span className="ml-2 text-zinc-400 dark:text-zinc-500 font-serif">→</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ━━━ SECTION 6 — SEO CONTENT BLOCK ━━━ */}
+      <section
+        className="py-16 md:py-24 border-t border-zinc-200 dark:border-zinc-800"
+        ref={seoSection.ref}
+        aria-label="Platform details"
+      >
+        <div className="container mx-auto px-4 max-w-4xl">
+          <div style={revealStyle(seoSection.visible, 0)}>
+            <h2 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100 mb-8">
+              The Standard for Online Testing
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-[15px] text-zinc-600 dark:text-zinc-400 leading-relaxed">
+              <p>
+                QuizForge functions as an advanced <strong className="font-medium text-zinc-900 dark:text-zinc-100">AI quiz generator</strong> engineered for modern educational requirements. 
+                Whether you demand rigorous preparation for competitive exams or targeted <strong className="font-medium text-zinc-900 dark:text-zinc-100">MCQ practice</strong> for general knowledge, 
+                our <strong className="font-medium text-zinc-900 dark:text-zinc-100">online quiz platform</strong> ensures structural integrity and precision in every set.
+              </p>
+              <p>
+                Our core processing engine enables students to <strong className="font-medium text-zinc-900 dark:text-zinc-100">create quizzes from a PDF</strong> dynamically. 
+                By algorithmically analyzing syllabus outlines, textbook chapters, and class notes, the system automatically calibrates difficulty to accurately reflect standardized testing methodologies.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ━━━ SECTION 7 — FAQ ━━━ */}
+      <section
+        className="py-16 md:py-24 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/20"
+        ref={faqSection.ref}
+        aria-label="Frequently asked questions"
+      >
+        <div className="container mx-auto px-4 max-w-3xl">
+          <div className="mb-12" style={revealStyle(faqSection.visible, 0)}>
+            <h2 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
+              Technical Inquiries
+            </h2>
+          </div>
+
+          <div className="border-t border-zinc-200 dark:border-zinc-800" style={revealStyle(faqSection.visible, 50)}>
+            {faqs.map((faq) => (
+              <FAQItem key={faq.q} q={faq.q} a={faq.a} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ━━━ SECTION 8 — FINAL CTA ━━━ */}
+      <section
+        className="py-24 md:py-32 border-t border-zinc-200 dark:border-zinc-800 text-center"
+        ref={ctaSection.ref}
+        aria-label="Call to action"
+      >
+        <div className="container mx-auto px-4 max-w-3xl">
+          <h2
+            className="text-3xl md:text-5xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 leading-tight mb-6"
+            style={revealStyle(ctaSection.visible, 0)}
+          >
+            Deploy your first mock test.
+          </h2>
+
+          <p
+            className="text-[17px] text-zinc-600 dark:text-zinc-400 mb-10"
+            style={revealStyle(ctaSection.visible, 50)}
+          >
+            Process your documents securely and immediately.
+          </p>
+
+          <div
+            className="flex flex-col sm:flex-row items-center justify-center gap-4"
+            style={revealStyle(ctaSection.visible, 100)}
+          >
+            <Link to="/topic-practice" className="w-full sm:w-auto">
+              <Button
+                size="lg"
+                className="w-full sm:w-auto font-medium px-8 transition-colors"
+              >
+                Initialize Generator
+              </Button>
+            </Link>
+            <Link to="/upload" className="w-full sm:w-auto">
+              <Button
+                variant="outline"
+                size="lg"
+                className="w-full sm:w-auto font-medium px-8 transition-colors"
+                style={{ backgroundColor: 'transparent' }}
+              >
+                Upload Document
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </section>
     </Layout>
   );
 }
