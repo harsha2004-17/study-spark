@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
+import { supabase } from '@/integrations/supabase/client';
 
 const authSchema = z.object({
   email: z.string().email('Please enter a valid email address'),
@@ -25,6 +26,24 @@ export default function Auth() {
   const { user, signUp, signIn } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
+
+  const handleGoogleLogin = async () => {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: window.location.origin + "/dashboard",
+      },
+    });
+
+    if (error) {
+      console.error("Google login error:", error.message);
+      toast({
+        variant: 'destructive',
+        title: 'Google login failed',
+        description: error.message,
+      });
+    }
+  };
 
   useEffect(() => {
     if (user) {
@@ -155,6 +174,25 @@ export default function Auth() {
               {loading ? 'Processing...' : (isSignUp ? 'Create Account' : 'Sign In')}
             </Button>
           </form>
+
+          <div className="flex items-center my-6">
+            <div className="flex-grow border-t border-border"></div>
+            <span className="mx-2 text-sm text-muted-foreground">OR</span>
+            <div className="flex-grow border-t border-border"></div>
+          </div>
+
+          <button
+            onClick={handleGoogleLogin}
+            type="button"
+            className="w-full flex items-center justify-center gap-3 border border-input rounded-md h-10 px-4 py-2 text-sm font-medium hover:bg-accent hover:text-accent-foreground transition-colors disabled:opacity-50 disabled:pointer-events-none"
+          >
+            <img
+              src="https://www.svgrepo.com/show/475656/google-color.svg"
+              alt="Google"
+              className="w-5 h-5"
+            />
+            Continue with Google
+          </button>
 
           {/* Toggle Mode */}
           <div className="mt-6 text-center text-sm">
