@@ -78,7 +78,7 @@ export default function BlogIndex() {
         {/* Modern Hero & Search Section */}
         <section className="py-20 bg-zinc-50 dark:bg-zinc-950 border-b border-zinc-100 dark:border-zinc-900" ref={heroReveal.ref}>
           <div className="container mx-auto px-4 max-w-4xl text-center space-y-6">
-            <span className="text-xs font-semibold tracking-wider uppercase text-indigo-600 dark:text-indigo-400">
+            <span className="text-xs font-mono font-semibold tracking-wider uppercase text-zinc-500 dark:text-zinc-400">
               QuizForge Resource Hub
             </span>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 leading-tight">
@@ -97,7 +97,7 @@ export default function BlogIndex() {
                   placeholder="Search exams, coding concepts, or preparation tips..."
                   value={searchQuery}
                   onChange={handleSearchChange}
-                  className="w-full pl-12 pr-4 py-3.5 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 shadow-sm"
+                  className="w-full pl-12 pr-4 py-3.5 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-zinc-500/20 focus:border-zinc-800 dark:focus:border-zinc-200 shadow-sm"
                 />
               </div>
             </div>
@@ -122,7 +122,7 @@ export default function BlogIndex() {
                 {!searchQuery && featuredPosts.length > 0 && (
                   <div className="space-y-6">
                     <h2 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-                      <BookOpen className="w-5 h-5 text-indigo-500" /> Featured Articles
+                      <BookOpen className="w-5 h-5 text-zinc-800 dark:text-zinc-200" /> Featured Articles
                     </h2>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       {featuredPosts.map(post => (
@@ -131,15 +131,15 @@ export default function BlogIndex() {
                           className="bg-white dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800 rounded-2xl overflow-hidden hover:shadow-md transition-shadow flex flex-col h-full group"
                         >
                           <div className="aspect-video bg-zinc-50 dark:bg-zinc-800 flex items-center justify-center border-b border-zinc-100 dark:border-zinc-800 relative">
-                            <BookMarked className="w-10 h-10 text-indigo-500 opacity-20 group-hover:scale-105 transition-transform duration-300" />
-                            <span className="absolute top-3 left-3 bg-indigo-500 text-white text-[10px] font-semibold px-2 py-0.5 rounded">
+                            <BookMarked className="w-10 h-10 text-zinc-400 dark:text-zinc-500 opacity-20 group-hover:scale-105 transition-transform duration-300" />
+                            <span className="absolute top-3 left-3 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-[10px] font-semibold px-2 py-0.5 rounded">
                               Featured · {post.subcategory}
                             </span>
                           </div>
                           <div className="p-5 flex-grow flex flex-col justify-between space-y-4">
                             <div className="space-y-2">
                               <Link to={`/blog/${post.slug}`} className="block">
-                                <h3 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors leading-snug">
+                                <h3 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100 group-hover:underline leading-snug">
                                   {post.title}
                                 </h3>
                               </Link>
@@ -147,7 +147,7 @@ export default function BlogIndex() {
                                 {post.metaDescription}
                               </p>
                             </div>
-                            <Link to={`/blog/${post.slug}`} className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1">
+                            <Link to={`/blog/${post.slug}`} className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 hover:underline flex items-center gap-1">
                               Read Blueprint <ArrowRight className="w-3 h-3" />
                             </Link>
                           </div>
@@ -170,16 +170,16 @@ export default function BlogIndex() {
                           className="bg-zinc-50/50 dark:bg-zinc-900/40 p-5 rounded-xl border border-zinc-100 dark:border-zinc-800 space-y-3 flex flex-col justify-between"
                         >
                           <div className="space-y-1.5">
-                            <span className="text-[10px] text-indigo-600 dark:text-indigo-400 font-semibold uppercase tracking-wider">
+                            <span className="text-[10px] text-zinc-500 dark:text-zinc-400 font-semibold uppercase tracking-wider">
                               {post.subcategory} Test
                             </span>
                             <Link to={`/blog/${post.slug}`} className="block">
-                              <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors line-clamp-2">
+                              <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 hover:underline line-clamp-2">
                                 {post.title}
                               </h3>
                             </Link>
                           </div>
-                          <Link to={`/blog/${post.slug}`} className="text-[11px] font-semibold text-zinc-500 hover:text-indigo-600 dark:hover:text-indigo-400 flex items-center gap-0.5">
+                          <Link to={`/blog/${post.slug}`} className="text-[11px] font-semibold text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 flex items-center gap-0.5">
                             Start Mock <ArrowRight className="w-3 h-3" />
                           </Link>
                         </article>
@@ -208,8 +208,8 @@ export default function BlogIndex() {
                           className="bg-white dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col h-full group"
                         >
                           <div className="aspect-video bg-zinc-50 dark:bg-zinc-800 flex items-center justify-center border-b border-zinc-100 dark:border-zinc-800 relative">
-                            <BookMarked className="w-10 h-10 text-indigo-500 opacity-20 group-hover:scale-105 transition-transform duration-300" />
-                            <span className="absolute top-3 left-3 bg-indigo-500 text-white text-[10px] font-semibold px-2 py-0.5 rounded">
+                            <BookMarked className="w-10 h-10 text-zinc-400 dark:text-zinc-500 opacity-20 group-hover:scale-105 transition-transform duration-300" />
+                            <span className="absolute top-3 left-3 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-[10px] font-semibold px-2 py-0.5 rounded">
                               {post.category}
                             </span>
                           </div>
@@ -220,7 +220,7 @@ export default function BlogIndex() {
                                 <span className="flex items-center gap-1"><User className="w-3 h-3" /> By {post.author.slice(0, 15)}</span>
                               </div>
                               <Link to={`/blog/${post.slug}`} className="block">
-                                <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors leading-snug">
+                                <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 group-hover:underline leading-snug">
                                   {post.title}
                                 </h3>
                               </Link>
@@ -230,7 +230,7 @@ export default function BlogIndex() {
                             </div>
                             <div className="pt-2 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between">
                               <span className="text-[10px] text-zinc-400 dark:text-zinc-500">{post.readingTime}</span>
-                              <Link to={`/blog/${post.slug}`} className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 flex items-center gap-1 hover:underline">
+                              <Link to={`/blog/${post.slug}`} className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-1 hover:underline">
                                 Read Guide <ArrowRight className="w-3 h-3" />
                               </Link>
                             </div>
@@ -257,7 +257,7 @@ export default function BlogIndex() {
                         onClick={() => handlePageChange(i + 1)}
                         className={`w-8 h-8 text-xs font-semibold rounded-lg transition-colors ${
                           currentPage === i + 1
-                            ? "bg-indigo-600 text-white"
+                            ? "bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900"
                             : "bg-zinc-50 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800"
                         }`}
                       >
@@ -289,7 +289,7 @@ export default function BlogIndex() {
                         <li key={cat.slug}>
                           <Link 
                             to={`/blog/category/${cat.slug}`}
-                            className="group flex items-center justify-between text-[14px] text-zinc-600 dark:text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors py-1.5"
+                            className="group flex items-center justify-between text-[14px] text-zinc-600 dark:text-zinc-400 hover:underline transition-colors py-1.5"
                           >
                             <span>{cat.name}</span>
                             <ChevronRight className="w-3.5 h-3.5 text-zinc-300 dark:text-zinc-700 group-hover:translate-x-0.5 transition-transform" />
@@ -322,7 +322,7 @@ export default function BlogIndex() {
                   {/* Sidebar Newsletter Widget */}
                   <div className="p-6 bg-zinc-50 dark:bg-zinc-900/50 rounded-2xl border border-zinc-100 dark:border-zinc-800 space-y-4">
                     <div className="flex items-center gap-3">
-                      <Mail className="w-5 h-5 text-indigo-500" />
+                      <Mail className="w-5 h-5 text-zinc-900 dark:text-zinc-100" />
                       <h4 className="font-semibold text-zinc-900 dark:text-zinc-100">Prep Newsletter</h4>
                     </div>
                     <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
@@ -344,9 +344,9 @@ export default function BlogIndex() {
                           type="email" 
                           required
                           placeholder="Enter your email" 
-                          className="w-full bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs px-3.5 py-2.5 rounded-lg focus:outline-none focus:border-indigo-500"
+                          className="w-full bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs px-3.5 py-2.5 rounded-lg focus:outline-none focus:border-zinc-800 dark:focus:border-zinc-200"
                         />
-                        <Button type="submit" className="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2">
+                        <Button type="submit" className="w-full bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 text-white dark:text-zinc-900 py-2">
                           Subscribe
                         </Button>
                       </form>

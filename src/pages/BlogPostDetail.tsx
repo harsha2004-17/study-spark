@@ -39,11 +39,11 @@ export default function BlogPostDetail() {
         {/* Breadcrumb Navigation */}
         <div className="bg-zinc-50 dark:bg-zinc-950 py-3 border-b border-zinc-100 dark:border-zinc-900">
           <div className="container mx-auto px-4 max-w-5xl flex items-center gap-2 text-xs text-zinc-400 dark:text-zinc-500 font-medium">
-            <Link to="/" className="hover:text-indigo-600 dark:hover:text-indigo-400">Home</Link>
+            <Link to="/" className="hover:text-zinc-900 dark:hover:text-zinc-100 hover:underline">Home</Link>
             <ChevronRight className="w-3 h-3" />
-            <Link to="/blog" className="hover:text-indigo-600 dark:hover:text-indigo-400">Blog</Link>
+            <Link to="/blog" className="hover:text-zinc-900 dark:hover:text-zinc-100 hover:underline">Blog</Link>
             <ChevronRight className="w-3 h-3" />
-            <Link to={`/blog/category/${post.category.toLowerCase().replace(/\s+/g, "-")}`} className="hover:text-indigo-600 dark:hover:text-indigo-400">{post.category}</Link>
+            <Link to={`/blog/category/${post.category.toLowerCase().replace(/\s+/g, "-")}`} className="hover:text-zinc-900 dark:hover:text-zinc-100 hover:underline">{post.category}</Link>
             <ChevronRight className="w-3 h-3 text-zinc-300" />
             <span className="text-zinc-600 dark:text-zinc-300 truncate max-w-[200px] md:max-w-xs">{post.title}</span>
           </div>
@@ -65,7 +65,7 @@ export default function BlogPostDetail() {
               >
                 {/* Meta details */}
                 <div className="space-y-4">
-                  <span className="text-xs bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 px-3 py-1 rounded-full font-medium">
+                  <span className="text-xs bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 px-3 py-1 rounded-full font-medium">
                     {post.category}
                   </span>
                   <h1 className="text-3xl md:text-4xl font-bold text-zinc-900 dark:text-zinc-50 leading-tight">
@@ -100,8 +100,8 @@ export default function BlogPostDetail() {
                 />
 
                 {/* Interactive Practice Quiz CTA Box */}
-                <div className="bg-gradient-to-r from-indigo-500/10 to-purple-500/10 border border-indigo-100 dark:border-indigo-950 p-6 md:p-8 rounded-2xl space-y-4 relative overflow-hidden">
-                  <div className="absolute top-0 right-0 w-24 h-24 bg-indigo-500/5 rounded-full translate-x-8 -translate-y-8" />
+                <div className="bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-6 md:p-8 rounded-2xl space-y-4 relative overflow-hidden">
+                  <div className="absolute top-0 right-0 w-24 h-24 bg-zinc-500/5 rounded-full translate-x-8 -translate-y-8" />
                   <div className="flex items-center gap-3">
                     <span className="text-3xl">🤖</span>
                     <div>
@@ -114,7 +114,7 @@ export default function BlogPostDetail() {
                   </p>
                   <div className="pt-2 flex flex-wrap items-center gap-4">
                     <Link to="/auth?mode=signup">
-                      <Button className="bg-indigo-600 hover:bg-indigo-700 text-white font-medium shadow-sm">
+                      <Button className="bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 text-white dark:text-zinc-900 font-medium shadow-sm">
                         Create Free Account & Practice
                       </Button>
                     </Link>
@@ -138,17 +138,17 @@ export default function BlogPostDetail() {
                   <div className="flex items-center gap-2">
                     <button 
                       onClick={handleCopyLink}
-                      className="text-xs font-medium text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/30 px-3 py-1.5 rounded-lg hover:opacity-80"
+                      className="text-xs font-medium text-zinc-900 dark:text-zinc-100 bg-zinc-100 dark:bg-zinc-800 px-3 py-1.5 rounded-lg hover:opacity-80"
                     >
                       {copiedShare ? "Link Copied!" : "Copy Link"}
                     </button>
-                    <a href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(post.title)}&url=${encodeURIComponent(window.location.href)}`} target="_blank" rel="noopener noreferrer" className="p-2 text-zinc-400 hover:text-indigo-500 transition-colors">
+                    <a href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(post.title)}&url=${encodeURIComponent(window.location.href)}`} target="_blank" rel="noopener noreferrer" className="p-2 text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">
                       <Twitter className="w-4 h-4" />
                     </a>
-                    <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}`} target="_blank" rel="noopener noreferrer" className="p-2 text-zinc-400 hover:text-indigo-500 transition-colors">
+                    <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}`} target="_blank" rel="noopener noreferrer" className="p-2 text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">
                       <Facebook className="w-4 h-4" />
                     </a>
-                    <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(window.location.href)}`} target="_blank" rel="noopener noreferrer" className="p-2 text-zinc-400 hover:text-indigo-500 transition-colors">
+                    <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(window.location.href)}`} target="_blank" rel="noopener noreferrer" className="p-2 text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">
                       <Linkedin className="w-4 h-4" />
                     </a>
                   </div>
@@ -157,7 +157,7 @@ export default function BlogPostDetail() {
                 {/* Newsletter Box */}
                 <div className="bg-zinc-50 dark:bg-zinc-900/50 p-6 rounded-2xl border border-zinc-100 dark:border-zinc-800 space-y-4">
                   <div className="flex items-center gap-3">
-                    <Mail className="w-5 h-5 text-indigo-500" />
+                    <Mail className="w-5 h-5 text-zinc-650 dark:text-zinc-350" />
                     <h4 className="font-semibold text-zinc-900 dark:text-zinc-100">Subscribe to our Prep Newsletter</h4>
                   </div>
                   <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
@@ -167,9 +167,9 @@ export default function BlogPostDetail() {
                     <input 
                       type="email" 
                       placeholder="Enter your email" 
-                      className="bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm px-4 py-2 rounded-xl flex-grow focus:outline-none focus:border-indigo-500"
+                      className="bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm px-4 py-2 rounded-xl flex-grow focus:outline-none focus:border-zinc-800 dark:focus:border-zinc-200"
                     />
-                    <Button type="submit" className="bg-indigo-600 hover:bg-indigo-700 text-white">Subscribe</Button>
+                    <Button type="submit" className="bg-zinc-900 hover:bg-zinc-850 dark:bg-zinc-100 dark:hover:bg-zinc-200 text-white dark:text-zinc-900">Subscribe</Button>
                   </form>
                 </div>
               </div>
@@ -185,9 +185,9 @@ export default function BlogPostDetail() {
                       </h3>
                       <ul className="space-y-3">
                         {post.outline.map((item, index) => (
-                          <li key={index} className="text-sm text-zinc-600 dark:text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+                          <li key={index} className="text-sm text-zinc-650 dark:text-zinc-350 hover:text-zinc-900 dark:hover:text-zinc-100 hover:underline transition-colors">
                             <a href={`#${item.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} className="flex items-start gap-2">
-                              <span className="text-indigo-500 font-mono text-[10px] mt-1">0{index + 1}.</span>
+                              <span className="text-zinc-500 font-mono text-[10px] mt-1">0{index + 1}.</span>
                               <span>{item}</span>
                             </a>
                           </li>
@@ -207,7 +207,7 @@ export default function BlogPostDetail() {
                           <li key={idx} className="space-y-1">
                             <Link 
                               to={`/blog/${rPost.slug}`}
-                              className="text-sm font-semibold text-zinc-800 dark:text-zinc-200 hover:text-indigo-600 dark:hover:text-indigo-400 block leading-snug"
+                              className="text-sm font-semibold text-zinc-800 dark:text-zinc-200 hover:text-zinc-950 dark:hover:text-zinc-50 hover:underline block leading-snug"
                             >
                               {rPost.title}
                             </Link>

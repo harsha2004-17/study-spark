@@ -40,7 +40,7 @@ export default function BlogCategory() {
           <div className="container mx-auto px-4 text-center max-w-3xl">
             <Link
               to="/blog"
-              className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+              className="text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:underline"
             >
               ← Back to Resource Hub
             </Link>
@@ -61,7 +61,7 @@ export default function BlogCategory() {
                 <HelpCircle className="w-12 h-12 text-zinc-300 mx-auto" />
                 <p className="text-zinc-500 dark:text-zinc-400">No guides found in this category yet. Stay tuned!</p>
                 <Link to="/blog">
-                  <span className="text-xs bg-indigo-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-indigo-700 transition-colors inline-block mt-2">
+                  <span className="text-xs bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 text-white dark:text-zinc-900 px-4 py-2 rounded-lg font-semibold transition-colors inline-block mt-2">
                     Browse All Guides
                   </span>
                 </Link>
@@ -75,7 +75,7 @@ export default function BlogCategory() {
                   >
                     <div className="aspect-video bg-zinc-100 dark:bg-zinc-800 relative overflow-hidden flex items-center justify-center border-b border-zinc-100 dark:border-zinc-800">
                       <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/20 to-transparent z-10" />
-                      <BookMarked className="w-12 h-12 text-indigo-500 opacity-20 group-hover:scale-110 transition-transform duration-300" />
+                      <BookMarked className="w-12 h-12 text-zinc-400 dark:text-zinc-500 opacity-20 group-hover:scale-110 transition-transform duration-300" />
                     </div>
 
                     <div className="p-6 flex-grow flex flex-col justify-between space-y-4">
@@ -90,7 +90,7 @@ export default function BlogCategory() {
                         </div>
                         
                         <Link to={`/blog/${post.slug}`} className="block">
-                          <h2 className="text-xl font-semibold text-zinc-900 dark:text-zinc-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors leading-tight">
+                          <h2 className="text-xl font-semibold text-zinc-900 dark:text-zinc-100 group-hover:underline leading-tight">
                             {post.title}
                           </h2>
                         </Link>
@@ -104,7 +104,7 @@ export default function BlogCategory() {
                         <span className="text-xs font-medium text-zinc-400 dark:text-zinc-500">{post.readingTime}</span>
                         <Link
                           to={`/blog/${post.slug}`}
-                          className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 flex items-center gap-1 hover:underline"
+                          className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-1 hover:underline"
                         >
                           Read Article <ArrowRight className="w-3.5 h-3.5" />
                         </Link>
