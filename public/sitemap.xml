@@ -1,81 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-        xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9
-        http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
-  
-  <!-- Homepage - Highest Priority -->
-  <url>
-    <loc>https://quizforge.in/</loc>
-    <lastmod>2026-02-10</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
-  
-  <!-- Exam-Specific Landing Pages -->
-  <url>
-    <loc>https://quizforge.in/gate-practice-quizzes</loc>
-    <lastmod>2026-02-10</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  
-  <url>
-    <loc>https://quizforge.in/jee-practice-quizzes</loc>
-    <lastmod>2026-02-10</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  
-  <url>
-    <loc>https://quizforge.in/neet-practice-quizzes</loc>
-    <lastmod>2026-02-10</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  
-  <url>
-    <loc>https://quizforge.in/upsc-practice-quizzes</loc>
-    <lastmod>2026-02-10</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  
-  <!-- Application Pages -->
-  <url>
-    <loc>https://quizforge.in/auth</loc>
-    <lastmod>2026-02-10</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  
-  <url>
-    <loc>https://quizforge.in/dashboard</loc>
-    <lastmod>2026-02-10</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  
-  <url>
-    <loc>https://quizforge.in/upload</loc>
-    <lastmod>2026-02-10</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  
-  <url>
-    <loc>https://quizforge.in/quizzes</loc>
-    <lastmod>2026-02-10</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-  </url>
-  
-  <!-- Support & Help -->
-  <url>
-    <loc>https://quizforge.in/support</loc>
-    <lastmod>2026-02-10</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-</urlset>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap>
+    <loc>https://quizforge.in/sitemap-main.xml</loc>
+    <lastmod>2026-06-30</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://quizforge.in/sitemap-exams.xml</loc>
+    <lastmod>2026-06-30</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://quizforge.in/sitemap-programmatic-1.xml</loc>
+    <lastmod>2026-06-30</lastmod>
+  </sitemap>
+</sitemapindex>
