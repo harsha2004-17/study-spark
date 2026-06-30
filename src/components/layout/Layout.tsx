@@ -25,6 +25,7 @@ export function Layout({ children }: LayoutProps) {
               <a href="/about" className="hover:text-foreground transition-colors">About</a>
               <a href="/features" className="hover:text-foreground transition-colors">Features</a>
               <a href="/faq" className="hover:text-foreground transition-colors">FAQ</a>
+              <Link to="/blog" className="hover:text-foreground transition-colors">Blog</Link>
               <Link to="/support" className="hover:text-foreground transition-colors">Support</Link>
               <a href="/privacy" className="hover:text-foreground transition-colors">Privacy</a>
               <a href="/terms" className="hover:text-foreground transition-colors">Terms</a>

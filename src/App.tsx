@@ -18,6 +18,9 @@ import NeetPracticeQuizzes from "./pages/NeetPracticeQuizzes";
 import UpscPracticeQuizzes from "./pages/UpscPracticeQuizzes";
 import TopicPractice from "./pages/TopicPractice";
 import QuizLandingPage from "./pages/QuizLandingPage";
+import BlogIndex from "./pages/BlogIndex";
+import BlogCategory from "./pages/BlogCategory";
+import BlogPostDetail from "./pages/BlogPostDetail";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -43,6 +46,9 @@ const App = () => (
             <Route path="/neet-practice-quizzes" element={<NeetPracticeQuizzes />} />
             <Route path="/upsc-practice-quizzes" element={<UpscPracticeQuizzes />} />
             <Route path="/topic-practice" element={<TopicPractice />} />
+            <Route path="/blog" element={<BlogIndex />} />
+            <Route path="/blog/category/:category" element={<BlogCategory />} />
+            <Route path="/blog/:postSlug" element={<BlogPostDetail />} />
             <Route path="/:slug" element={<QuizLandingPage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>

@@ -4,6 +4,8 @@ import { Button } from '@/components/ui/button';
 import { Layout } from '@/components/layout/Layout';
 import { useAuth } from '@/hooks/useAuth';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
+import { BookOpen, Calendar, User, ArrowRight, BookMarked } from 'lucide-react';
+import { blogPostsRegistry } from '@/data/blogPostsData';
 
 /* ─────────────────────────────────────────────
    Animation helpers
@@ -85,6 +87,18 @@ const faqs = [
     q: 'Are answers and explanations provided?',
     a: 'Yes. Every generated item includes the validated correct answer alongside an in-depth explanation, allowing you to understand the underlying rationale and foundational concepts.',
   },
+  {
+    q: 'How do the AI quizzes align with the latest UPSC and GATE patterns?',
+    a: 'Our AI models are calibrated against official UPSC GS Paper 1 and GATE CSE syllabus frameworks. It generates questions that match real exam complexity, focusing on core chapters and conceptual patterns.',
+  },
+  {
+    q: 'Can I practice specific chapters for JEE and NEET?',
+    a: 'Yes! You can choose topic-wise or chapter-wise quiz generation. Simply upload target chapter notes (like Organic Chemistry or Kinematics PDFs) or select pre-configured syllabus categories to start a custom practice test.',
+  },
+  {
+    q: 'Are previous year questions (PYQs) included in mock tests?',
+    a: 'Yes, the AI generator references historical question formats and cut-off trends. You can also upload PDF copies of solved past papers, and the platform will parse them to generate similar mock questions for practice.',
+  },
 ];
 
 /* ─────────────────────────────────────────────
@@ -139,7 +153,10 @@ export default function Index() {
   const examSection = useScrollReveal(0.05);
   const seoSection = useScrollReveal(0.05);
   const faqSection = useScrollReveal(0.05);
+  const blogSection = useScrollReveal(0.05);
   const ctaSection = useScrollReveal(0.05);
+
+  const [activeTab, setActiveTab] = useState('Featured');
 
   return (
     <Layout>
@@ -375,6 +392,7 @@ export default function Index() {
           </div>
         </div>
       </section>
+
 
       {/* ━━━ SECTION 8 — FINAL CTA ━━━ */}
       <section
