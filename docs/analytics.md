@@ -1,150 +1,140 @@
-# Google Analytics 4 (GA4) Integration Documentation
+# Google Analytics 4 (GA4) Native gtag.js Documentation
 
-This document explains the architecture, events, initialization, debugging practices, and verification steps for the Google Analytics 4 (GA4) integration in QuizForge.
+This document explains the architecture, events, initialization, debugging practices, and verification steps for the native Google Analytics 4 (GA4) integration in QuizForge.
 
 ---
 
 ## 1. Architecture
 
-The analytics architecture consists of three layers:
-1. **Analytics Service (`src/lib/analytics.ts`)**: A wrapper around `react-ga4` that provides safe, typed functions for tracking pages, events, timing, errors, and custom user properties. It handles cases where GA4 is not initialized or offline gracefully.
-2. **SPA Router Tracker (`src/components/AnalyticsTracker.tsx`)**: A router listener component that uses React Router's `useLocation` hook to automatically log page views upon route transition.
-3. **Core Instrumentation**: Direct calls placed strategically within UI pages and hook providers to capture user actions and operational lifecycle events.
+The analytics implementation has been fully migrated from `react-ga4` to Google's official, native `gtag.js` script tag, improving page load speed, debugging convenience, and tracking accuracy.
 
 ```mermaid
 graph TD
     User([User Interaction / Navigation]) --> Router[React Router DOM]
     Router --> AnalyticsTracker[AnalyticsTracker.tsx]
-    AnalyticsTracker --> Service[analytics.ts Wrapper]
+    AnalyticsTracker --> trackPage[trackPage Helper]
+    trackPage --> window.gtag[window.gtag config/event]
     User --> Pages[Auth, Upload, Quiz pages]
-    Pages --> Service
-    Service --> ReactGA[react-ga4 Library]
-    ReactGA --> GoogleAnalytics[[Google Analytics 4 server]]
+    Pages --> Helpers[Specialized helpers in analytics.ts]
+    Helpers --> window.gtag
+    window.gtag --> DataLayer[window.dataLayer]
+    DataLayer --> GoogleAnalytics[[Google Analytics 4 server]]
 ```
+
+### 1.1 Key Architectural Benefits
+- **No Third-Party Package Dependencies**: Reduced bundle size and vulnerability surface.
+- **Environment Variable Protection**: Measurement IDs are loaded via Vite's build-time replacement `%VITE_GA_ID%`.
+- **Production Guard Logic**: Automatically restricts event reporting during local development. Events are only logged if `import.meta.env.PROD` is true or if `VITE_ENABLE_ANALYTICS` is explicitly configured to `true` in your `.env`.
+- **Consent Mode Enabled**: Future-proofed by setting default analytics storage consent to `'granted'`.
+- **Localhost Debug Mode**: Automatically enables `debug_mode` configuration parameters in development mode for immediate verification inside Google Analytics DebugView.
+- **Dedicated Wrapper Functions**: Standardizes parameter maps for clean, maintainable event logging.
 
 ---
 
 ## 2. Initialization
 
-Google Analytics 4 is initialized once at application startup inside `src/main.tsx` using the `initAnalytics()` function:
+### 2.1 index.html Script Injection
+Google Analytics 4 is initialized natively inside `<head>` in `index.html`:
 
-```typescript
-import { initAnalytics } from "@/lib/analytics";
-
-initAnalytics();
-```
-
-The Measurement ID configured for this project is:
-**`G-59YQ6RK9RZ`**
-
----
-
-## 3. Implemented Events
-
-The following events are captured by the system:
-
-### 3.1. Page Views
-* Automatically tracks route transitions (e.g. `/`, `/dashboard`, `/quiz/:id`, `/upload`, etc.) using SPA location hooks.
-
-### 3.2. Authentication (`authentication` category)
-* `sign_up`: Captured when a user signs up successfully.
-* `login`: Captured when a user logs in successfully using email/password.
-* `google_login`: Captured when the "Continue with Google" button is clicked.
-* `logout`: Captured when a user logs out successfully.
-
-### 3.3. PDF Upload & Processing (`pdf_features` category)
-* `pdf_upload`: Dispatched when the dropzone accepts a PDF file.
-* `pdf_processing_started`: Triggered before calling the document extraction function.
-* `pdf_processing_completed`: Triggered on successful document processing completion.
-* `pdf_upload_failed`: Captured when file upload fails.
-
-### 3.4. Quiz Generation (`quiz_generation` category)
-* `quiz_generation_started`: Triggered when the user clicks the "Generate Quiz" button.
-* `quiz_generated`: Triggered when a quiz is successfully generated.
-* `quiz_generation_failed`: Triggered when quiz generation fails.
-
-### 3.5. Smart Topic Practice (`topic_practice` category)
-* `topic_practice_started`: Triggered when topic quiz generation begins.
-* `topic_scraping_started`: Triggered when SerpAPI and Firecrawl scraping begins.
-* `topic_scraping_completed`: Triggered when scraping successfully finishes.
-* `topic_quiz_generated`: Triggered when the topic practice quiz is generated.
-* `topic_scraping_failed`: Triggered if scraping or parsing fails.
-
-### 3.6. Quiz Attempts (`quiz_attempt` category)
-* `quiz_opened`: Dispatched when the quiz completes loading.
-* `question_answered`: Dispatched when an option is selected.
-* `correct_answer`: Dispatched when a correct answer is confirmed (in practice mode or on submission).
-* `wrong_answer`: Dispatched when a wrong answer is confirmed.
-* `quiz_submitted`: Captured when a user clicks submit.
-* `quiz_completed`: Triggered when completion screen is shown.
-* `quiz_score`: Dispatched with parameters: `score`, `percentage`, `questions`.
-
-### 3.7. Search Analytics (`search_topic` event)
-* Captured during Topic Practice, carrying `topic` and `category` (difficulty level).
-
-### 3.8. Performance Analytics (`timing_complete` event)
-* `Quiz Generation Time`: Duration of quiz generation API call.
-* `PDF Processing Time`: Duration of PDF upload and processing.
-* `Topic Scraping Time`: Duration of Topic Practice scraping.
-* `API Response Time`: General API response duration.
-
-### 3.9. Error Tracking (`app_error` event)
-Captured automatically for exceptions, carrying `error_type`, `page`, and `feature` parameters.
-
----
-
-## 4. Custom User Properties
-
-Upon successful authentication, the following properties are attached to the GA4 user session:
-- **User ID**: Matches Supabase Auth `user.id`.
-- **Login Method**: `google`, `email`, etc.
-- **Plan**: Defaults to `Free`.
-- **Browser**: Automatically parsed from `navigator.userAgent` (e.g. `Chrome`, `Safari`, `Firefox`, `Edge`).
-- **Device**: Derived from viewport bounds (e.g. `Mobile`, `Tablet`, `Desktop`).
-
----
-
-## 5. How to Add New Events
-
-To track a new event, use the `trackEvent` function exported from `src/lib/analytics.ts`:
-
-```typescript
-import { trackEvent } from '@/lib/analytics';
-
-// Call the function on user action:
-trackEvent('category_name', 'action_name', 'optional_label', optional_value, {
-  custom_param_1: 'value_1',
+```html
+<script async src="https://www.googletagmanager.com/gtag/js?id=%VITE_GA_ID%"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() {
+  dataLayer.push(arguments);
+}
+window.gtag = gtag;
+gtag("js", new Date());
+gtag("consent", "default", {
+  analytics_storage: "granted"
 });
+gtag("config", "%VITE_GA_ID%", {
+  send_page_view: false
+});
+</script>
 ```
 
-For performance timings:
-```typescript
-import { trackTiming } from '@/lib/analytics';
+### 2.2 Environment Separation
+- **Local Dev (`.env`)**: Disables analytics reporting by default.
+  ```env
+  VITE_GA_ID=G-59YQ6RK9RZ
+  VITE_ENABLE_ANALYTICS=false
+  ```
+- **Production (`.env.production`)**: Activates analytics reporting on builds.
+  ```env
+  VITE_GA_ID=G-59YQ6RK9RZ
+  VITE_ENABLE_ANALYTICS=true
+  ```
 
-const start = performance.now();
-// ... run logic ...
-const duration = performance.now() - start;
-trackTiming('Metric Name', duration, 'category_name');
+---
+
+## 3. Typings (`src/global.d.ts`)
+
+To support native calls while preserving TypeScript safety, the `window.gtag` and `window.dataLayer` objects are defined globally:
+
+```typescript
+interface Window {
+  gtag: (...args: any[]) => void;
+  dataLayer: any[];
+}
 ```
 
 ---
 
-## 6. Verification Steps
+## 4. Specialized Analytics Helpers
 
-### 6.1. Verification via Console/Script
-Confirm that `window.gtag` exists in your browser console by executing:
-```javascript
-console.log(typeof window.gtag); // Should print "function"
-```
+All code files interact with analytics exclusively through the typed helper functions defined in `src/lib/analytics.ts`:
 
-### 6.2. Network Requests Verification
-1. Open Chrome DevTools (F12).
-2. Go to the **Network** tab.
-3. Filter requests by typing `collect` in the filter field.
-4. Interact with the application (e.g. navigate to `/support`, log in/out, generate a quiz).
-5. You should see outgoing POST requests to `https://www.google-analytics.com/g/collect` with payload parameters corresponding to the pages and events.
+### 4.1. Page Views
+* `trackPage(path)`: Logs a page transition, explicitly sending the `page_view` event containing `page_path` (includes search parameters), `page_location`, and `page_title`.
 
-### 6.3. Realtime Report Verification
-1. Log into your Google Analytics Console.
-2. Go to **Reports -> Realtime**.
-3. You should see active user counts and event cards updating in real-time as users interact with the QuizForge app.
+### 4.2. Authentication (Google Recommended Events)
+* `trackLogin(method)`: Log login success with method (e.g. `'email'`). Sends recommended event name `login`.
+* `trackSignup(method)`: Log signup success. Sends recommended event name `sign_up`.
+* `trackGoogleLogin()`: Log google authentication redirection clicks.
+* `trackLogout()`: Log user logouts.
+
+### 4.5. Search (Google Recommended Event)
+* `trackSearch(topic, category)`: Log topics practice searches. Sends recommended event name `search` with property parameters `search_term` and `category`.
+
+### 4.6. PDF Features (`pdf_features` category)
+* `trackPDFUpload(filename)`: File drop event.
+* `trackPDFProcessingStarted(docId)`: Document parsing starts.
+* `trackPDFProcessingCompleted(docId)`: Parser success.
+* `trackPDFUploadFailed(filename)`: Upload errors.
+
+### 4.7. Quiz Generation (`quiz_generation` category)
+* `trackQuizGenerationStarted(filename)`: Triggered on user submission.
+* `trackQuizGenerated(quizId)`: Successful quiz generation.
+* `trackQuizGenerationFailed(error)`: Failed generation details.
+
+### 4.8. Smart Topic Practice (`topic_practice` category)
+* `trackTopicPracticeStarted(topic)`: Practicing a topic.
+* `trackTopicScrapingStarted(topic)`: Web scraping starting.
+* `trackTopicScrapingCompleted(topic)`: Web scraping completed.
+* `trackTopicQuizGenerated(quizId)`: Quiz generated from scraped context.
+* `trackTopicScrapingFailed(topic)`: Scrape failure details.
+
+### 4.9. Quiz Attempt (`quiz_attempt` category)
+* `trackQuizOpened(title)`: Quiz taking opens.
+* `trackQuestionAnswered(questionId)`: Picking options.
+* `trackCorrectAnswer(questionId)`: Question answered correctly.
+* `trackWrongAnswer(questionId)`: Question answered incorrectly.
+* `trackQuizSubmitted(quizId)`: Submitted answers.
+* `trackQuizCompleted(quizId)`: Attempt finalized.
+* `trackQuizScore(title, score, percentage, questionsCount)`: Score breakdown.
+
+### 4.10. Timings & Errors
+* `trackTiming(name, valueMs, category)`: Logs execution performance (e.g. generation, scraping, processing).
+* `trackError(errorType, page, feature, error?)`: Log exceptions for backend/auth/LLM failures.
+
+---
+
+## 5. Verification & Testing
+
+### 5.1 Local Verification
+To test analytics locally:
+1. Set `VITE_ENABLE_ANALYTICS=true` inside `.env`.
+2. Open your Google Analytics Console dashboard.
+3. Go to **Admin -> DebugView**.
+4. All actions on localhost will stream immediately into the DebugView Timeline since `debug_mode` configuration is enabled automatically in dev mode.

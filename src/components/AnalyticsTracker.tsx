@@ -6,8 +6,8 @@ export default function AnalyticsTracker() {
   const location = useLocation();
 
   useEffect(() => {
-    trackPage(location.pathname);
-  }, [location.pathname]);
+    trackPage(location.pathname + location.search);
+  }, [location]);
 
   return null;
 }

@@ -1,7 +1,7 @@
 import { useState, useEffect, createContext, useContext, ReactNode } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
-import { trackEvent, setUserProperties, detectBrowser, detectDevice } from '@/lib/analytics';
+import { trackLogout, setUserProperties, detectBrowser, detectDevice } from '@/lib/analytics';
 
 interface AuthContextType {
   user: User | null;
@@ -82,7 +82,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signOut = async () => {
-    trackEvent('authentication', 'logout');
+    trackLogout();
     await supabase.auth.signOut();
   };
 

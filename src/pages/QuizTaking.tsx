@@ -12,7 +12,7 @@ import { ExamResultsSummary } from '@/components/quiz/ExamResultsSummary';
 import { ExamAnalysis } from '@/components/quiz/ExamAnalysis';
 import type { Quiz, Question, QuizFeedback } from '@/types/database';
 import { QuizSources } from '@/components/quiz/QuizSources';
-import { trackEvent, trackError } from '@/lib/analytics';
+import { trackQuizOpened, trackQuestionAnswered, trackCorrectAnswer, trackWrongAnswer, trackQuizSubmitted, trackQuizCompleted, trackQuizScore, trackError } from '@/lib/analytics';
 
 type ResultsView = 'summary' | 'analysis';
 
@@ -105,7 +105,7 @@ export default function QuizTaking() {
         mode: (quizData.mode === 'exam' || quizData.mode === 'practice' ? quizData.mode : 'practice') as 'exam' | 'practice',
       } as Quiz);
 
-      trackEvent('quiz_attempt', 'quiz_opened', quizData.title);
+      trackQuizOpened(quizData.title);
 
       if (questionsRes.data) {
         const qs = questionsRes.data
@@ -219,7 +219,7 @@ export default function QuizTaking() {
       ...prev,
       answers: { ...prev.answers, [questionId]: answer },
     }));
-    trackEvent('quiz_attempt', 'question_answered', questionId);
+    trackQuestionAnswered(questionId);
   };
 
   const handlePracticeSubmitAnswer = useCallback(() => {
@@ -237,7 +237,11 @@ export default function QuizTaking() {
       isCorrect = cleanUser === cleanCorrect;
     }
 
-    trackEvent('quiz_attempt', isCorrect ? 'correct_answer' : 'wrong_answer', currentQuestion.id);
+    if (isCorrect) {
+      trackCorrectAnswer(currentQuestion.id);
+    } else {
+      trackWrongAnswer(currentQuestion.id);
+    }
 
     setState(prev => ({
       ...prev,
@@ -342,19 +346,19 @@ export default function QuizTaking() {
       setResultsView('summary');
 
       // Track event submissions
-      trackEvent('quiz_attempt', 'quiz_submitted', quiz.id);
-      trackEvent('quiz_attempt', 'quiz_completed', quiz.id);
+      trackQuizSubmitted(quiz.id);
+      trackQuizCompleted(quiz.id);
       
       const percentage = Math.round((recalcScore / rawFeedback.total) * 100);
-      trackEvent('quiz_attempt', 'quiz_score', quiz.title, recalcScore, {
-        score: recalcScore,
-        percentage: percentage,
-        questions: rawFeedback.total,
-      });
+      trackQuizScore(quiz.title, recalcScore, percentage, rawFeedback.total);
 
       // Track correct/wrong for each question in exam mode
       fixedQuestionFeedback.forEach(qf => {
-        trackEvent('quiz_attempt', qf.correct ? 'correct_answer' : 'wrong_answer', qf.question_id);
+        if (qf.correct) {
+          trackCorrectAnswer(qf.question_id);
+        } else {
+          trackWrongAnswer(qf.question_id);
+        }
       });
 
       toast({

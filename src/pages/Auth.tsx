@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
-import { trackEvent, trackError } from '@/lib/analytics';
+import { trackGoogleLogin, trackLogin, trackSignup, trackError } from '@/lib/analytics';
 
 const authSchema = z.object({
   email: z.string().email('Please enter a valid email address'),
@@ -29,7 +29,7 @@ export default function Auth() {
   const { toast } = useToast();
 
   const handleGoogleLogin = async () => {
-    trackEvent('authentication', 'google_login');
+    trackGoogleLogin();
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
@@ -84,7 +84,11 @@ export default function Auth() {
           description: error.message,
         });
       } else {
-        trackEvent('authentication', isSignUp ? 'sign_up' : 'login', email);
+        if (isSignUp) {
+          trackSignup('email');
+        } else {
+          trackLogin('email');
+        }
         toast({
           title: isSignUp ? 'Account created' : 'Welcome back',
           description: isSignUp
