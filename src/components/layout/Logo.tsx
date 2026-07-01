@@ -6,7 +6,7 @@ export function Logo() {
       <img
         src="/quizforge-logo.svg"
         alt="QuizForge"
-        className="h-[80px] w-auto mix-blend-multiply dark:mix-blend-screen"
+        className="h-14 w-auto dark:invert transition-all duration-300"
       />
     </Link>
   );

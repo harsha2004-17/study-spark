@@ -125,7 +125,7 @@ export default function Auth() {
             <img
               src="/quizforge-logo.svg"
               alt="QuizForge"
-              className="h-12 w-12 md:h-14 md:w-14"
+              className="h-12 w-12 md:h-14 md:w-14 dark:invert transition-all duration-300"
             />
             <span className="text-lg font-semibold">QuizForge</span>
           </Link>

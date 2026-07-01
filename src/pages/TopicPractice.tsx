@@ -214,10 +214,10 @@ export default function TopicPractice() {
                                 disabled={generating}
                                 className={`flex-1 px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${difficulty === d
                                     ? d === 'easy'
-                                        ? 'bg-green-500/15 text-green-700 dark:text-green-400 border-2 border-green-500/30'
+                                        ? 'bg-success/15 text-success border-2 border-success/30'
                                         : d === 'medium'
-                                            ? 'bg-yellow-500/15 text-yellow-700 dark:text-yellow-400 border-2 border-yellow-500/30'
-                                            : 'bg-red-500/15 text-red-700 dark:text-red-400 border-2 border-red-500/30'
+                                            ? 'bg-warning/15 text-warning border-2 border-warning/30'
+                                            : 'bg-destructive/15 text-destructive border-2 border-destructive/30'
                                     : 'bg-muted text-muted-foreground hover:bg-muted/80 border-2 border-transparent'
                                     }`}
                             >

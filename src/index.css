@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -7,48 +8,38 @@
    Clean, professional, non-AI aesthetic
 */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-
 @layer base {
   :root {
-    /* Neutral palette - Clean and professional */
-    --background: 0 0% 98%;
+    /* LIGHT MODE (Monochrome - Black & White) */
+    --background: 0 0% 100%;
     --foreground: 0 0% 9%;
 
-    /* Cards - Pure and simple */
     --card: 0 0% 100%;
     --card-foreground: 0 0% 9%;
 
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 9%;
 
-    /* Primary - Deep charcoal */
     --primary: 0 0% 9%;
-    --primary-foreground: 0 0% 98%;
+    --primary-foreground: 0 0% 100%;
 
-    /* Secondary - Light gray */
     --secondary: 0 0% 96%;
     --secondary-foreground: 0 0% 9%;
 
-    /* Muted - Subtle gray */
-    --muted: 0 0% 94%;
+    --muted: 0 0% 96%;
     --muted-foreground: 0 0% 45%;
 
-    /* Accent - Muted teal (used sparingly) */
-    --accent: 174 50% 40%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 0 0% 96%;
+    --accent-foreground: 0 0% 9%;
 
-    /* Success */
-    --success: 142 50% 40%;
+    --success: 160 84% 39%;
     --success-foreground: 0 0% 100%;
 
-    /* Warning */
-    --warning: 38 70% 50%;
+    --warning: 38 92% 50%;
     --warning-foreground: 0 0% 100%;
 
-    /* Destructive */
-    --destructive: 0 60% 50%;
-    --destructive-foreground: 0 0% 98%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
 
     --border: 0 0% 90%;
     --input: 0 0% 90%;
@@ -56,18 +47,18 @@
 
     --radius: 0.5rem;
 
-    /* Sidebar */
-    --sidebar-background: 0 0% 98%;
+    --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 0 0% 9%;
     --sidebar-primary: 0 0% 9%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 0 0% 94%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 0 0% 96%;
     --sidebar-accent-foreground: 0 0% 9%;
     --sidebar-border: 0 0% 90%;
     --sidebar-ring: 0 0% 9%;
   }
 
   .dark {
+    /* DARK MODE (Monochrome - Carbon Black & White) */
     --background: 0 0% 6%;
     --foreground: 0 0% 95%;
 
@@ -83,20 +74,20 @@
     --secondary: 0 0% 12%;
     --secondary-foreground: 0 0% 95%;
 
-    --muted: 0 0% 15%;
+    --muted: 0 0% 12%;
     --muted-foreground: 0 0% 60%;
 
-    --accent: 174 50% 45%;
-    --accent-foreground: 0 0% 9%;
+    --accent: 0 0% 12%;
+    --accent-foreground: 0 0% 95%;
 
-    --success: 142 50% 45%;
-    --success-foreground: 0 0% 9%;
+    --success: 158 58% 62%;
+    --success-foreground: 0 0% 6%;
 
-    --warning: 38 70% 55%;
-    --warning-foreground: 0 0% 9%;
+    --warning: 43 96% 56%;
+    --warning-foreground: 0 0% 6%;
 
-    --destructive: 0 50% 45%;
-    --destructive-foreground: 0 0% 95%;
+    --destructive: 0 87% 70%;
+    --destructive-foreground: 0 0% 6%;
 
     --border: 0 0% 18%;
     --input: 0 0% 18%;
@@ -115,11 +106,11 @@
 
 @layer base {
   * {
-    @apply border-border;
+    @apply border-border transition-colors duration-300;
   }
 
   body {
-    @apply bg-background text-foreground antialiased;
+    @apply bg-background text-foreground antialiased transition-colors duration-300;
     font-family: 'Inter', system-ui, sans-serif;
   }
 }

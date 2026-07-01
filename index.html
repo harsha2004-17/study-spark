@@ -297,6 +297,36 @@
       send_page_view: false
     });
   </script>
+  <script>
+    (function () {
+      try {
+        const savedTheme = localStorage.getItem('quizforge-theme');
+        const root = document.documentElement;
+        if (savedTheme === 'dark') {
+          root.classList.add('dark');
+        } else if (savedTheme === 'light') {
+          root.classList.remove('dark');
+        } else if (savedTheme === 'system') {
+          const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (systemDark) {
+            root.classList.add('dark');
+          } else {
+            root.classList.remove('dark');
+          }
+        } else {
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+          if (prefersDark) {
+            root.classList.add('dark');
+          } else if (prefersLight) {
+            root.classList.remove('dark');
+          } else {
+            root.classList.add('dark');
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
 
 <body>

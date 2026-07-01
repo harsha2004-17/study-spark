@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { Logo } from './Logo';
+import { ThemeToggle } from './ThemeToggle';
 
 export function Navbar() {
   const { user, signOut } = useAuth();
@@ -16,7 +17,7 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background">
-      <nav className="container mx-auto flex h-[120px] items-center justify-between px-4">
+      <nav className="container mx-auto flex h-20 items-center justify-between px-4">
         <Logo />
 
         <div className="hidden md:flex items-center gap-6">
@@ -42,6 +43,7 @@ export function Navbar() {
         </div>
 
         <div className="hidden md:flex items-center gap-4">
+          <ThemeToggle />
           {user ? (
             <div className="flex items-center gap-4">
               <span className="text-sm text-muted-foreground">
@@ -66,14 +68,16 @@ export function Navbar() {
           )}
         </div>
 
-        <Button
-          variant="ghost"
-          size="sm"
-          className="md:hidden"
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-        >
-          {mobileMenuOpen ? 'Close' : 'Menu'}
-        </Button>
+        <div className="flex items-center gap-2 md:hidden">
+          <ThemeToggle />
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          >
+            {mobileMenuOpen ? 'Close' : 'Menu'}
+          </Button>
+        </div>
       </nav>
 
       {mobileMenuOpen && (
@@ -104,7 +108,7 @@ export function Navbar() {
 
             {user ? (
               <>
-                <div className="border-t border-zinc-100 dark:border-zinc-800 pt-3" />
+                <div className="border-t border-border pt-3" />
                 <Link
                   to="/dashboard"
                   onClick={() => setMobileMenuOpen(false)}
@@ -127,7 +131,7 @@ export function Navbar() {
               </>
             ) : (
               <>
-                <div className="border-t border-zinc-100 dark:border-zinc-800 pt-3" />
+                <div className="border-t border-border pt-3" />
                 <Link
                   to="/auth"
                   onClick={() => setMobileMenuOpen(false)}
