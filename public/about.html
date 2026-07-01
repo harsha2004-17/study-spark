@@ -2,6 +2,34 @@
 <html lang="en">
 
 <head>
+    <script>
+        (function() {
+            function applyTheme() {
+                const savedTheme = localStorage.getItem("quizforge-theme") || "system";
+                let activeTheme = savedTheme;
+                if (savedTheme === "system") {
+                    activeTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+                }
+                if (activeTheme === "dark") {
+                    document.documentElement.classList.add("dark");
+                } else {
+                    document.documentElement.classList.remove("dark");
+                }
+            }
+            applyTheme();
+            const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+            mediaQuery.addEventListener("change", () => {
+                if ((localStorage.getItem("quizforge-theme") || "system") === "system") {
+                    applyTheme();
+                }
+            });
+            window.addEventListener("storage", (e) => {
+                if (e.key === "quizforge-theme") {
+                    applyTheme();
+                }
+            });
+        })();
+    </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
@@ -190,6 +218,79 @@
         .back-link:hover {
             text-decoration: underline;
         }
+
+        .text-link {
+            color: #000000;
+            text-decoration: underline;
+        }
+
+        .text-link:hover {
+            color: #4b5563;
+        }
+
+        /* Dark Mode styles */
+        .dark body {
+            background-color: #0f0f11;
+            color: #e5e7eb;
+        }
+
+        .dark h1,
+        .dark h2,
+        .dark .value-item h3 {
+            color: #ffffff;
+        }
+
+        .dark p {
+            color: #9ca3af;
+        }
+
+        .dark .logo {
+            color: #ffffff;
+        }
+
+        .dark header {
+            border-bottom: 1px solid #27272a;
+        }
+
+        .dark .mission-box {
+            background: #1f1f23;
+            border: 1px solid #27272a;
+        }
+
+        .dark .mission-box p {
+            color: #e5e7eb;
+        }
+
+        .dark .value-item {
+            background: #18181b;
+            border: 1px solid #27272a;
+            border-left: 4px solid #ffffff;
+        }
+
+        .dark footer {
+            border-top: 1px solid #27272a;
+            color: #9ca3af;
+        }
+
+        .dark footer a {
+            color: #9ca3af;
+        }
+
+        .dark footer a:hover {
+            color: #ffffff;
+        }
+
+        .dark .back-link {
+            color: #ffffff;
+        }
+
+        .dark .text-link {
+            color: #ffffff;
+        }
+
+        .dark .text-link:hover {
+            color: #9ca3af;
+        }
     </style>
 </head>
 
@@ -261,7 +362,7 @@
 
             <h2>Contact Us</h2>
             <p>Have questions or feedback? We'd love to hear from you.</p>
-            <p>Visit our <a href="/support" style="color: #000000; text-decoration: underline;">Support Page</a> to get in touch.</p>
+            <p>Visit our <a href="/support" class="text-link">Support Page</a> to get in touch.</p>
         </main>
 
         <footer>

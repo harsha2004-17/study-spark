@@ -2,6 +2,34 @@
 <html lang="en">
 
 <head>
+    <script>
+        (function() {
+            function applyTheme() {
+                const savedTheme = localStorage.getItem("quizforge-theme") || "system";
+                let activeTheme = savedTheme;
+                if (savedTheme === "system") {
+                    activeTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+                }
+                if (activeTheme === "dark") {
+                    document.documentElement.classList.add("dark");
+                } else {
+                    document.documentElement.classList.remove("dark");
+                }
+            }
+            applyTheme();
+            const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+            mediaQuery.addEventListener("change", () => {
+                if ((localStorage.getItem("quizforge-theme") || "system") === "system") {
+                    applyTheme();
+                }
+            });
+            window.addEventListener("storage", (e) => {
+                if (e.key === "quizforge-theme") {
+                    applyTheme();
+                }
+            });
+        })();
+    </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
@@ -332,6 +360,96 @@
             border: 1px solid #e5e7eb;
             border-radius: 8px;
             font-size: 1rem;
+        }
+
+        /* Dark Mode styles */
+        .dark body {
+            background-color: #0f0f11;
+            color: #e5e7eb;
+        }
+
+        .dark h1,
+        .dark .faq-question {
+            color: #ffffff;
+        }
+
+        .dark .subtitle {
+            color: #9ca3af;
+        }
+
+        .dark .logo {
+            color: #ffffff;
+        }
+
+        .dark header {
+            border-bottom: 1px solid #27272a;
+        }
+
+        .dark .back-link {
+            color: #ffffff;
+        }
+
+        .dark .search-box input {
+            background-color: #18181b;
+            border: 1px solid #27272a;
+            color: #ffffff;
+        }
+
+        .dark .faq-item {
+            border: 1px solid #27272a;
+        }
+
+        .dark .faq-question {
+            background-color: #18181b;
+        }
+
+        .dark .faq-question:hover {
+            background-color: #27272a;
+        }
+
+        .dark .faq-question::after {
+            color: #ffffff;
+        }
+
+        .dark .faq-answer p {
+            color: #9ca3af;
+        }
+
+        .dark .cta-box {
+            background-color: #1f1f23;
+            border: 1px solid #27272a;
+        }
+
+        .dark .cta-box h2 {
+            color: #ffffff;
+        }
+
+        .dark .cta-box p {
+            color: #9ca3af;
+        }
+
+        .dark .btn {
+            background-color: #ffffff;
+            color: #000000;
+            border: 1px solid #ffffff;
+        }
+
+        .dark .btn:hover {
+            background-color: #e5e7eb;
+            color: #000000;
+        }
+
+        .dark footer {
+            border-top: 1px solid #27272a;
+            color: #9ca3af;
+        }
+
+        .dark footer a {
+            color: #9ca3af;
+        }
+
+        .dark footer a:hover {
+            color: #ffffff;
         }
     </style>
 </head>

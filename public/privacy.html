@@ -2,6 +2,34 @@
 <html lang="en">
 
 <head>
+    <script>
+        (function() {
+            function applyTheme() {
+                const savedTheme = localStorage.getItem("quizforge-theme") || "system";
+                let activeTheme = savedTheme;
+                if (savedTheme === "system") {
+                    activeTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+                }
+                if (activeTheme === "dark") {
+                    document.documentElement.classList.add("dark");
+                } else {
+                    document.documentElement.classList.remove("dark");
+                }
+            }
+            applyTheme();
+            const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+            mediaQuery.addEventListener("change", () => {
+                if ((localStorage.getItem("quizforge-theme") || "system") === "system") {
+                    applyTheme();
+                }
+            });
+            window.addEventListener("storage", (e) => {
+                if (e.key === "quizforge-theme") {
+                    applyTheme();
+                }
+            });
+        })();
+    </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
@@ -173,6 +201,67 @@
 
         a:hover {
             color: #4b5563;
+        }
+
+        /* Dark Mode styles */
+        .dark body {
+            background-color: #0f0f11;
+            color: #e5e7eb;
+        }
+
+        .dark h1,
+        .dark h2 {
+            color: #ffffff;
+        }
+
+        .dark .last-updated {
+            color: #9ca3af;
+        }
+
+        .dark .logo {
+            color: #ffffff;
+        }
+
+        .dark header {
+            border-bottom: 1px solid #27272a;
+        }
+
+        .dark .back-link {
+            color: #ffffff;
+        }
+
+        .dark .highlight {
+            background-color: #18181b;
+            border: 1px solid #27272a;
+            border-left: 4px solid #ffffff;
+            color: #e5e7eb;
+        }
+
+        .dark p,
+        .dark ul,
+        .dark li {
+            color: #9ca3af;
+        }
+
+        .dark a {
+            color: #ffffff;
+        }
+
+        .dark a:hover {
+            color: #9ca3af;
+        }
+
+        .dark footer {
+            border-top: 1px solid #27272a;
+            color: #9ca3af;
+        }
+
+        .dark footer a {
+            color: #9ca3af;
+        }
+
+        .dark footer a:hover {
+            color: #ffffff;
         }
     </style>
 </head>
