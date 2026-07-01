@@ -152,6 +152,20 @@
             margin-bottom: 1rem;
         }
 
+        .feature-icon-num {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            background: #000000;
+            color: #ffffff;
+            border-radius: 50%;
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+
         .feature-card h3 {
             color: #111827;
             font-size: 1.1rem;
@@ -164,7 +178,7 @@
         }
 
         .highlight-box {
-            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            background: #000000;
             color: white;
             padding: 2rem;
             border-radius: 12px;
@@ -178,23 +192,26 @@
         }
 
         .highlight-box p {
-            color: rgba(255, 255, 255, 0.9);
+            color: #d1d5db;
             margin-bottom: 1.5rem;
         }
 
         .btn {
             display: inline-block;
             background: white;
-            color: #6366f1;
+            color: #000000;
             padding: 0.75rem 2rem;
             border-radius: 8px;
             text-decoration: none;
             font-weight: 600;
-            transition: transform 0.2s;
+            transition: transform 0.2s, background-color 0.2s;
+            border: 1px solid #ffffff;
         }
 
         .btn:hover {
             transform: scale(1.05);
+            background: #e5e7eb;
+            color: #000000;
         }
 
         .comparison {
@@ -219,12 +236,12 @@
         }
 
         .check {
-            color: #10b981;
+            color: #000000;
             font-weight: bold;
         }
 
         .cross {
-            color: #ef4444;
+            color: #6b7280;
         }
 
         footer {
@@ -236,19 +253,20 @@
         }
 
         footer a {
-            color: #6366f1;
+            color: #4b5563;
             text-decoration: none;
             margin: 0 1rem;
         }
 
         footer a:hover {
+            color: #000000;
             text-decoration: underline;
         }
 
         .back-link {
             display: inline-block;
             margin-bottom: 2rem;
-            color: #6366f1;
+            color: #000000;
             text-decoration: none;
         }
 
@@ -276,60 +294,51 @@
 
             <div class="features-grid">
                 <div class="feature-card">
-                    <div class="feature-icon">🤖</div>
                     <h3>AI-Powered Quiz Generation</h3>
                     <p>Our advanced AI analyzes your content to create meaningful questions that test understanding, not
                         just memorization.</p>
                 </div>
 
                 <div class="feature-card">
-                    <div class="feature-icon">📄</div>
                     <h3>PDF to Quiz Converter</h3>
                     <p>Simply upload a PDF—textbook chapter, lecture notes, or coaching material—and get a complete quiz
                         in minutes.</p>
                 </div>
 
                 <div class="feature-card">
-                    <div class="feature-icon">✅</div>
                     <h3>Multiple Question Types</h3>
                     <p>Support for multiple choice questions (MCQ), true/false, and short answer formats to match exam
                         patterns.</p>
                 </div>
 
                 <div class="feature-card">
-                    <div class="feature-icon">📊</div>
                     <h3>Progress Tracking</h3>
                     <p>Track your performance over time, identify weak areas, and focus your revision where it matters
                         most.</p>
                 </div>
 
                 <div class="feature-card">
-                    <div class="feature-icon">⚡</div>
                     <h3>Instant Generation</h3>
                     <p>No waiting. Get your quiz ready in minutes, not hours. Perfect for last-minute revision sessions.
                     </p>
                 </div>
 
                 <div class="feature-card">
-                    <div class="feature-icon">💡</div>
                     <h3>Smart Feedback</h3>
                     <p>Learn from your mistakes with immediate feedback and explanations for each question.</p>
                 </div>
 
                 <div class="feature-card">
-                    <div class="feature-icon">📱</div>
                     <h3>Mobile Friendly</h3>
                     <p>Study anywhere with our responsive design. Works perfectly on phones, tablets, and desktops.</p>
                 </div>
 
                 <div class="feature-card">
-                    <div class="feature-icon">🔒</div>
                     <h3>Secure & Private</h3>
                     <p>Your documents are encrypted and only accessible to you. We never share or sell your data.</p>
                 </div>
 
                 <div class="feature-card">
-                    <div class="feature-icon">🎓</div>
                     <h3>Exam-Ready Questions</h3>
                     <p>Questions designed to match competitive exam patterns for GATE, JEE, NEET, UPSC, and more.</p>
                 </div>
@@ -385,17 +394,17 @@
             <h2>How It Works</h2>
             <div class="features-grid" style="margin-top: 1.5rem;">
                 <div class="feature-card">
-                    <div class="feature-icon">1️⃣</div>
+                    <div class="feature-icon-num">1</div>
                     <h3>Upload Your PDF</h3>
                     <p>Select any study material—textbook chapters, notes, or handouts.</p>
                 </div>
                 <div class="feature-card">
-                    <div class="feature-icon">2️⃣</div>
+                    <div class="feature-icon-num">2</div>
                     <h3>AI Processes Content</h3>
                     <p>Our AI extracts key concepts and generates relevant questions.</p>
                 </div>
                 <div class="feature-card">
-                    <div class="feature-icon">3️⃣</div>
+                    <div class="feature-icon-num">3</div>
                     <h3>Take Your Quiz</h3>
                     <p>Start practicing immediately with your personalized quiz.</p>
                 </div>
