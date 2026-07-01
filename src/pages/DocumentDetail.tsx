@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Layout } from '@/components/layout/Layout';
+import { SEO } from '@/components/SEO';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -343,6 +344,11 @@ export default function DocumentDetail() {
 
   return (
     <Layout>
+      <SEO
+        title={document ? `${document.filename} | Document Details` : "Document Details | QuizForge"}
+        description="View processed document details and generate custom quizzes."
+        robots="noindex, nofollow"
+      />
       <FullScreenLoader isGenerating={generating} isSuccess={isSuccess} mode="pdf" />
       <div className="container mx-auto px-4 py-12 max-w-4xl">
         {/* Header */}

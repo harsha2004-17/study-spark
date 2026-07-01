@@ -1,8 +1,9 @@
 import React from "react";
 import { Helmet } from "react-helmet";
+import { buildBreadcrumb } from "@/seo/schemaBuilder";
 
 interface SchemaData {
-  type: "Organization" | "WebSite" | "Course" | "Quiz" | "FAQPage" | "BreadcrumbList" | "ItemList" | "SoftwareApplication";
+  type: string;
   data: any;
 }
 
@@ -14,6 +15,7 @@ interface SEOProps {
   ogType?: string;
   ogImage?: string;
   schemas?: SchemaData[];
+  alternates?: { hrefLang: string; href: string }[];
 }
 
 export const SEO: React.FC<SEOProps> = ({
@@ -23,9 +25,42 @@ export const SEO: React.FC<SEOProps> = ({
   robots = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
   ogType = "website",
   ogImage = "https://quizforge.in/quizforge-og.svg",
-  schemas = []
+  schemas = [],
+  alternates = []
 }) => {
-  const currentUrl = canonical || window.location.href;
+  const currentUrl = canonical || window.location.href.split("?")[0].replace(/\/$/, "");
+
+  // Generate automated breadcrumbs based on pathname
+  const pathname = window.location.pathname;
+  const pathSegments = pathname.split("/").filter(Boolean);
+  
+  const breadcrumbItems = [
+    { name: "Home", item: "https://quizforge.in" }
+  ];
+
+  let currentLink = "https://quizforge.in";
+  pathSegments.forEach((segment) => {
+    currentLink += `/${segment}`;
+    
+    // Format segment name
+    let name = segment
+      .split("-")
+      .map(w => w.charAt(0).toUpperCase() + w.slice(1))
+      .join(" ");
+      
+    // Specific overrides
+    if (segment === "gate-quizzes") name = "GATE Quizzes";
+    else if (segment === "jee-quizzes") name = "JEE Quizzes";
+    else if (segment === "neet-quizzes") name = "NEET Quizzes";
+    else if (segment === "upsc-quizzes") name = "UPSC Quizzes";
+    else if (segment === "topic-practice") name = "Topic Practice";
+    else if (segment === "blog") name = "Blog";
+    else if (segment === "category") name = "Category";
+    
+    breadcrumbItems.push({ name, item: currentLink });
+  });
+
+  const autoBreadcrumbSchema = buildBreadcrumb(breadcrumbItems);
 
   return (
     <Helmet>
@@ -37,6 +72,14 @@ export const SEO: React.FC<SEOProps> = ({
       
       {/* Canonical Link */}
       <link rel="canonical" href={currentUrl} />
+
+      {/* hreflang Alternate Links */}
+      {alternates.map((alt, index) => (
+        <link key={`hreflang-${index}`} rel="alternate" hrefLang={alt.hrefLang} href={alt.href} />
+      ))}
+      {/* Default English self-reference for GSC compliance */}
+      <link rel="alternate" hrefLang="x-default" href={currentUrl} />
+      <link rel="alternate" hrefLang="en" href={currentUrl} />
 
       {/* Open Graph / Facebook */}
       <meta property="og:type" content={ogType} />
@@ -52,8 +95,19 @@ export const SEO: React.FC<SEOProps> = ({
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={ogImage} />
 
-      {/* Inject JSON-LD Schema.org Data */}
+      {/* Dynamic and Automated JSON-LD Schema.org Data */}
+      {/* Injected Automated Breadcrumb */}
+      {pathname !== "/" && (
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            ...autoBreadcrumbSchema
+          })}
+        </script>
+      )}
+
       {schemas.map((schema, index) => {
+        if (!schema || !schema.data) return null;
         const jsonSchema = {
           "@context": "https://schema.org",
           ...schema.data
@@ -67,3 +121,4 @@ export const SEO: React.FC<SEOProps> = ({
     </Helmet>
   );
 };
+

@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Layout } from '@/components/layout/Layout';
+import { SEO } from '@/components/SEO';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -562,6 +563,11 @@ export default function QuizTaking() {
 
   return (
     <Layout>
+      <SEO
+        title={quiz ? `${quiz.title} | QuizForge` : "Take Quiz | QuizForge"}
+        description="Solve practice questions and view detailed explanations."
+        robots="noindex, nofollow"
+      />
       <div className="container mx-auto px-4 py-12 max-w-2xl">
         {/* Header */}
         <div className="flex items-center justify-between mb-8">

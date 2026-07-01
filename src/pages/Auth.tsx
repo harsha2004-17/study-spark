@@ -9,6 +9,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { trackGoogleLogin, trackLogin, trackSignup, trackError } from '@/lib/analytics';
+import { SEO } from '@/components/SEO';
 
 const authSchema = z.object({
   email: z.string().email('Please enter a valid email address'),
@@ -110,7 +111,13 @@ export default function Auth() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-12 bg-background">
+    <>
+      <SEO
+        title="Authentication | QuizForge"
+        description="Sign in or register for a QuizForge account to start generating quizzes from PDFs."
+        robots="noindex, nofollow"
+      />
+      <div className="min-h-screen flex items-center justify-center px-4 py-12 bg-background">
       <div className="w-full max-w-sm">
         {/* Header */}
         <div className="text-center mb-8">
@@ -220,5 +227,6 @@ export default function Auth() {
         </div>
       </div>
     </div>
+    </>
   );
 }

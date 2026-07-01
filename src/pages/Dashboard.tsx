@@ -2,6 +2,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Layout } from '@/components/layout/Layout';
 import { useAuth } from '@/hooks/useAuth';
+import { SEO } from '@/components/SEO';
 import { useDashboardData } from '@/hooks/useDashboardData';
 import type { Document, Quiz } from '@/types/database';
 import { useEffect } from 'react';
@@ -70,6 +71,11 @@ export default function Dashboard() {
 
   return (
     <Layout>
+      <SEO
+        title="Dashboard | QuizForge"
+        description="View your learning progress, generated quizzes, and analytics on your QuizForge Dashboard."
+        robots="noindex, nofollow"
+      />
       <div className="container mx-auto px-4 py-12 max-w-5xl">
 
         {/* ━━━ SECTION 1 — HEADER ━━━ */}

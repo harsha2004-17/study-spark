@@ -28,7 +28,7 @@ export default function JeePracticeQuizzes() {
         }
     }, [user, loading, navigate]);
 
-    const hero = useScrollReveal(0.1);
+    const hero = useScrollReveal(0.2);
     const section1 = useScrollReveal(0.15);
     const section2 = useScrollReveal(0.15);
     const section3 = useScrollReveal(0.15);
@@ -40,20 +40,12 @@ export default function JeePracticeQuizzes() {
 
     return (
         <>
-            <Helmet>
-                <title>JEE Practice Quizzes from PDFs | QuizForge</title>
-                <meta
-                    name="description"
-                    content="Generate JEE-focused practice quizzes from your notes and PDFs. Improve concept clarity, accuracy, and revision with QuizForge."
-                />
-                <link rel="canonical" href="https://quizforge.in/jee-practice-quizzes" />
-                <meta property="og:title" content="JEE Practice Quizzes from PDFs | QuizForge" />
-                <meta
-                    property="og:description"
-                    content="Generate JEE-focused practice quizzes from your notes and PDFs. Improve concept clarity, accuracy, and revision with QuizForge."
-                />
-                <meta property="og:url" content="https://quizforge.in/jee-practice-quizzes" />
-            </Helmet>
+            <SEO
+                title="JEE Practice Quizzes & Mock Tests Online | QuizForge"
+                description="Generate JEE-focused practice quizzes from your textbooks, physics notes, and chemistry PDFs. Improve concept clarity, speed, and accuracy with QuizForge."
+                canonical="https://quizforge.in/jee-quizzes"
+                ogImage="https://quizforge.in/assets/images/topics/jee-quiz.webp"
+            />
 
             <Layout>
                 {/* Hero Section */}

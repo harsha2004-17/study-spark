@@ -43,10 +43,10 @@ const App = () => (
             <Route path="/quiz/:id" element={<QuizTaking />} />
             <Route path="/quizzes" element={<QuizList />} />
             <Route path="/support" element={<Support />} />
-            <Route path="/gate-practice-quizzes" element={<GatePracticeQuizzes />} />
-            <Route path="/jee-practice-quizzes" element={<JeePracticeQuizzes />} />
-            <Route path="/neet-practice-quizzes" element={<NeetPracticeQuizzes />} />
-            <Route path="/upsc-practice-quizzes" element={<UpscPracticeQuizzes />} />
+            <Route path="/gate-quizzes" element={<GatePracticeQuizzes />} />
+            <Route path="/jee-quizzes" element={<JeePracticeQuizzes />} />
+            <Route path="/neet-quizzes" element={<NeetPracticeQuizzes />} />
+            <Route path="/upsc-quizzes" element={<UpscPracticeQuizzes />} />
             <Route path="/topic-practice" element={<TopicPractice />} />
             <Route path="/blog" element={<BlogIndex />} />
             <Route path="/blog/category/:category" element={<BlogCategory />} />

@@ -68,10 +68,15 @@
   <link rel="author" href="/humans.txt" />
   <link rel="help" href="https://quizforge.in/support" />
 
-  <!-- Preconnect for Performance -->
+  <!-- Preconnect & Prefetch for Performance -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://www.google-analytics.com" />
+  <link rel="preconnect" href="https://www.googletagmanager.com" />
+  <link rel="dns-prefetch" href="https://www.google-analytics.com" />
+  <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
   <link rel="dns-prefetch" href="https://supabase.co" />
+  <meta name="msapplication-config" content="/browserconfig.xml" />
 
   <!-- JSON-LD Structured Data: Organization -->
   <script type="application/ld+json">
@@ -150,7 +155,7 @@
           "@type": "SearchAction",
           "target": {
             "@type": "EntryPoint",
-            "urlTemplate": "https://quizforge.in/?q={search_term_string}"
+            "urlTemplate": "https://quizforge.in/search?q={search_term_string}"
           },
           "query-input": "required name=search_term_string"
         },
@@ -160,26 +165,6 @@
           "logo": {
             "@type": "ImageObject",
             "url": "https://quizforge.in/quizforge-logo.svg"
-          }
-        }
-      }
-    </script>
-
-  <!-- JSON-LD Structured Data: EducationalOrganization -->
-  <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "EducationalOrganization",
-        "name": "QuizForge",
-        "url": "https://quizforge.in",
-        "description": "AI-powered educational platform helping students prepare for competitive exams through intelligent quiz generation.",
-        "educationalCredentialAwarded": "Practice Quizzes and Assessment",
-        "hasCredential": {
-          "@type": "EducationalOccupationalCredential",
-          "credentialCategory": "Learning Platform",
-          "recognizedBy": {
-            "@type": "Organization",
-            "name": "QuizForge"
           }
         }
       }

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { z } from 'zod';
 import { Layout } from '@/components/layout/Layout';
+import { SEO } from '@/components/SEO';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -108,7 +109,12 @@ export default function Support() {
 
   return (
     <Layout>
-      <div className="container mx-auto px-4 py-12">
+      <SEO
+        title="Support & Customer Service | QuizForge Help Center"
+        description="Contact QuizForge support. Ask questions about AI quiz generation, submit feature requests, or report technical issues."
+        canonical="https://quizforge.in/support"
+      />
+      <div className="container mx-auto px-4 py-12 max-w-lg">
         <div className="max-w-xl">
           <h1 className="text-2xl font-semibold text-foreground">Support</h1>
           <p className="mt-1 text-muted-foreground">

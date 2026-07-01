@@ -28,7 +28,7 @@ export default function NeetPracticeQuizzes() {
         }
     }, [user, loading, navigate]);
 
-    const hero = useScrollReveal(0.1);
+    const hero = useScrollReveal(0.2);
     const section1 = useScrollReveal(0.15);
     const section2 = useScrollReveal(0.15);
     const section3 = useScrollReveal(0.15);
@@ -40,20 +40,12 @@ export default function NeetPracticeQuizzes() {
 
     return (
         <>
-            <Helmet>
-                <title>NEET Practice Quizzes from PDFs | QuizForge</title>
-                <meta
-                    name="description"
-                    content="Create NEET-focused practice quizzes from Biology, Physics, and Chemistry PDFs. Strengthen recall and exam readiness with QuizForge."
-                />
-                <link rel="canonical" href="https://quizforge.in/neet-practice-quizzes" />
-                <meta property="og:title" content="NEET Practice Quizzes from PDFs | QuizForge" />
-                <meta
-                    property="og:description"
-                    content="Create NEET-focused practice quizzes from Biology, Physics, and Chemistry PDFs. Strengthen recall and exam readiness with QuizForge."
-                />
-                <meta property="og:url" content="https://quizforge.in/neet-practice-quizzes" />
-            </Helmet>
+            <SEO
+                title="NEET Practice Quizzes & Biology Mock Tests | QuizForge"
+                description="Generate NEET practice quizzes from biology, chemistry, and physics PDFs. Strengthen concept retention and practice MCQs with AI explanations."
+                canonical="https://quizforge.in/neet-quizzes"
+                ogImage="https://quizforge.in/assets/images/topics/neet-quiz.webp"
+            />
 
             <Layout>
                 {/* Hero Section */}

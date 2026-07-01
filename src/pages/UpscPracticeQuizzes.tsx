@@ -28,7 +28,7 @@ export default function UpscPracticeQuizzes() {
         }
     }, [user, loading, navigate]);
 
-    const hero = useScrollReveal(0.1);
+    const hero = useScrollReveal(0.2);
     const section1 = useScrollReveal(0.15);
     const section2 = useScrollReveal(0.15);
     const section3 = useScrollReveal(0.15);
@@ -40,20 +40,12 @@ export default function UpscPracticeQuizzes() {
 
     return (
         <>
-            <Helmet>
-                <title>UPSC Practice Quizzes from PDFs | QuizForge</title>
-                <meta
-                    name="description"
-                    content="Convert UPSC notes and PDFs into practice quizzes. Improve conceptual clarity and revision efficiency with QuizForge."
-                />
-                <link rel="canonical" href="https://quizforge.in/upsc-practice-quizzes" />
-                <meta property="og:title" content="UPSC Practice Quizzes from PDFs | QuizForge" />
-                <meta
-                    property="og:description"
-                    content="Convert UPSC notes and PDFs into practice quizzes. Improve conceptual clarity and revision efficiency with QuizForge."
-                />
-                <meta property="og:url" content="https://quizforge.in/upsc-practice-quizzes" />
-            </Helmet>
+            <SEO
+                title="UPSC IAS Practice Quizzes & Prelims Mock Tests | QuizForge"
+                description="Generate UPSC Prelims practice quizzes and mock tests from study notes and current affairs PDFs. Revise polity, history, and geography with detailed AI answers."
+                canonical="https://quizforge.in/upsc-quizzes"
+                ogImage="https://quizforge.in/assets/images/topics/upsc-quiz.webp"
+            />
 
             <Layout>
                 {/* Hero Section */}

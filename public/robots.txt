@@ -85,7 +85,15 @@ User-agent: *
 Allow: /
 
 # Disallow private areas
+Disallow: /dashboard
+Disallow: /upload
+Disallow: /document/
+Disallow: /quiz/
 Disallow: /api/
+Disallow: /auth
+Disallow: /login
+Disallow: /register
+Disallow: /auth/callback
 Disallow: /supabase/
 
 # Sitemaps

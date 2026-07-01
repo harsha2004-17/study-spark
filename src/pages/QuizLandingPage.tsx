@@ -6,6 +6,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 import { SEO } from "@/components/SEO";
 import { landingPagesRegistry } from "@/data/landingPagesData";
+import { buildFAQ, buildCourse, buildQuiz } from "@/seo/schemaBuilder";
 import { ChevronDown, ArrowRight, ExternalLink, HelpCircle, BookOpen } from "lucide-react";
 import NotFound from "./NotFound";
 
@@ -38,56 +39,17 @@ export default function QuizLandingPage() {
   // Construct schemas for the SEO component
   const pageSchemas: any[] = [
     {
-      type: "WebPage",
-      data: {
-        "@type": "WebPage",
-        "@id": `https://quizforge.in/${slug}#webpage`,
-        "url": `https://quizforge.in/${slug}`,
-        "name": pageData.title,
-        "description": pageData.description,
-        "breadcrumb": {
-          "@id": `https://quizforge.in/${slug}#breadcrumb`
-        }
-      }
-    },
-    {
-      type: "BreadcrumbList",
-      data: {
-        "@type": "BreadcrumbList",
-        "@id": `https://quizforge.in/${slug}#breadcrumb`,
-        "itemListElement": [
-          {
-            "@type": "ListItem",
-            "position": 1,
-            "name": "Home",
-            "item": "https://quizforge.in"
-          },
-          {
-            "@type": "ListItem",
-            "position": 2,
-            "name": pageData.h1,
-            "item": `https://quizforge.in/${slug}`
-          }
-        ]
-      }
+      type: "Quiz",
+      data: buildQuiz(pageData.h1, pageData.description, `https://quizforge.in/${slug}`)
     }
   ];
 
   // If there are FAQs, inject FAQPage schema
-  if (pageData.faqs.length > 0) {
+  const faqSchemaData = buildFAQ(pageData.faqs);
+  if (faqSchemaData) {
     pageSchemas.push({
       type: "FAQPage",
-      data: {
-        "@type": "FAQPage",
-        "mainEntity": pageData.faqs.map(faq => ({
-          "@type": "Question",
-          "name": faq.question,
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": faq.answer
-          }
-        }))
-      }
+      data: faqSchemaData
     });
   }
 
@@ -96,26 +58,7 @@ export default function QuizLandingPage() {
   if (isTechSubject) {
     pageSchemas.push({
       type: "Course",
-      data: {
-        "@type": "Course",
-        "name": `${pageData.h1} & Assessment Course`,
-        "description": pageData.description,
-        "provider": {
-          "@type": "Organization",
-          "name": "QuizForge",
-          "sameAs": "https://quizforge.in"
-        },
-        "hasCourseInstance": {
-          "@type": "CourseInstance",
-          "courseMode": "Online",
-          "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "INR",
-            "category": "Free"
-          }
-        }
-      }
+      data: buildCourse(`${pageData.h1} & Assessment Course`, pageData.description, `https://quizforge.in/${slug}`)
     });
   }
 

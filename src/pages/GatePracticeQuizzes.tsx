@@ -28,7 +28,7 @@ export default function GatePracticeQuizzes() {
         }
     }, [user, loading, navigate]);
 
-    const hero = useScrollReveal(0.1);
+    const hero = useScrollReveal(0.2);
     const section1 = useScrollReveal(0.15);
     const section2 = useScrollReveal(0.15);
     const section3 = useScrollReveal(0.15);
@@ -40,20 +40,12 @@ export default function GatePracticeQuizzes() {
 
     return (
         <>
-            <Helmet>
-                <title>GATE Practice Quizzes from PDFs | QuizForge</title>
-                <meta
-                    name="description"
-                    content="Generate GATE-focused practice quizzes from your notes and PDFs. Improve accuracy, recall, and exam readiness with QuizForge."
-                />
-                <link rel="canonical" href="https://quizforge.in/gate-practice-quizzes" />
-                <meta property="og:title" content="GATE Practice Quizzes from PDFs | QuizForge" />
-                <meta
-                    property="og:description"
-                    content="Generate GATE-focused practice quizzes from your notes and PDFs. Improve accuracy, recall, and exam readiness with QuizForge."
-                />
-                <meta property="og:url" content="https://quizforge.in/gate-practice-quizzes" />
-            </Helmet>
+            <SEO
+                title="GATE Practice Quizzes & CSE Mock Tests Online | QuizForge"
+                description="Generate GATE Computer Science (CSE) practice quizzes from study notes and PDFs. Strengthen engineering concept recall and solve MCQs with AI explanations."
+                canonical="https://quizforge.in/gate-quizzes"
+                ogImage="https://quizforge.in/assets/images/topics/gate-quiz.webp"
+            />
 
             <Layout>
                 {/* Hero Section */}

@@ -8,6 +8,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { trackPDFUpload, trackPDFProcessingStarted, trackPDFProcessingCompleted, trackPDFUploadFailed, trackTiming, trackError } from '@/lib/analytics';
+import { SEO } from '@/components/SEO';
 
 interface UploadedFile {
   file: File;
@@ -160,6 +161,11 @@ export default function UploadPage() {
 
   return (
     <Layout>
+      <SEO
+        title="Upload Document | QuizForge"
+        description="Upload your PDF documents and study notes to generate practice quizzes."
+        robots="noindex, nofollow"
+      />
       <div className="container mx-auto px-4 py-12 max-w-2xl">
         {/* Header */}
         <div className="mb-8 animate-fade-in">

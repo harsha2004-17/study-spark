@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Layout } from '@/components/layout/Layout';
+import { SEO } from '@/components/SEO';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import type { Quiz, Document } from '@/types/database';
@@ -64,6 +65,11 @@ export default function QuizList() {
 
   return (
     <Layout>
+      <SEO
+        title="My Quizzes | QuizForge"
+        description="Browse and review your personalized practice tests."
+        robots="noindex, nofollow"
+      />
       <div className="container mx-auto px-4 py-12">
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
