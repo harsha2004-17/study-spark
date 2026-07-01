@@ -12,6 +12,7 @@ import { ExamResultsSummary } from '@/components/quiz/ExamResultsSummary';
 import { ExamAnalysis } from '@/components/quiz/ExamAnalysis';
 import type { Quiz, Question, QuizFeedback } from '@/types/database';
 import { QuizSources } from '@/components/quiz/QuizSources';
+import { trackEvent, trackError } from '@/lib/analytics';
 
 type ResultsView = 'summary' | 'analysis';
 
@@ -103,6 +104,8 @@ export default function QuizTaking() {
         ...quizData,
         mode: (quizData.mode === 'exam' || quizData.mode === 'practice' ? quizData.mode : 'practice') as 'exam' | 'practice',
       } as Quiz);
+
+      trackEvent('quiz_attempt', 'quiz_opened', quizData.title);
 
       if (questionsRes.data) {
         const qs = questionsRes.data
@@ -216,6 +219,7 @@ export default function QuizTaking() {
       ...prev,
       answers: { ...prev.answers, [questionId]: answer },
     }));
+    trackEvent('quiz_attempt', 'question_answered', questionId);
   };
 
   const handlePracticeSubmitAnswer = useCallback(() => {
@@ -223,6 +227,17 @@ export default function QuizTaking() {
     if (!currentQuestion || state.practiceAnswered[currentQuestion.id]) return;
 
     const userAnswer = state.answers[currentQuestion.id] || '';
+    const cleanUser = userAnswer.toLowerCase().trim();
+    const cleanCorrect = currentQuestion.correct_answer.toLowerCase().trim();
+    
+    let isCorrect: boolean;
+    if (currentQuestion.question_type === 'fill_blank') {
+      isCorrect = cleanUser === cleanCorrect || cleanCorrect.includes(cleanUser) || cleanUser.includes(cleanCorrect);
+    } else {
+      isCorrect = cleanUser === cleanCorrect;
+    }
+
+    trackEvent('quiz_attempt', isCorrect ? 'correct_answer' : 'wrong_answer', currentQuestion.id);
 
     setState(prev => ({
       ...prev,
@@ -326,12 +341,29 @@ export default function QuizTaking() {
 
       setResultsView('summary');
 
+      // Track event submissions
+      trackEvent('quiz_attempt', 'quiz_submitted', quiz.id);
+      trackEvent('quiz_attempt', 'quiz_completed', quiz.id);
+      
+      const percentage = Math.round((recalcScore / rawFeedback.total) * 100);
+      trackEvent('quiz_attempt', 'quiz_score', quiz.title, recalcScore, {
+        score: recalcScore,
+        percentage: percentage,
+        questions: rawFeedback.total,
+      });
+
+      // Track correct/wrong for each question in exam mode
+      fixedQuestionFeedback.forEach(qf => {
+        trackEvent('quiz_attempt', qf.correct ? 'correct_answer' : 'wrong_answer', qf.question_id);
+      });
+
       toast({
         title: 'Quiz submitted',
         description: `You scored ${recalcScore} out of ${rawFeedback.total}`,
       });
     } catch (error) {
       console.error('Submit error:', error);
+      trackError('quiz_evaluation_failed', window.location.pathname, 'quiz_attempt', error);
       toast({
         variant: 'destructive',
         title: 'Submission failed',

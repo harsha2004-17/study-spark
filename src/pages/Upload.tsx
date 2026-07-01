@@ -7,6 +7,7 @@ import { Layout } from '@/components/layout/Layout';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { trackEvent, trackTiming, trackError } from '@/lib/analytics';
 
 interface UploadedFile {
   file: File;
@@ -42,6 +43,8 @@ export default function UploadPage() {
     setFiles(prev => [...prev, ...newFiles]);
 
     for (const uploadFile of newFiles) {
+      trackEvent('pdf_features', 'pdf_upload', uploadFile.file.name);
+      const startTime = performance.now();
       try {
         setFiles(prev => prev.map(f =>
           f.id === uploadFile.id ? { ...f, progress: 30 } : f
@@ -79,6 +82,8 @@ export default function UploadPage() {
         const { data: { session } } = await supabase.auth.getSession();
         const accessToken = session?.access_token;
 
+        trackEvent('pdf_features', 'pdf_processing_started', docData.id);
+
         const { error: processError } = await supabase.functions.invoke('process-document', {
           body: { documentId: docData.id },
           headers: accessToken
@@ -90,11 +95,16 @@ export default function UploadPage() {
 
         if (processError) {
           console.error('Processing error:', processError);
+          trackError('pdf_processing_failed', window.location.pathname, 'pdf_features', processError);
         }
 
         setFiles(prev => prev.map(f =>
           f.id === uploadFile.id ? { ...f, status: 'ready', progress: 100 } : f
         ));
+
+        trackEvent('pdf_features', 'pdf_processing_completed', docData.id);
+        const duration = performance.now() - startTime;
+        trackTiming('PDF Processing Time', duration, 'pdf_features');
 
         toast({
           title: 'Document uploaded',
@@ -103,6 +113,8 @@ export default function UploadPage() {
 
       } catch (error) {
         console.error('Upload error:', error);
+        trackEvent('pdf_features', 'pdf_upload_failed', uploadFile.file.name);
+        trackError('pdf_upload_failed', window.location.pathname, 'pdf_features', error);
         setFiles(prev => prev.map(f =>
           f.id === uploadFile.id ? {
             ...f,

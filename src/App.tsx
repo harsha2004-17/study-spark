@@ -22,6 +22,7 @@ import BlogIndex from "./pages/BlogIndex";
 import BlogCategory from "./pages/BlogCategory";
 import BlogPostDetail from "./pages/BlogPostDetail";
 import NotFound from "./pages/NotFound";
+import AnalyticsTracker from "@/components/AnalyticsTracker";
 
 const queryClient = new QueryClient();
 
@@ -32,6 +33,7 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+          <AnalyticsTracker />
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Auth />} />

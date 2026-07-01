@@ -7,6 +7,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { FullScreenLoader } from '@/components/layout/FullScreenLoader';
+import { trackEvent, trackTiming, trackError, trackSearchTopic } from '@/lib/analytics';
 
 type Difficulty = 'easy' | 'medium' | 'hard';
 type QuestionCountOption = 5 | 10 | 15;
@@ -44,6 +45,11 @@ export default function TopicPractice() {
         setGenerating(true);
         setIsSuccess(false);
 
+        trackEvent('topic_practice', 'topic_practice_started', topic.trim());
+        trackEvent('topic_practice', 'topic_scraping_started', topic.trim());
+        trackSearchTopic(topic.trim(), difficulty);
+        const startTime = performance.now();
+
         try {
             const { data: { session } } = await supabase.auth.getSession();
             const accessToken = session?.access_token;
@@ -77,6 +83,13 @@ export default function TopicPractice() {
                 throw new Error('Quiz was generated but no quiz ID was returned.');
             }
 
+            trackEvent('topic_practice', 'topic_scraping_completed', topic.trim());
+            trackEvent('topic_practice', 'topic_quiz_generated', data.quizId);
+            
+            const duration = performance.now() - startTime;
+            trackTiming('Topic Scraping Time', duration, 'topic_practice');
+            trackTiming('API Response Time', duration, 'api_performance');
+
             toast({
                 title: 'Quiz generated!',
                 description: `Your ${questionCount}-question quiz on "${topic.trim()}" is ready.`,
@@ -98,6 +111,7 @@ export default function TopicPractice() {
             }, 800);
         } catch (error: unknown) {
             console.error('Topic quiz error:', error);
+            trackEvent('topic_practice', 'topic_scraping_failed', topic.trim());
 
             // Extract the actual error from the edge function response body
             let errorMessage = 'Please try again later.';
@@ -115,6 +129,17 @@ export default function TopicPractice() {
                 console.error('Could not parse error body:', parseErr);
                 if (error instanceof Error) errorMessage = error.message;
             }
+
+            let errorType = 'topic_scraping_failed';
+            const errorMsg = errorMessage.toLowerCase();
+            if (errorMsg.includes('firecrawl')) {
+                errorType = 'firecrawl_error';
+            } else if (errorMsg.includes('serpapi')) {
+                errorType = 'serpapi_error';
+            } else if (errorMsg.includes('llm') || errorMsg.includes('ai') || errorMsg.includes('model')) {
+                errorType = 'llm_error';
+            }
+            trackError(errorType, window.location.pathname, 'topic_practice', errorMessage);
 
             toast({
                 variant: 'destructive',

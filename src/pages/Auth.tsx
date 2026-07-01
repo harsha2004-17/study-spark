@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
+import { trackEvent, trackError } from '@/lib/analytics';
 
 const authSchema = z.object({
   email: z.string().email('Please enter a valid email address'),
@@ -28,6 +29,7 @@ export default function Auth() {
   const { toast } = useToast();
 
   const handleGoogleLogin = async () => {
+    trackEvent('authentication', 'google_login');
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
@@ -37,6 +39,7 @@ export default function Auth() {
 
     if (error) {
       console.error("Google login error:", error.message);
+      trackError('auth_failure', window.location.pathname, 'google_login', error);
       toast({
         variant: 'destructive',
         title: 'Google login failed',
@@ -74,12 +77,14 @@ export default function Auth() {
         : await signIn(email, password);
 
       if (error) {
+        trackError('auth_failure', window.location.pathname, isSignUp ? 'sign_up' : 'login', error);
         toast({
           variant: 'destructive',
           title: isSignUp ? 'Sign up failed' : 'Sign in failed',
           description: error.message,
         });
       } else {
+        trackEvent('authentication', isSignUp ? 'sign_up' : 'login', email);
         toast({
           title: isSignUp ? 'Account created' : 'Welcome back',
           description: isSignUp
@@ -89,6 +94,7 @@ export default function Auth() {
         navigate('/dashboard');
       }
     } catch (err) {
+      trackError('auth_failure', window.location.pathname, isSignUp ? 'sign_up' : 'login', err);
       toast({
         variant: 'destructive',
         title: 'An error occurred',

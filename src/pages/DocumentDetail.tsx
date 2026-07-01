@@ -9,6 +9,7 @@ import { useToast } from '@/hooks/use-toast';
 import type { Document, KnowledgeUnit, Quiz, ExamType } from '@/types/database';
 import { EXAM_CONFIG } from '@/types/database';
 import { FullScreenLoader } from '@/components/layout/FullScreenLoader';
+import { trackEvent, trackTiming, trackError } from '@/lib/analytics';
 
 export default function DocumentDetail() {
   const { id } = useParams<{ id: string }>();
@@ -243,6 +244,10 @@ export default function DocumentDetail() {
 
     setGenerating(true);
     setIsSuccess(false);
+    
+    trackEvent('quiz_generation', 'quiz_generation_started', document.filename);
+    const startTime = performance.now();
+
     try {
       const { data: { session } } = await supabase.auth.getSession();
       const accessToken = session?.access_token;
@@ -264,6 +269,12 @@ export default function DocumentDetail() {
       if (error || data?.error) {
         // Edge function failed — fall back to client-side generation
         console.warn('Edge function failed, using frontend fallback. Error:', error || data?.error);
+        
+        // Track fallback invocation or partial failure
+        if (error || data?.error) {
+          trackError('quiz_generation_edge_failed', window.location.pathname, 'quiz_generation', error || data?.error);
+        }
+
         quizId = await generateQuizFromKnowledgeUnits(finalExamType);
         if (!quizId) throw new Error('Failed to generate quiz questions from document knowledge.');
       } else {
@@ -277,14 +288,20 @@ export default function DocumentDetail() {
       });
 
       if (quizId) {
+        trackEvent('quiz_generation', 'quiz_generated', quizId);
+        const duration = performance.now() - startTime;
+        trackTiming('Quiz Generation Time', duration, 'quiz_generation');
         setIsSuccess(true);
         setTimeout(() => { navigate(`/quiz/${quizId}`); }, 800);
       } else {
+        trackEvent('quiz_generation', 'quiz_generation_failed', 'No quiz ID returned');
         setGenerating(false);
         fetchDocument();
       }
     } catch (error) {
       console.error('Generate quiz error:', error);
+      trackEvent('quiz_generation', 'quiz_generation_failed', error instanceof Error ? error.message : 'Unknown error');
+      trackError('quiz_generation_failed', window.location.pathname, 'quiz_generation', error);
       toast({
         variant: 'destructive',
         title: 'Quiz generation failed',

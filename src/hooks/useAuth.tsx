@@ -1,6 +1,7 @@
 import { useState, useEffect, createContext, useContext, ReactNode } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
+import { trackEvent, setUserProperties, detectBrowser, detectDevice } from '@/lib/analytics';
 
 interface AuthContextType {
   user: User | null;
@@ -23,16 +24,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
         setSession(session);
-        setUser(session?.user ?? null);
+        const currentUser = session?.user ?? null;
+        setUser(currentUser);
         setLoading(false);
+
+        if (currentUser) {
+          setUserProperties({
+            userId: currentUser.id,
+            loginMethod: currentUser.app_metadata?.provider || 'email',
+            plan: 'Free',
+            browser: detectBrowser(),
+            device: detectDevice(),
+          });
+        }
       }
     );
 
     // THEN check for existing session
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
-      setUser(session?.user ?? null);
+      const currentUser = session?.user ?? null;
+      setUser(currentUser);
       setLoading(false);
+
+      if (currentUser) {
+        setUserProperties({
+          userId: currentUser.id,
+          loginMethod: currentUser.app_metadata?.provider || 'email',
+          plan: 'Free',
+          browser: detectBrowser(),
+          device: detectDevice(),
+        });
+      }
     });
 
     return () => subscription.unsubscribe();
@@ -59,6 +82,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signOut = async () => {
+    trackEvent('authentication', 'logout');
     await supabase.auth.signOut();
   };
 
