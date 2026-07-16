@@ -1,6 +1,9 @@
 import { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Navbar } from './Navbar';
+import { ChatProvider } from '../../chatbot/context/ChatProvider';
+import { ChatWidget } from '../../chatbot/components/ChatWidget';
+import { ChatWindow } from '../../chatbot/components/ChatWindow';
 
 interface LayoutProps {
   children: ReactNode;
@@ -8,8 +11,10 @@ interface LayoutProps {
 
 export function Layout({ children }: LayoutProps) {
   return (
-    <div className="min-h-screen flex flex-col bg-background">
-      <Navbar />
+    <ChatProvider>
+      <div className="min-h-screen flex flex-col bg-background">
+        <Navbar />
+
       <main className="flex-1">
         {children}
       </main>
@@ -36,6 +41,9 @@ export function Layout({ children }: LayoutProps) {
           </div>
         </div>
       </footer>
+      <ChatWidget />
+      <ChatWindow />
     </div>
+    </ChatProvider>
   );
 }

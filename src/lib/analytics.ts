@@ -278,11 +278,103 @@ export const trackAIChat = (
     | 'chat_closed'
     | 'chat_message_sent'
     | 'chat_response_received'
+    | 'chat_error'
     | 'feedback_positive'
     | 'feedback_negative',
   params?: Record<string, any>
 ) => {
   trackEvent(eventName, params || {});
+};
+
+/**
+ * Chat opened event tracking
+ */
+export const trackChatOpened = (sessionId: string) => {
+  trackAIChat('chat_opened', {
+    session_id: sessionId,
+    device: detectDevice(),
+    browser: detectBrowser(),
+    page_path: typeof window !== 'undefined' ? window.location.pathname : '/',
+  });
+};
+
+/**
+ * Chat closed event tracking
+ */
+export const trackChatClosed = (sessionId: string, conversationLength: number) => {
+  trackAIChat('chat_closed', {
+    session_id: sessionId,
+    conversation_length: conversationLength,
+    page_path: typeof window !== 'undefined' ? window.location.pathname : '/',
+  });
+};
+
+/**
+ * Chat message sent event tracking
+ */
+export const trackChatMessageSent = (
+  sessionId: string,
+  messageLength: number,
+  conversationLength: number
+) => {
+  trackAIChat('chat_message_sent', {
+    session_id: sessionId,
+    message_length: messageLength,
+    conversation_length: conversationLength,
+    page_path: typeof window !== 'undefined' ? window.location.pathname : '/',
+  });
+};
+
+/**
+ * Chat response received event tracking
+ */
+export const trackChatResponseReceived = (params: {
+  sessionId: string;
+  responseLength: number;
+  responseTimeMs: number;
+  sourcesCount: number;
+  citationsCount: number;
+  conversationLength: number;
+}) => {
+  trackAIChat('chat_response_received', {
+    session_id: params.sessionId,
+    response_length: params.responseLength,
+    response_time_ms: Math.round(params.responseTimeMs),
+    sources_count: params.sourcesCount,
+    citations_count: params.citationsCount,
+    conversation_length: params.conversationLength,
+    page_path: typeof window !== 'undefined' ? window.location.pathname : '/',
+  });
+};
+
+/**
+ * Chat error event tracking
+ */
+export const trackChatError = (params: {
+  sessionId: string;
+  errorType: string;
+  httpStatus?: number;
+}) => {
+  let statusVal = params.httpStatus;
+  if (!statusVal && params.errorType.startsWith('HTTP_ERROR_')) {
+    const parsed = parseInt(params.errorType.replace('HTTP_ERROR_', ''), 10);
+    if (!isNaN(parsed)) statusVal = parsed;
+  }
+
+  if (!statusVal) {
+    if (params.errorType === 'TIMEOUT') statusVal = 408;
+    else if (params.errorType === 'RATE_LIMITED') statusVal = 429;
+    else if (params.errorType === 'UNAUTHORIZED') statusVal = 401;
+    else if (params.errorType === 'SERVER_UNAVAILABLE') statusVal = 503;
+    else if (params.errorType === 'NETWORK_ERROR') statusVal = 0;
+  }
+
+  trackAIChat('chat_error', {
+    session_id: params.sessionId,
+    error_type: params.errorType,
+    http_status: statusVal || 500,
+    page_path: typeof window !== 'undefined' ? window.location.pathname : '/',
+  });
 };
 
 export const trackSourceClick = (url: string, domain: string, title?: string | null) => {
