@@ -1,17 +1,12 @@
 import { ChatRequest, ChatResponse, ChatError } from '../types/chat';
 
-// Retrieve environment variables with secure fallback defaults.
-// Note: VITE_* environment variables are embedded in the client browser bundles
-// and are visible in network requests and source maps. For production, a backend
-// proxy is recommended to secure the X-API-Key.
-const BASE_URL = (import.meta.env.VITE_RAG_API_URL as string) || 'https://quizforgerag-production.up.railway.app';
+// Retrieve project configuration.
 const PROJECT_ID = (import.meta.env.VITE_PROJECT_ID as string) || 'quizforge';
-const API_KEY = (import.meta.env.VITE_RAG_API_KEY as string) || '';
 const TIMEOUT_MS = 30000; // 30 seconds timeout as requested
 
 export class RAGService {
   /**
-   * Sends user message to the production Railway RAG backend and retrieves responses.
+   * Sends user message to the secure Netlify serverless function proxy.
    * 
    * @param {ChatRequest} request The payload containing message and session ID.
    * @returns {Promise<ChatResponse>} The normalized chatbot response payload.
@@ -21,11 +16,10 @@ export class RAGService {
     const timeoutId = setTimeout(() => controller.abort(), TIMEOUT_MS);
 
     try {
-      const response = await fetch(`${BASE_URL}/api/v1/chat`, {
+      const response = await fetch('/.netlify/functions/chat', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-API-Key': API_KEY,
         },
         body: JSON.stringify({
           project_id: PROJECT_ID,
@@ -47,7 +41,7 @@ export class RAGService {
           code = 'SERVER_UNAVAILABLE';
         }
         throw {
-          message: `HTTP error status ${response.status}`,
+          message: 'Unable to contact QuizForge AI.',
           code,
           httpStatus: response.status,
         } as ChatError;

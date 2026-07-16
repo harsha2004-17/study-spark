@@ -7,18 +7,21 @@ import { ChatWindow } from '../../chatbot/components/ChatWindow';
 
 interface LayoutProps {
   children: ReactNode;
+  hideNavbar?: boolean;
+  hideFooter?: boolean;
 }
 
-export function Layout({ children }: LayoutProps) {
+export function Layout({ children, hideNavbar = false, hideFooter = false }: LayoutProps) {
   return (
     <ChatProvider>
       <div className="min-h-screen flex flex-col bg-background">
-        <Navbar />
+        {!hideNavbar && <Navbar />}
 
       <main className="flex-1">
         {children}
       </main>
-      <footer className="border-t py-8 mt-8">
+      {!hideFooter && (
+        <footer className="border-t py-8 mt-8">
         <div className="container mx-auto px-4">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div className="text-sm text-muted-foreground">
@@ -41,6 +44,7 @@ export function Layout({ children }: LayoutProps) {
           </div>
         </div>
       </footer>
+      )}
       <ChatWidget />
       <ChatWindow />
     </div>
