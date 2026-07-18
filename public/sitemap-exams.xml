@@ -52,6 +52,106 @@
     </image:image>
   </url>
   <url>
+    <loc>https://quizforge.in/pdf-to-quiz</loc>
+    <lastmod>2026-06-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://quizforge.in/assets/images/topics/pdf-to-quiz.webp</image:loc>
+      <image:title>PDF to Quiz Converter: Generate Online Quizzes from Notes | QuizForge</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://quizforge.in/ai-quiz-generator</loc>
+    <lastmod>2026-06-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://quizforge.in/assets/images/topics/ai-quiz-generator.webp</image:loc>
+      <image:title>AI Quiz Generator: Create Custom Practice Tests Online | QuizForge</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://quizforge.in/ai-mcq-generator</loc>
+    <lastmod>2026-06-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://quizforge.in/assets/images/topics/ai-mcq-generator.webp</image:loc>
+      <image:title>AI MCQ Generator: Create Multiple Choice Questions Online | QuizForge</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://quizforge.in/mock-test-generator</loc>
+    <lastmod>2026-06-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://quizforge.in/assets/images/topics/mock-test-generator.webp</image:loc>
+      <image:title>AI Mock Test Generator: Create Online Practice Exams | QuizForge</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://quizforge.in/ssc-quizzes</loc>
+    <lastmod>2026-06-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://quizforge.in/assets/images/topics/ssc-quizzes.webp</image:loc>
+      <image:title>SSC Quizzes: Practice General Awareness & Aptitude Online | QuizForge</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://quizforge.in/cat-quizzes</loc>
+    <lastmod>2026-06-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://quizforge.in/assets/images/topics/cat-quizzes.webp</image:loc>
+      <image:title>CAT Quizzes: Practice QA, DILR & VARC Online | QuizForge</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://quizforge.in/cuet-quizzes</loc>
+    <lastmod>2026-06-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://quizforge.in/assets/images/topics/cuet-quizzes.webp</image:loc>
+      <image:title>CUET Quizzes: Free UG Domain-Specific MCQ Practice | QuizForge</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://quizforge.in/banking-quizzes</loc>
+    <lastmod>2026-06-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://quizforge.in/assets/images/topics/banking-quizzes.webp</image:loc>
+      <image:title>Banking Quizzes: Practice IBPS, SBI PO & Clerk Online | QuizForge</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://quizforge.in/railway-quizzes</loc>
+    <lastmod>2026-06-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://quizforge.in/assets/images/topics/railway-quizzes.webp</image:loc>
+      <image:title>Railway Quizzes: Practice RRB NTPC & Group D Online | QuizForge</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://quizforge.in/defence-quizzes</loc>
+    <lastmod>2026-06-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://quizforge.in/assets/images/topics/defence-quizzes.webp</image:loc>
+      <image:title>Defence Quizzes: Practice NDA, CDS & AFCAT Online | QuizForge</image:title>
+    </image:image>
+  </url>
+  <url>
     <loc>https://quizforge.in/jee-quiz</loc>
     <lastmod>2026-06-30</lastmod>
     <changefreq>weekly</changefreq>

@@ -34,6 +34,9 @@ export default function JeePracticeQuizzes() {
     const section1 = useScrollReveal(0.15);
     const section2 = useScrollReveal(0.15);
     const section3 = useScrollReveal(0.15);
+    const patternSection = useScrollReveal(0.15);
+    const strategySection = useScrollReveal(0.15);
+    const aiSection = useScrollReveal(0.15);
     const step1 = useScrollReveal(0.2);
     const step2 = useScrollReveal(0.2);
     const step3 = useScrollReveal(0.2);
@@ -225,6 +228,89 @@ export default function JeePracticeQuizzes() {
                                 <Link to="/features" className="font-medium text-foreground hover:underline underline-offset-2">QuizForge platform features</Link>
                                 {' '}including PDF parsing, performance analytics, and difficulty calibration.
                             </p>
+                        </div>
+                    </div>
+                </section>
+
+                <div className="border-t" />
+
+                {/* JEE Exam Pattern */}
+                <section className="py-16 md:py-20">
+                    <div className="container mx-auto px-4">
+                        <div className="max-w-3xl" ref={patternSection.ref}>
+                            <h2
+                                className="text-2xl md:text-3xl font-semibold tracking-tight text-foreground"
+                                style={revealStyle(patternSection.visible, 0)}
+                            >
+                                JEE Exam Pattern & Structure
+                            </h2>
+                            <div
+                                className="mt-6 space-y-4 text-muted-foreground leading-relaxed text-[15px]"
+                                style={revealStyle(patternSection.visible, 100)}
+                            >
+                                <p>
+                                    The Joint Entrance Examination (JEE) is the primary gateway for admissions into top engineering colleges in India, including the IITs, NITs, and IIITs. It is divided into JEE Main—a computer-based test comprising 90 questions worth 300 marks—and JEE Advanced for top scorers.
+                                </p>
+                                <p>
+                                    The papers cover Physics, Chemistry, and Mathematics. The questions include Multiple Choice Questions (MCQ) with single correct options, Multiple Select Questions (MSQ) with multiple correct options, and Numerical Value Questions where candidates must solve and input a specific number.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <div className="border-t" />
+
+                {/* JEE Practice Strategy */}
+                <section className="py-16 md:py-20">
+                    <div className="container mx-auto px-4">
+                        <div className="max-w-3xl" ref={strategySection.ref}>
+                            <h2
+                                className="text-2xl md:text-3xl font-semibold tracking-tight text-foreground"
+                                style={revealStyle(strategySection.visible, 0)}
+                            >
+                                Practice Strategy for JEE Success
+                            </h2>
+                            <div
+                                className="mt-6 space-y-4 text-muted-foreground leading-relaxed text-[15px]"
+                                style={revealStyle(strategySection.visible, 100)}
+                            >
+                                <p>
+                                    JEE demands not just speed but exceptional accuracy under time pressure. Candidates must transition from passive study to rigorous active testing:
+                                </p>
+                                <ul className="space-y-3 list-disc pl-5 mt-2">
+                                    <li><strong>Chapter-Wise MCQ Practice:</strong> Prioritize master tests on specific sub-topics (e.g. Kinematics or Organic Chemistry mechanisms) before jumping into full syllabus exams.</li>
+                                    <li><strong>Integrate NCERT Definitions:</strong> Upload NCERT textbooks or coaching booklets in PDF format to generate custom quizzes, verifying that you have absorbed key scientific definitions.</li>
+                                    <li><strong>Analyze Explanations:</strong> Review mistakes by reading the step-by-step mathematical solutions to understand formula derivations and step logic.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <div className="border-t" />
+
+                {/* JEE AI Features */}
+                <section className="py-16 md:py-20">
+                    <div className="container mx-auto px-4">
+                        <div className="max-w-3xl" ref={aiSection.ref}>
+                            <h2
+                                className="text-2xl md:text-3xl font-semibold tracking-tight text-foreground"
+                                style={revealStyle(aiSection.visible, 0)}
+                            >
+                                AI-Powered Technical Calibration
+                            </h2>
+                            <div
+                                className="mt-6 space-y-4 text-muted-foreground leading-relaxed text-[15px]"
+                                style={revealStyle(aiSection.visible, 100)}
+                            >
+                                <p>
+                                    Our parser handles complex science textbooks and formula layouts. When you upload study materials, the AI extracts equations, constants, and logical problems to create custom JEE practice sets.
+                                </p>
+                                <p>
+                                    Every generated question comes with detailed explanations, clarifying intermediate steps and calculation procedures to ensure you learn how to solve similar problems.
+                                </p>
+                            </div>
                         </div>
                     </div>
                 </section>

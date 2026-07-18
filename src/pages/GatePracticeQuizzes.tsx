@@ -34,6 +34,9 @@ export default function GatePracticeQuizzes() {
     const section1 = useScrollReveal(0.15);
     const section2 = useScrollReveal(0.15);
     const section3 = useScrollReveal(0.15);
+    const patternSection = useScrollReveal(0.15);
+    const strategySection = useScrollReveal(0.15);
+    const aiSection = useScrollReveal(0.15);
     const step1 = useScrollReveal(0.2);
     const step2 = useScrollReveal(0.2);
     const step3 = useScrollReveal(0.2);
@@ -221,6 +224,89 @@ export default function GatePracticeQuizzes() {
                                     Explore the full range of{' '}
                                     <Link to="/features" className="font-medium text-foreground hover:underline underline-offset-2">QuizForge platform features</Link>
                                     {' '}including PDF parsing, performance analytics, and difficulty calibration.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <div className="border-t" />
+
+                {/* GATE Exam Pattern */}
+                <section className="py-16 md:py-20">
+                    <div className="container mx-auto px-4">
+                        <div className="max-w-3xl" ref={patternSection.ref}>
+                            <h2
+                                className="text-2xl md:text-3xl font-semibold tracking-tight text-foreground"
+                                style={revealStyle(patternSection.visible, 0)}
+                            >
+                                GATE Exam Pattern & Structure
+                            </h2>
+                            <div
+                                className="mt-6 space-y-4 text-muted-foreground leading-relaxed text-[15px]"
+                                style={revealStyle(patternSection.visible, 100)}
+                            >
+                                <p>
+                                    The Graduate Aptitude Test in Engineering (GATE) is a national-level exam testing comprehensive understanding of various engineering and science subjects. The test is a 3-hour computer-based exam consisting of 65 questions worth a total of 100 marks.
+                                </p>
+                                <p>
+                                    Questions include Multiple Choice Questions (MCQ), Multiple Select Questions (MSQ) where one or more options can be correct, and Numerical Answer Type (NAT) questions where students enter a precise real value. Subject weightage typically allocates 15% to General Aptitude, 15% to Engineering Mathematics, and 70% to Core Technical Subjects.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <div className="border-t" />
+
+                {/* GATE Practice Strategy */}
+                <section className="py-16 md:py-20">
+                    <div className="container mx-auto px-4">
+                        <div className="max-w-3xl" ref={strategySection.ref}>
+                            <h2
+                                className="text-2xl md:text-3xl font-semibold tracking-tight text-foreground"
+                                style={revealStyle(strategySection.visible, 0)}
+                            >
+                                Practice Strategy for GATE Success
+                            </h2>
+                            <div
+                                className="mt-6 space-y-4 text-muted-foreground leading-relaxed text-[15px]"
+                                style={revealStyle(strategySection.visible, 100)}
+                            >
+                                <p>
+                                    GATE tests deep conceptual application rather than simple memory recall. A successful practice strategy must emphasize active testing:
+                                </p>
+                                <ul className="space-y-3 list-disc pl-5 mt-2">
+                                    <li><strong>Solve Topic-Wise Sets:</strong> Break down your revision by chapters—such as DBMS normalization or OS scheduling algorithms—before jumping into full-length papers.</li>
+                                    <li><strong>Integrate Solved PYQs:</strong> Upload past year solved papers in PDF format to QuizForge to create dynamic variations of questions, testing if you understand the underlying concepts.</li>
+                                    <li><strong>Re-test Weak Concepts:</strong> Identify questions you answered incorrectly, review the step-by-step solutions, and re-test those specific topics to solidify your logic.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <div className="border-t" />
+
+                {/* GATE AI Features */}
+                <section className="py-16 md:py-20">
+                    <div className="container mx-auto px-4">
+                        <div className="max-w-3xl" ref={aiSection.ref}>
+                            <h2
+                                className="text-2xl md:text-3xl font-semibold tracking-tight text-foreground"
+                                style={revealStyle(aiSection.visible, 0)}
+                            >
+                                AI-Powered Technical Calibration
+                            </h2>
+                            <div
+                                className="mt-6 space-y-4 text-muted-foreground leading-relaxed text-[15px]"
+                                style={revealStyle(aiSection.visible, 100)}
+                            >
+                                <p>
+                                    Our parser is designed to handle dense technical documents. When you upload engineering textbooks or lecture notes, the AI reads equations, data structure definitions, network layer diagrams, and algorithm pseudocode.
+                                </p>
+                                <p>
+                                    It generates structured multiple-choice questions with detailed rationales, explaining the step-by-step calculation logic for numerical problems and parsing complex CS theories with standard clarity.
                                 </p>
                             </div>
                         </div>

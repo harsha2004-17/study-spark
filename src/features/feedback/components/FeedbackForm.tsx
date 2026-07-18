@@ -13,6 +13,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { feedbackApi } from "../services/feedback.service";
+import { trackEvent } from "@/lib/analytics";
 
 interface ValidationErrors {
   rating?: string;
@@ -122,6 +123,7 @@ export function FeedbackForm({ onSuccess, onCancel, showSuccessMessageInline = f
           title: "Success",
           description: "Thank you! Your feedback has been submitted.",
         });
+        trackEvent('feedback_submitted', { rating: selectedRating, feature: selectedFeature });
         handleCancel();
         setSubmittedSuccessfully(true);
         if (onSuccess) {

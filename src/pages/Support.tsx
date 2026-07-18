@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { trackEvent } from '@/lib/analytics';
 
 const querySchema = z.object({
   fullName: z.string().trim().min(1, 'Please enter your full name').max(120, 'Please keep your name under 120 characters'),
@@ -94,6 +95,7 @@ export default function Support() {
       }
 
       setSubmitted(true);
+      trackEvent('contact_form_submitted', { query_type: values.queryType });
       setValues({
         fullName: '',
         email: '',
@@ -121,6 +123,13 @@ export default function Support() {
           <p className="mt-1 text-muted-foreground">
             Ask questions, report issues, or request features. We read every message.
           </p>
+
+          {/* Quick Summary Box */}
+          <div className="border border-border bg-card p-6 rounded-xl mt-6">
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              <strong>Quick Summary:</strong> QuizForge customer support and documentation center. Contact our team for technical assistance, PDF parsing queries, or account management. All inquiries receive responses within 24 to 48 hours.
+            </p>
+          </div>
 
           <div className="mt-8 border rounded-lg p-6">
             {submitted && (

@@ -9,12 +9,52 @@
   </url>
   <url>
     <loc>https://quizforge.in/blog/upsc-cse-2026-notification-syllabus-mock-test</loc>
-    <lastmod>2026-06-30</lastmod>
+    <lastmod>2026-07-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://quizforge.in/assets/images/blog/upsc-prep.webp</image:loc>
       <image:title>UPSC Civil Services exam study desk with books and QuizForge dashboard</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://quizforge.in/blog/ai-quiz-generator-guide</loc>
+    <lastmod>2026-07-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://quizforge.in/assets/images/blog/ai-quiz-generator-guide.webp</image:loc>
+      <image:title>Conceptual diagram showing how AI processes text inputs into structured multiple choice questions</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://quizforge.in/blog/jee-physics-preparation-guide</loc>
+    <lastmod>2026-07-16</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://quizforge.in/assets/images/blog/jee-physics-guide.webp</image:loc>
+      <image:title>IIT JEE physics books and formula sheets on a desk next to a mock test taking screen</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://quizforge.in/blog/generate-quiz-from-pdf-guide</loc>
+    <lastmod>2026-07-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://quizforge.in/assets/images/blog/generate-quiz-from-pdf-guide.webp</image:loc>
+      <image:title>Step-by-step infographic showing study PDF uploading, AI processing, and mock test taking</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://quizforge.in/blog/active-recall-spaced-repetition-guide</loc>
+    <lastmod>2026-07-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://quizforge.in/assets/images/blog/active-recall-spaced-repetition-guide.webp</image:loc>
+      <image:title>Ebbinghaus forgetting curve graph compared to active recall retention intervals</image:title>
     </image:image>
   </url>
   <url>

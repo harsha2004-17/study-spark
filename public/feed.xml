@@ -5,7 +5,7 @@
     <link>https://quizforge.in/blog</link>
     <description>Study notes, mock tests, syllabus timelines, and preparation guides for competitive and programming exams.</description>
     <language>en-in</language>
-    <lastBuildDate>Sat, 18 Jul 2026 18:46:27 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 18 Jul 2026 19:49:26 GMT</lastBuildDate>
     <atom:link href="https://quizforge.in/feed.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>UPSC CSE 2026: Complete Notification, Syllabus, Eligibility & Mock Quizzes</title>
@@ -13,6 +13,34 @@
       <guid>https://quizforge.in/blog/upsc-cse-2026-notification-syllabus-mock-test</guid>
       <pubDate>Mon, 15 Jun 2026 00:00:00 GMT</pubDate>
       <description>Prepare for UPSC Civil Services 2026. Access the detailed IAS syllabus, eligibility criteria, previous papers, exam pattern, and interactive mock tests with AI solutions.</description>
+    </item>
+    <item>
+      <title>The Ultimate Guide to AI Quiz Generators: How They Work & Best Practices</title>
+      <link>https://quizforge.in/blog/ai-quiz-generator-guide</link>
+      <guid>https://quizforge.in/blog/ai-quiz-generator-guide</guid>
+      <pubDate>Fri, 10 Jul 2026 00:00:00 GMT</pubDate>
+      <description>Learn how AI quiz generators use natural language processing and RAG to create custom practice tests. Discover best active recall techniques for exam preparation.</description>
+    </item>
+    <item>
+      <title>JEE Physics Preparation Guide: Mastering Concepts with Active MCQ Practice</title>
+      <link>https://quizforge.in/blog/jee-physics-preparation-guide</link>
+      <guid>https://quizforge.in/blog/jee-physics-preparation-guide</guid>
+      <pubDate>Sun, 12 Jul 2026 00:00:00 GMT</pubDate>
+      <description>Master JEE Physics for Main and Advanced. Discover high-yield chapters, formulas, and an active recall revision plan using AI-generated practice questions.</description>
+    </item>
+    <item>
+      <title>How to Generate Practice Quizzes from PDF Textbook Chapters & Notes</title>
+      <link>https://quizforge.in/blog/generate-quiz-from-pdf-guide</link>
+      <guid>https://quizforge.in/blog/generate-quiz-from-pdf-guide</guid>
+      <pubDate>Tue, 14 Jul 2026 00:00:00 GMT</pubDate>
+      <description>Learn how to convert textbook PDFs, coaching booklets, and lecture notes into interactive practice tests. Optimize document structures for AI question parsing.</description>
+    </item>
+    <item>
+      <title>Active Recall and Spaced Repetition: The Science of Effective Exam Revision</title>
+      <link>https://quizforge.in/blog/active-recall-spaced-repetition-guide</link>
+      <guid>https://quizforge.in/blog/active-recall-spaced-repetition-guide</guid>
+      <pubDate>Wed, 08 Jul 2026 00:00:00 GMT</pubDate>
+      <description>Discover the cognitive science behind active recall and spaced repetition. Learn how to combine flashcards, AI quizzes, and schedules for memory retention.</description>
     </item>
     <item>
       <title>JEE Main 2026 Complete Guide</title>

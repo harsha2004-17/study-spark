@@ -176,51 +176,6 @@ export const MessageBubble: React.FC<MessageBubbleProps> = React.memo(({ message
               )}
             </div>
 
-            {/* ChatGPT-style Collapsible Sources dropdown */}
-            {sources.length > 0 && !shouldAnimate && (
-              <div className="flex flex-col mt-2 w-full text-left px-1 select-none">
-                <button
-                  type="button"
-                  onClick={() => setSourcesExpanded(!sourcesExpanded)}
-                  className="flex items-center gap-1.5 text-muted-foreground/80 hover:text-foreground transition-colors text-[10px] font-semibold uppercase tracking-wider focus:outline-none cursor-pointer"
-                >
-                  <BookOpen className="h-3.5 w-3.5" />
-                  <span>Sources ({sources.length})</span>
-                  <span className="text-[8px] text-muted-foreground/60 transition-transform duration-200">
-                    {sourcesExpanded ? '▼' : '▶'}
-                  </span>
-                </button>
-                {sourcesExpanded && (
-                  <div className="flex flex-wrap gap-1.5 w-full mt-1.5 animate-in fade-in slide-in-from-top-1 duration-200">
-                    {sources.map((source, index) => {
-                      const title = source.title || source.document || 'Source';
-                      if (source.url) {
-                        return (
-                          <a
-                            key={source.id || index}
-                            href={source.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center rounded-full border border-border/80 dark:border-border/40 px-2.5 py-0.5 text-[10px] font-medium bg-secondary/50 dark:bg-card/20 text-muted-foreground hover:bg-accent/40 hover:text-foreground transition-all duration-200"
-                          >
-                            {title}
-                          </a>
-                        );
-                      }
-                      return (
-                        <span
-                          key={source.id || index}
-                          className="inline-flex items-center rounded-full border border-border/80 dark:border-border/40 px-2.5 py-0.5 text-[10px] font-medium bg-secondary/50 dark:bg-card/20 text-muted-foreground"
-                        >
-                          {title}
-                        </span>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            )}
-
             {/* Contextual Smart Navigation CTA Button */}
             {cta.showCTA && !shouldAnimate && (
               <div className="mt-2 px-1">

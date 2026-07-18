@@ -6,8 +6,20 @@
       "description": "Prepare for UPSC Civil Services Prelims with free online practice quizzes. Test your skills on History, Geography, Polity, Economics, and Current Affairs with AI explanations.",
       "h1": "UPSC Civil Services Prelims Practice Hub",
       "h2": "Boost Your IAS Prep with Topic-Wise Practice MCQs",
-      "keywords": ["UPSC Quiz", "UPSC Mock Test", "UPSC MCQs", "IAS Preparation", "Civil Services Quiz"],
-      "lsiKeywords": ["current affairs practice", "GS Paper 1 mock test", "UPSC syllabus quiz", "IAS online test free", "active recall UPSC"],
+      "keywords": [
+        "UPSC Quiz",
+        "UPSC Mock Test",
+        "UPSC MCQs",
+        "IAS Preparation",
+        "Civil Services Quiz"
+      ],
+      "lsiKeywords": [
+        "current affairs practice",
+        "GS Paper 1 mock test",
+        "UPSC syllabus quiz",
+        "IAS online test free",
+        "active recall UPSC"
+      ],
       "faqs": [
         {
           "question": "How can QuizForge help in my UPSC preparation?",
@@ -23,13 +35,28 @@
         }
       ],
       "internalLinks": [
-        { "anchor": "Attempt Current Affairs Quizzes", "path": "/current-affairs-quiz" },
-        { "anchor": "Practice History MCQs", "path": "/history-quiz" },
-        { "anchor": "Test Geography Knowledge", "path": "/geography-quiz" }
+        {
+          "anchor": "Attempt Current Affairs Quizzes",
+          "path": "/current-affairs-quiz"
+        },
+        {
+          "anchor": "Practice History MCQs",
+          "path": "/history-quiz"
+        },
+        {
+          "anchor": "Test Geography Knowledge",
+          "path": "/geography-quiz"
+        }
       ],
       "externalLinks": [
-        { "anchor": "Official UPSC Website", "url": "https://upsc.gov.in" },
-        { "anchor": "UPSC Syllabus Guide on BYJUS", "url": "https://byjus.com/free-ias-prep/upsc-syllabus/" }
+        {
+          "anchor": "Official UPSC Website",
+          "url": "https://upsc.gov.in"
+        },
+        {
+          "anchor": "UPSC Syllabus Guide on BYJUS",
+          "url": "https://byjus.com/free-ias-prep/upsc-syllabus/"
+        }
       ],
       "suggestedImage": {
         "src": "https://quizforge.in/assets/images/upsc-quiz-prep.webp",
@@ -51,8 +78,18 @@
       "description": "Prepare for GATE Computer Science with free mock tests and quizzes. Practice chapter-wise MCQs for DBMS, Operating Systems, Data Structures, and Algorithms.",
       "h1": "GATE Computer Science Practice Hub",
       "h2": "Subject-Wise and Chapter-Wise GATE CSE Practice MCQs",
-      "keywords": ["GATE Quiz", "GATE Practice Questions", "Engineering MCQs", "GATE CSE Prep"],
-      "lsiKeywords": ["compiler design practice", "computer networks GATE questions", "DBMS normalization quiz", "GATE syllabus online tests"],
+      "keywords": [
+        "GATE Quiz",
+        "GATE Practice Questions",
+        "Engineering MCQs",
+        "GATE CSE Prep"
+      ],
+      "lsiKeywords": [
+        "compiler design practice",
+        "computer networks GATE questions",
+        "DBMS normalization quiz",
+        "GATE syllabus online tests"
+      ],
       "faqs": [
         {
           "question": "Are these quizzes relevant for GATE CSE?",
@@ -64,12 +101,24 @@
         }
       ],
       "internalLinks": [
-        { "anchor": "Practice Python Programming", "path": "/python-quiz" },
-        { "anchor": "Test Operating Systems Skills", "path": "/os-quiz" },
-        { "anchor": "Learn Data Structures & Algorithms", "path": "/data-structures-quiz" }
+        {
+          "anchor": "Practice Python Programming",
+          "path": "/python-quiz"
+        },
+        {
+          "anchor": "Test Operating Systems Skills",
+          "path": "/os-quiz"
+        },
+        {
+          "anchor": "Learn Data Structures & Algorithms",
+          "path": "/data-structures-quiz"
+        }
       ],
       "externalLinks": [
-        { "anchor": "IIT Gate Portal", "url": "https://gate2026.iitd.ac.in" }
+        {
+          "anchor": "IIT Gate Portal",
+          "url": "https://gate2026.iitd.ac.in"
+        }
       ],
       "suggestedImage": {
         "src": "https://quizforge.in/assets/images/gate-quiz-cse.webp",
@@ -90,8 +139,18 @@
       "description": "Sharpen your Python programming skills with our free online MCQ quiz. Practice questions with detailed answers, covering syntax, lists, functions, and OOP.",
       "h1": "Python Programming MCQ Practice Hub",
       "h2": "Solve Python Practice Questions & Online Tests",
-      "keywords": ["Python Quiz", "Python MCQs", "Python Programming Quiz", "Learn Python Online"],
-      "lsiKeywords": ["python loops mcqs", "python oops questions", "python exceptions quiz", "python coding interview prep"],
+      "keywords": [
+        "Python Quiz",
+        "Python MCQs",
+        "Python Programming Quiz",
+        "Learn Python Online"
+      ],
+      "lsiKeywords": [
+        "python loops mcqs",
+        "python oops questions",
+        "python exceptions quiz",
+        "python coding interview prep"
+      ],
       "faqs": [
         {
           "question": "Is this Python quiz suitable for beginners?",
@@ -103,13 +162,28 @@
         }
       ],
       "internalLinks": [
-        { "anchor": "Practice Java Quizzes", "path": "/java-quiz" },
-        { "anchor": "Test JavaScript Knowledge", "path": "/javascript-quiz" },
-        { "anchor": "Solve Coding Interview Prep", "path": "/coding-interview" }
+        {
+          "anchor": "Practice Java Quizzes",
+          "path": "/java-quiz"
+        },
+        {
+          "anchor": "Test JavaScript Knowledge",
+          "path": "/javascript-quiz"
+        },
+        {
+          "anchor": "Solve Coding Interview Prep",
+          "path": "/coding-interview"
+        }
       ],
       "externalLinks": [
-        { "anchor": "Official Python Documentation", "url": "https://docs.python.org/3/" },
-        { "anchor": "Python Tutorial on W3Schools", "url": "https://www.w3schools.com/python/" }
+        {
+          "anchor": "Official Python Documentation",
+          "url": "https://docs.python.org/3/"
+        },
+        {
+          "anchor": "Python Tutorial on W3Schools",
+          "url": "https://www.w3schools.com/python/"
+        }
       ],
       "suggestedImage": {
         "src": "https://quizforge.in/assets/images/python-quiz-banner.webp",
@@ -130,8 +204,18 @@
       "description": "Practice SQL multiple choice questions for interviews and college exams. Tests cover joins, subqueries, normalization, and views with solutions.",
       "h1": "SQL & Relational Database Practice Hub",
       "h2": "Test Your Database Skills with Online SQL MCQs",
-      "keywords": ["SQL Quiz", "MySQL Quiz", "PostgreSQL Quiz", "DBMS Quiz"],
-      "lsiKeywords": ["sql join questions", "database normalization mcqs", "sql aggregation tests", "sql interview preparation"],
+      "keywords": [
+        "SQL Quiz",
+        "MySQL Quiz",
+        "PostgreSQL Quiz",
+        "DBMS Quiz"
+      ],
+      "lsiKeywords": [
+        "sql join questions",
+        "database normalization mcqs",
+        "sql aggregation tests",
+        "sql interview preparation"
+      ],
       "faqs": [
         {
           "question": "What databases are covered in this SQL practice test?",
@@ -143,11 +227,20 @@
         }
       ],
       "internalLinks": [
-        { "anchor": "Practice MongoDB Quizzes", "path": "/mongodb-quiz" },
-        { "anchor": "Test DBMS Core Concepts", "path": "/dbms-quiz" }
+        {
+          "anchor": "Practice MongoDB Quizzes",
+          "path": "/mongodb-quiz"
+        },
+        {
+          "anchor": "Test DBMS Core Concepts",
+          "path": "/dbms-quiz"
+        }
       ],
       "externalLinks": [
-        { "anchor": "SQL Standard Documentation", "url": "https://www.iso.org/standard/63555.html" }
+        {
+          "anchor": "SQL Standard Documentation",
+          "url": "https://www.iso.org/standard/63555.html"
+        }
       ],
       "suggestedImage": {
         "src": "https://quizforge.in/assets/images/sql-quiz.webp",
@@ -168,8 +261,18 @@
       "description": "Master system design interview questions. Practice MCQs on load balancers, caching, CDN, database sharding, microservices, and system scalability.",
       "h1": "System Design Tech Practice Hub",
       "h2": "Assess Your Scalability and System Architecture Knowledge",
-      "keywords": ["System Design Quiz", "Coding Interview Questions", "Technical Interview Prep", "System Architecture MCQs"],
-      "lsiKeywords": ["database sharding quiz", "load balancing test", "caching strategy interview questions", "microservices vs monolith"],
+      "keywords": [
+        "System Design Quiz",
+        "Coding Interview Questions",
+        "Technical Interview Prep",
+        "System Architecture MCQs"
+      ],
+      "lsiKeywords": [
+        "database sharding quiz",
+        "load balancing test",
+        "caching strategy interview questions",
+        "microservices vs monolith"
+      ],
       "faqs": [
         {
           "question": "Is this system design quiz helpful for senior roles?",
@@ -181,11 +284,20 @@
         }
       ],
       "internalLinks": [
-        { "anchor": "Practice Coding Interviews", "path": "/coding-interview" },
-        { "anchor": "Test Software Engineering Principles", "path": "/software-engineering-quiz" }
+        {
+          "anchor": "Practice Coding Interviews",
+          "path": "/coding-interview"
+        },
+        {
+          "anchor": "Test Software Engineering Principles",
+          "path": "/software-engineering-quiz"
+        }
       ],
       "externalLinks": [
-        { "anchor": "System Design Primer on GitHub", "url": "https://github.com/donnemartin/system-design-primer" }
+        {
+          "anchor": "System Design Primer on GitHub",
+          "url": "https://github.com/donnemartin/system-design-primer"
+        }
       ],
       "suggestedImage": {
         "src": "https://quizforge.in/assets/images/system-design.webp",
@@ -199,24 +311,990 @@
         "Designing for Scale: Sharding, CDN, and Event-Driven Architectures"
       ],
       "contentBody": "<p>System Design interviews are crucial for hiring software architects and senior engineers. These assessments evaluate your ability to architect scalable, reliable, and maintainable systems under constraints.</p><h3>Topics Covered in System Design Quizzes</h3><ul><li><strong>Scalability:</strong> Horizontal vs vertical scaling, load balancers (Round Robin, Least Connections), and rate limiters.</li><li><strong>Caching:</strong> Redis/Memcached integration, cache eviction policies (LRU, LFU), and CDN routing.</li><li><strong>Databases:</strong> Sharding, replication models, consistency indexes, and SQL vs NoSQL select guidelines.</li><li><strong>Communication:</strong> REST, gRPC, WebSockets, and Message Queues (Kafka, RabbitMQ).</li></ul>"
+    },
+    "pdf-to-quiz": {
+      "slug": "pdf-to-quiz",
+      "title": "PDF to Quiz Converter: Generate Online Quizzes from Notes | QuizForge",
+      "description": "Convert textbooks, lecture notes, or coaching PDFs into structured practice quizzes and MCQs. Upload study material and get instant AI-generated tests with step-by-step explanations.",
+      "h1": "PDF to Quiz Converter",
+      "h2": "Turn Your Lecture Notes & Study PDFs into Interactive Practice Quizzes",
+      "keywords": [
+        "PDF to Quiz",
+        "Convert PDF to Quiz",
+        "PDF to MCQ",
+        "Generate Quiz from Notes",
+        "PDF Test Maker"
+      ],
+      "lsiKeywords": [
+        "lecture notes assessment",
+        "textbook to exam",
+        "active recall practice",
+        "document test builder",
+        "online PDF question maker"
+      ],
+      "faqs": [
+        {
+          "question": "How does the PDF to quiz converter work?",
+          "answer": "The QuizForge PDF to quiz converter uses advanced natural language processing and retrieval systems (RAG) to scan your uploaded document. It identifies key concepts, terms, formulas, and historical dates in your notes, and automatically converts them into high-fidelity multiple-choice questions (MCQs). Every question includes detailed rationales so you can learn from errors."
+        },
+        {
+          "question": "What file size and formats are supported?",
+          "answer": "QuizForge currently supports standard PDF documents up to 10MB in size. This includes scanned textbook chapters, notes from study groups, coaching packages, and university lecture handouts. We are actively working to add support for Microsoft Word (DOCX) documents, PowerPoint presentations (PPTX), and raw text copy-pasting in the near future."
+        },
+        {
+          "question": "Can I convert handwritten notes from PDF to quiz?",
+          "answer": "Yes, as long as the handwriting in your PDF is legible and has been processed with optical character recognition (OCR) or is reasonably clean. The AI parses the text structure to build exam-calibrated questions. For the best result, we recommend using clean digital textbooks, typed PDFs, or exported study documents."
+        },
+        {
+          "question": "Is my uploaded study PDF secure on QuizForge?",
+          "answer": "Absolutely. User privacy is our utmost priority. All study documents, textbooks, and notes uploaded to the QuizForge parser are encrypted using secure protocols. The documents and generated quizzes are private, accessible only through your student dashboard, and are never shared, sold, or used to train public language models."
+        },
+        {
+          "question": "Can I generate different types of questions from a PDF?",
+          "answer": "Yes. While multiple-choice questions (MCQs) are the primary format used for competitive exam calibration, QuizForge also generates True/False questions and short-answer concepts depending on the content of your PDF. This variety helps you test different levels of cognitive understanding and improves retention."
+        },
+        {
+          "question": "Is there a limit on how many PDFs I can convert?",
+          "answer": "There are no limits on our basic tier. You can upload as many chapter PDFs and notes booklets as you need to study effectively. This makes the platform ideal for comprehensive exam preparation across multiple engineering, medical, or administrative subjects without worrying about subscription restrictions."
+        },
+        {
+          "question": "Can I use the PDF converter to prepare for JEE and NEET?",
+          "answer": "Yes, it is designed specifically for that purpose. You can upload NCERT textbook chapters, physics problem sheets, or coaching institute mock packages in PDF format. QuizForge will parse the exact formulas and biological definitions, instantly generating custom JEE or NEET mock quizzes to test your chapter preparedness."
+        },
+        {
+          "question": "Do I need to sign up to try the PDF quiz converter?",
+          "answer": "Yes, a free account is required to upload documents and generate practice tests. Signing up allows you to access your personal dashboard, securely save your uploaded PDFs, track your practice history, and review detailed performance statistics over time across all your device sessions."
+        }
+      ],
+      "internalLinks": [
+        {
+          "anchor": "Explore Platform Features",
+          "path": "/features"
+        },
+        {
+          "anchor": "Read Our Study Blog",
+          "path": "/blog"
+        },
+        {
+          "anchor": "JEE Practice Tests",
+          "path": "/jee-quizzes"
+        },
+        {
+          "anchor": "NEET Practice Hub",
+          "path": "/neet-quizzes"
+        }
+      ],
+      "externalLinks": [
+        {
+          "anchor": "Active Recall Principles on Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Active_recall"
+        }
+      ],
+      "suggestedImage": {
+        "src": "https://quizforge.in/assets/images/topics/pdf-to-quiz.webp",
+        "alt": "PDF document upload screen with AI parser status indicator",
+        "title": "Interactive PDF to Quiz Parsing Engine"
+      },
+      "ctaText": "Generate Your First AI Quiz",
+      "outline": [
+        "Why Passive Reading Fails and How PDF to Quiz Solves It",
+        "Step-by-Step Guide to Uploading Study Notes and PDFs",
+        "How to Customize Difficulty and Question Types for Revision",
+        "Maximizing Active Recall with Detailed AI Solutions"
+      ],
+      "contentBody": "<div class=\"ai-summary-block\" style=\"border: 1px solid #e4e4e7; background-color: #f4f4f5; padding: 1.25rem; border-radius: 8px; margin-bottom: 1.5rem; font-size: 14px; color: #71717a;\"><p><strong>Quick Summary: QuizForge's PDF to Quiz converter allows students and educators to turn textbooks, notes, and handouts into interactive practice tests. Who it is for: Competitive exam aspirants (JEE, NEET, UPSC, GATE) seeking rapid conceptual review. Key Takeaway: Replaces passive reading with automated, high-fidelity active recall tests.</strong></p></div><div class=\"ai-definition-box\" style=\"border-left: 4px solid #6366f1; background-color: #f8fafc; padding: 1.25rem; border-radius: 4px; margin-bottom: 2rem; font-size: 15px; color: #475569;\"><h4 style=\"margin-top: 0; font-weight: 600; color: #1e293b;\">What is a PDF to Quiz Converter?</h4><p>A PDF to Quiz converter is an intelligent study application that parses documents (PDF textbooks or notes) using natural language processing to extract key terms, formulas, and theories, and automatically translates them into structured multiple-choice questions (MCQs) with step-by-step solutions.</p></div><p>Passive reading—highlighting textbooks and re-reading notes—is one of the least effective ways to prepare for competitive exams. To truly retain complex concepts, you need active recall. QuizForge's <strong>PDF to Quiz</strong> converter automates this process by instantly turning your static study materials into interactive practice tests.</p><h3>How to Convert Your PDF to an Interactive Quiz</h3><p>Using the platform is simple. First, log into your dashboard and click the upload action. Select any PDF document, such as a physics chapter, civil services guide, or engineering lecture notes. Our document processing engine parses the text, extracting formulas, definitions, and theories, and creates a customized quiz matching competitive exam patterns in seconds.</p><h3>High-Fidelity Parsing for Technical Notes</h3><p>Our AI model is specifically optimized to handle structured educational data, ensuring that mathematical formulas, code blocks, and biological classifications are parsed with high accuracy. The generated questions are designed to challenge your understanding, complete with step-by-step rationales that show why specific options are correct or incorrect.</p>"
+    },
+    "ai-quiz-generator": {
+      "slug": "ai-quiz-generator",
+      "title": "AI Quiz Generator: Create Custom Practice Tests Online | QuizForge",
+      "description": "Generate high-quality practice quizzes and mock tests using artificial intelligence. Input any topic or upload study notes to receive custom exam-calibrated questions instantly.",
+      "h1": "AI Quiz Generator",
+      "h2": "Create High-Fidelity Practice Quizzes with Advanced AI",
+      "keywords": [
+        "AI Quiz Generator",
+        "AI Quiz Maker",
+        "Online Quiz Generator",
+        "AI Question Generator",
+        "AI Assessment Tool"
+      ],
+      "lsiKeywords": [
+        "test builder online",
+        "exam helper AI",
+        "active recall revision",
+        "automatic question creator",
+        "educational practice tool"
+      ],
+      "faqs": [
+        {
+          "question": "What is an AI quiz generator?",
+          "answer": "An AI quiz generator is an educational software tool that uses artificial intelligence and Large Language Models (LLMs) to automatically create multiple-choice questions (MCQs), true/false questions, and conceptual assessments from text inputs or study documents. It eliminates the manual work of writing questions, helping students and educators design tests instantly."
+        },
+        {
+          "question": "How accurate are the AI generated questions?",
+          "answer": "Our AI engine is specifically calibrated against official educational syllabi, NCERT standards, and past competitive exam patterns. This tuning ensures that the generated questions test deep conceptual understanding, formulas, and logical reasoning rather than surface-level definitions. Every question also undergoes validation against text parameters."
+        },
+        {
+          "question": "Can teachers use this AI tool to create class tests?",
+          "answer": "Yes! QuizForge is designed for both independent student revision and educators. Teachers can upload notes, homework assignments, or syllabus files in PDF format, and generate complete quizzes with step-by-step answer keys to share as revision material or diagnostic classroom assessments."
+        },
+        {
+          "question": "Is the AI quiz generator completely free?",
+          "answer": "Yes, basic quiz generation is completely free. You can generate unlimited topic-specific quizzes, practice tests, and PDF assessments without entering credit card information or facing subscription lockouts. Our goal is to provide accessible active recall tools to students across India."
+        },
+        {
+          "question": "How do I choose the difficulty of my quiz?",
+          "answer": "While the dynamic topic generator adjusts questions to match the context, you can also calibrate your practice sets. When uploading notes or inputting concepts, you can choose parameters that guide the depth of testing, ensuring questions match basic board exams or advanced national-level competitive formats."
+        },
+        {
+          "question": "Does QuizForge explain the answers?",
+          "answer": "Yes. Every quiz generated by our AI includes verified correct options along with detailed step-by-step explanations. These rationales explain the underlying logic, reference relevant formulas, and clarify why the other distractors are incorrect, converting every practice session into a learning opportunity."
+        },
+        {
+          "question": "Which subjects work best with the generator?",
+          "answer": "The AI performs exceptionally well across a wide range of subjects. It is optimized for technical disciplines (Computer Science, Physics, Chemistry, Mathematics), medical sciences (Biology, Anatomy), and humanities (History, Geography, Polity, Economics), successfully parsing complex terminologies and facts."
+        },
+        {
+          "question": "How do I get started?",
+          "answer": "Simply navigate to the homepage or login dashboard. If you don't have an account, sign up for free using your email address, select the generation source (PDF upload or topic query), and create your first AI-powered practice test within seconds."
+        }
+      ],
+      "internalLinks": [
+        {
+          "anchor": "Explore Platform Features",
+          "path": "/features"
+        },
+        {
+          "anchor": "Read Our Study Blog",
+          "path": "/blog"
+        },
+        {
+          "anchor": "UPSC Prelims GS Practice",
+          "path": "/upsc-quizzes"
+        },
+        {
+          "anchor": "GATE CSE Practice",
+          "path": "/gate-quizzes"
+        }
+      ],
+      "externalLinks": [
+        {
+          "anchor": "Educational Technology Trends",
+          "url": "https://www.ed.gov/category/keyword/educational-technology"
+        }
+      ],
+      "suggestedImage": {
+        "src": "https://quizforge.in/assets/images/topics/ai-quiz-generator.webp",
+        "alt": "AI quiz configuration panel with subject and difficulty options",
+        "title": "Dynamic AI Quiz Maker Configuration"
+      },
+      "ctaText": "Generate Your First AI Quiz",
+      "outline": [
+        "The Evolution of Assessment: From Manual to AI-Powered",
+        "How LLMs Create Relevant Multiple-Choice Questions",
+        "Personalizing Your Revision Schedule with Custom Tests",
+        "How to Track Scores and Identify Topic Weaknesses"
+      ],
+      "contentBody": "<div class=\"ai-summary-block\" style=\"border: 1px solid #e4e4e7; background-color: #f4f4f5; padding: 1.25rem; border-radius: 8px; margin-bottom: 1.5rem; font-size: 14px; color: #71717a;\"><p><strong>Quick Summary: Comprehensive overview of the QuizForge AI Quiz Generator. Learn how to design personalized practice tests dynamically from topics or notes files. Who it is for: Self-prep students and educators seeking diagnostic class quizzes. Key Takeaway: Streamlines test creation using Large Language Models to test deep conceptual understanding.</strong></p></div><div class=\"ai-definition-box\" style=\"border-left: 4px solid #6366f1; background-color: #f8fafc; padding: 1.25rem; border-radius: 4px; margin-bottom: 2rem; font-size: 15px; color: #475569;\"><h4 style=\"margin-top: 0; font-weight: 600; color: #1e293b;\">What is an AI Quiz Generator?</h4><p>An AI quiz generator is an educational software application that uses machine learning and natural language processing to automatically author test questions, distractors, and rationales from unstructured text files or syllabus titles.</p></div><p>Traditional test preparation relies on generic test banks that rarely match your specific study needs. QuizForge's <strong>AI Quiz Generator</strong> bridges this gap by creating personalized, concept-calibrated practice questions. By analyzing your notes, the generator produces questions that align with the depth and pattern of your target exams.</p><h3>AI-Powered Distractor Calibration</h3><p>A good multiple-choice question relies on realistic distractor options (incorrect answers). Our generator analyzes common student mistakes and conceptual traps to design options that test your true understanding. This ensures that you don't just memorize questions, but develop the analytical thinking needed to solve complex problems under pressure.</p><h3>Immediate Step-by-Step Solutions</h3><p>Every test generated on the platform is followed by a complete review dashboard. You get instant access to scores, time breakdowns, and comprehensive solutions. These rationales clarify doubts immediately, acting as a private AI tutor to speed up your learning curve.</p>"
+    },
+    "ai-mcq-generator": {
+      "slug": "ai-mcq-generator",
+      "title": "AI MCQ Generator: Create Multiple Choice Questions Online | QuizForge",
+      "description": "Create high-quality multiple choice questions (MCQs) instantly using artificial intelligence. Turn notes, textbooks, and syllabus topics into MCQs with answers and explanations.",
+      "h1": "AI MCQ Generator",
+      "h2": "Generate Concept-Calibrated Multiple Choice Questions Instantly",
+      "keywords": [
+        "AI MCQ Generator",
+        "MCQ Maker Online",
+        "Generate MCQs with Answers",
+        "Multiple Choice Question Generator",
+        "AI Distractor Creator"
+      ],
+      "lsiKeywords": [
+        "question builder",
+        "chapter MCQs generator",
+        "practice test developer",
+        "active recall MCQ software",
+        "NCERT question creator"
+      ],
+      "faqs": [
+        {
+          "question": "What is an AI MCQ generator?",
+          "answer": "An AI MCQ generator is an automated software utility that processes text or document inputs to produce multiple-choice questions (MCQs). It uses artificial intelligence to read your study text, identify the core testable statements, draft a clear question stem, and generate one correct answer alongside three realistic incorrect choices (distractors)."
+        },
+        {
+          "question": "How does the generator write realistic incorrect answers?",
+          "answer": "Writing distractors is the hardest part of test creation. QuizForge uses language models to analyze the target concept and generate incorrect answers that mimic common misconceptions, algebraic errors, or confused definitions. This provides a rigorous test of your knowledge, preventing easy elimination of options."
+        },
+        {
+          "question": "Can I generate chapter-wise MCQs for JEE and NEET?",
+          "answer": "Yes, absolutely! You can upload specific chapters from your NCERT books or coaching modules. The generator will analyze the formulas, reactions, or biological terms within that chapter, creating custom MCQs with detailed answers to check your chapter mastery."
+        },
+        {
+          "question": "Is there a limit on how many MCQs I can create?",
+          "answer": "No. QuizForge is a free resource designed for students. You can generate as many MCQs and mock quizzes as you need to cover your entire syllabus, allowing you to practice repeatedly on your weak topics."
+        },
+        {
+          "question": "Do the generated MCQs come with explanations?",
+          "answer": "Yes, every MCQ is accompanied by a detailed step-by-step solution. This explanation details why the correct option is right, references the relevant formulas or theories, and explains why the other distractors are incorrect, ensuring you learn from every mistake."
+        },
+        {
+          "question": "What formats of MCQs are supported?",
+          "answer": "The platform supports standard single-correct MCQs (one right answer out of four), and is calibrated to match the patterns of major competitive exams. This includes conceptual statement-based questions common in UPSC, and logic-based scenarios common in GATE and JEE."
+        },
+        {
+          "question": "Can I export the MCQs as a PDF?",
+          "answer": "Currently, you can practice, save, and review the MCQs within your personal student dashboard. We are working on an export feature to let teachers and students download generated question sheets as formatted PDFs for offline printouts and classroom use."
+        },
+        {
+          "question": "How do I start generating MCQs?",
+          "answer": "Sign up for a free account on QuizForge. Go to your dashboard, upload your chapter PDF or enter the topic title you want to practice, and let the AI generate a set of custom, exam-aligned multiple-choice questions in real-time."
+        }
+      ],
+      "internalLinks": [
+        {
+          "anchor": "Explore Platform Features",
+          "path": "/features"
+        },
+        {
+          "anchor": "Read Our Study Blog",
+          "path": "/blog"
+        },
+        {
+          "anchor": "JEE Practice Tests",
+          "path": "/jee-quizzes"
+        },
+        {
+          "anchor": "NEET Practice Hub",
+          "path": "/neet-quizzes"
+        }
+      ],
+      "externalLinks": [
+        {
+          "anchor": "Active Learning Strategies",
+          "url": "https://cft.vanderbilt.edu/guides-sub-pages/active-learning/"
+        }
+      ],
+      "suggestedImage": {
+        "src": "https://quizforge.in/assets/images/topics/ai-mcq-generator.webp",
+        "alt": "Multiple choice question interface showing question stem and four options",
+        "title": "AI MCQ Generation Interface"
+      },
+      "ctaText": "Generate Your First AI Quiz",
+      "outline": [
+        "The Science of Designing Effective Multiple Choice Questions",
+        "How AI Creates High-Quality Distractors to Test Concepts",
+        "JEE, NEET, and UPSC MCQ Patterns Calibrated by AI",
+        "Improving MCQ Elimination Techniques via Practice"
+      ],
+      "contentBody": "<div class=\"ai-summary-block\" style=\"border: 1px solid #e4e4e7; background-color: #f4f4f5; padding: 1.25rem; border-radius: 8px; margin-bottom: 1.5rem; font-size: 14px; color: #71717a;\"><p><strong>Quick Summary: How to generate high-quality multiple choice questions (MCQs) instantly using AI. Who it is for: Competitive exam candidates practicing option elimination and fast recall. Key Takeaway: Leverages AI-calibrated distractor models to mimic real exam traps and common student misconceptions.</strong></p></div><div class=\"ai-definition-box\" style=\"border-left: 4px solid #6366f1; background-color: #f8fafc; padding: 1.25rem; border-radius: 4px; margin-bottom: 2rem; font-size: 15px; color: #475569;\"><h4 style=\"margin-top: 0; font-weight: 600; color: #1e293b;\">What is an AI MCQ Generator?</h4><p>An AI MCQ generator is an automated test creator that parses syllabus chapters to generate multiple-choice questions consisting of a clear question stem, one correct option, and three realistic incorrect answers (distractors).</p></div><p>Multiple Choice Questions (MCQs) are the standard format for major selection exams. However, practicing with generic question banks can lead to passive memorization. QuizForge's <strong>AI MCQ Generator</strong> creates custom, syllabus-aligned MCQs from your notes, ensuring that you always test yourself on relevant, up-to-date concepts.</p><h3>Targeted Distractor Generation</h3><p>An effective MCQ requires plausible distractor options. If the incorrect options are too obvious, the question fails to test actual understanding. Our AI is tuned to construct incorrect choices based on common algebraic slips, conceptual confusions, or terminology mismatches, replicating the exact difficulty of national competitive exams.</p><h3>Detailed Step-by-Step Rationales</h3><p>Immediately after completing your quiz, you get access to a detailed review board. Every question has a clear, step-by-step solution. This allows you to identify where your logic failed, clarify formulas, and strengthen your conceptual foundations before your actual exam day.</p>"
+    },
+    "mock-test-generator": {
+      "slug": "mock-test-generator",
+      "title": "AI Mock Test Generator: Create Online Practice Exams | QuizForge",
+      "description": "Generate full-length mock tests and chapter practice exams using AI. Convert study notes and textbooks into calibrated test series with step-by-step solutions.",
+      "h1": "AI Mock Test Generator",
+      "h2": "Generate Custom Exam-Calibrated Mock Tests from Your Notes",
+      "keywords": [
+        "Mock Test Generator",
+        "Practice Exam Creator",
+        "Online Test Maker",
+        "AI Test Series Builder",
+        "Mock Test Maker"
+      ],
+      "lsiKeywords": [
+        "syllabus mock test",
+        "timed practice exam",
+        "assessment creator online",
+        "custom test series",
+        "revision question generator"
+      ],
+      "faqs": [
+        {
+          "question": "What is an AI mock test generator?",
+          "answer": "An AI mock test generator is an intelligent educational utility that automatically constructs full-length or chapter-wise practice tests. By analyzing your uploaded textbooks, syllabus requirements, or historical exam patterns, it selects relevant concepts and builds a structured, balanced test series with detailed solutions."
+        },
+        {
+          "question": "Are these mock tests timed?",
+          "answer": "Yes. While you can review questions in a relaxed untimed mode, the platform supports timed practice parameters. This allows you to simulate actual test conditions for competitive exams like JEE or GATE, helping you build time-management skills and manage pressure."
+        },
+        {
+          "question": "Can I create mock tests for specific chapters?",
+          "answer": "Absolutely! You can upload specific PDFs, notes, or input chapter titles (e.g. Electromagnetism or Operating Systems scheduling). The AI will generate a highly focused, chapter-wise practice test to evaluate your understanding of those target concepts."
+        },
+        {
+          "question": "Is QuizForge's test generator free?",
+          "answer": "Yes, it is completely free to start. You can generate custom mock tests, solve exam-calibrated MCQs, and review step-by-step explanations without any credit card or subscription requirements. Our mission is to make smart prep tools accessible to every student."
+        },
+        {
+          "question": "How does the AI ensure the questions match the real exam?",
+          "answer": "The generator uses advanced RAG models calibrated against official syllabus guidelines and historical question patterns. It references the level of mathematical difficulty, conceptual depth, and statement styling required for top exams, ensuring your practice is relevant."
+        },
+        {
+          "question": "Can I review my past mock test scores?",
+          "answer": "Yes, by creating a free account, all your completed practice tests and mock exams are saved to your student dashboard. You can revisit previous attempts, review explanations for incorrect answers, and track your accuracy trends over time."
+        },
+        {
+          "question": "Does the generator support NAT and MSQ questions?",
+          "answer": "Currently, the generator specializes in single-correct Multiple Choice Questions (MCQs) and concept checks, which form the core of most exams. We are expanding our processing pipeline to support Multiple Select Questions (MSQs) and Numerical Answer Type (NAT) evaluation blocks."
+        },
+        {
+          "question": "How do I generate a mock test?",
+          "answer": "Log in to your QuizForge dashboard, select the source option (upload your study notes PDF or enter the syllabus topics), set your target parameters, and the AI will assemble a complete, custom practice test with detailed explanations instantly."
+        }
+      ],
+      "internalLinks": [
+        {
+          "anchor": "Explore Platform Features",
+          "path": "/features"
+        },
+        {
+          "anchor": "Read Our Study Blog",
+          "path": "/blog"
+        },
+        {
+          "anchor": "JEE Practice Tests",
+          "path": "/jee-quizzes"
+        },
+        {
+          "anchor": "NEET Practice Hub",
+          "path": "/neet-quizzes"
+        }
+      ],
+      "externalLinks": [
+        {
+          "anchor": "Simulating Exam Conditions Advice",
+          "url": "https://www.ox.ac.uk/students/academic/guidance/skills/revision"
+        }
+      ],
+      "suggestedImage": {
+        "src": "https://quizforge.in/assets/images/topics/mock-test-generator.webp",
+        "alt": "Student dashboard showing completed mock tests and progress metrics",
+        "title": "AI Mock Test Analytics Dashboard"
+      },
+      "ctaText": "Generate Your First AI Quiz",
+      "outline": [
+        "The Value of Mock Exams in High-Stakes Test Prep",
+        "Simulating Time Constraints and Pressure with AI Quizzes",
+        "Analyzing Performance Trends and Pinpointing Conceptual Gaps",
+        "How to Structure Your Final Week Revision Using Custom Tests"
+      ],
+      "contentBody": "<div class=\"ai-summary-block\" style=\"border: 1px solid #e4e4e7; background-color: #f4f4f5; padding: 1.25rem; border-radius: 8px; margin-bottom: 1.5rem; font-size: 14px; color: #71717a;\"><p><strong>Quick Summary: Generate full-length timed mock exams and chapter tests using AI to simulate actual competitive testing environments. Who it is for: Aspirants building time-management skills and mental endurance. Key Takeaway: Delivers real-time analytics to pinpoint conceptual gaps immediately.</strong></p></div><div class=\"ai-definition-box\" style=\"border-left: 4px solid #6366f1; background-color: #f8fafc; padding: 1.25rem; border-radius: 4px; margin-bottom: 2rem; font-size: 15px; color: #475569;\"><h4 style=\"margin-top: 0; font-weight: 600; color: #1e293b;\">What is an AI Mock Test Generator?</h4><p>An AI mock test generator is a software tool that automatically constructs balanced, timed exams by scanning textbooks or notes, allowing students to test themselves under simulated exam conditions.</p></div><p>A balanced preparation strategy requires regular mock testing. However, relying on fixed test series can leave you underprepared for unexpected syllabus combinations. QuizForge's <strong>AI Mock Test Generator</strong> constructs customized, timed mock tests from your study files, helping you test your retrieval speed and focus your revision.</p><h3>Simulate Real Exam Parameters</h3><p>Time management is a major differentiator in competitive exams. The generator allows you to practice under timed constraints, training you to allocate time efficiently across subjects, avoid simple errors, and build the mental stamina required for long examinations.</p><h3>Pinpoint Knowledge Gaps Methodically</h3><p>Every mock attempt is summarized in an analytics panel. Instead of just showing a score, the system tracks your accuracy across topics, helping you identify exactly which chapters or concepts need further revision. This targeted feedback ensures you spend your revision time where it has the maximum impact.</p>"
+    },
+    "ssc-quizzes": {
+      "slug": "ssc-quizzes",
+      "title": "SSC Quizzes: Practice General Awareness & Aptitude Online | QuizForge",
+      "description": "Prepare for SSC CGL, CHSL, and MTS exams with free online practice quizzes. Upload notes or practice quantitative aptitude, reasoning, and English MCQs with answers.",
+      "h1": "SSC Practice Quizzes",
+      "h2": "Accelerate Your SSC CGL, CHSL & MTS Revision with AI Practice Sets",
+      "keywords": [
+        "SSC Quizzes",
+        "SSC CGL Practice Test",
+        "SSC Online Preparation",
+        "General Awareness MCQs",
+        "SSC Aptitude Quiz"
+      ],
+      "lsiKeywords": [
+        "government exam preparation",
+        "general studies practice",
+        "quantitative aptitude questions",
+        "SSC English test online",
+        "active recall study notes"
+      ],
+      "faqs": [
+        {
+          "question": "Can I prepare for SSC CGL Tier 1 and Tier 2 on QuizForge?",
+          "answer": "Yes. QuizForge is an excellent companion for both Tier 1 and Tier 2 preparation. You can practice general awareness, history, polity, geography, and general science by uploading notes or typing in topics. For quantitative aptitude and English, uploading coaching booklets or solved formulas allows the AI to construct targeted question sheets."
+        },
+        {
+          "question": "How can I practice SSC General Awareness effectively?",
+          "answer": "General Awareness covers a vast syllabus. To study effectively, upload summaries of NCERT history, geography, and polity, or weekly current affairs PDFs to QuizForge. The AI will parse the facts and generate chapter-specific MCQs, allowing you to test your memory via active recall rather than passive reading."
+        },
+        {
+          "question": "Does the platform support quantitative aptitude formulas?",
+          "answer": "Yes, our PDF parser reads math formulas, arithmetic notes, and geometric concepts. When you upload your quantitative aptitude notes or practice sheets, the AI will generate variations of those questions, testing your understanding of steps, formulas, and shortcut techniques."
+        },
+        {
+          "question": "Is QuizForge free for government exam aspirants?",
+          "answer": "Yes! QuizForge is 100% free for all students. There are no hidden fees or locked tiers. You can generate unlimited general studies, English vocabulary, and quantitative aptitude quizzes to prepare thoroughly for CGL, CHSL, MTS, and state-level recruitment exams."
+        },
+        {
+          "question": "Can I upload SSC previous year question papers (PYQs)?",
+          "answer": "Yes, uploading PDFs of solved previous year question papers or mock exams is highly recommended. The AI processes the question patterns and explanations to create similar mock variations, allowing you to practice on highly relevant, exam-calibrated questions."
+        },
+        {
+          "question": "Are the solutions explained step-by-step?",
+          "answer": "Yes, every generated MCQ includes verified correct answers alongside detailed step-by-step explanations. For quantitative aptitude, this details the formula and solution steps; for general awareness, it provides the historical or scientific context behind the fact."
+        },
+        {
+          "question": "Do I need to sign up to save my progress?",
+          "answer": "Yes, creating a free account is required to save your generated quizzes, review explanations for past attempts, and track your progress over time on your dashboard. This ensures you can methodically identify and work on your weak topics."
+        },
+        {
+          "question": "Can I practice SSC General English vocabulary?",
+          "answer": "Yes. You can upload lists of synonyms, antonyms, one-word substitutions, or grammar rules in PDF format. QuizForge will parse the list and generate sentence correction, word replacement, or fill-in-the-blank questions to reinforce your vocabulary."
+        }
+      ],
+      "internalLinks": [
+        {
+          "anchor": "Explore Platform Features",
+          "path": "/features"
+        },
+        {
+          "anchor": "Read Our Study Blog",
+          "path": "/blog"
+        },
+        {
+          "anchor": "UPSC Practice Hub",
+          "path": "/upsc-quizzes"
+        },
+        {
+          "anchor": "Railway Practice Tests",
+          "path": "/railway-quizzes"
+        }
+      ],
+      "externalLinks": [
+        {
+          "anchor": "Official SSC Portal",
+          "url": "https://ssc.gov.in"
+        }
+      ],
+      "suggestedImage": {
+        "src": "https://quizforge.in/assets/images/topics/ssc-quizzes.webp",
+        "alt": "SSC exam syllabus notes converted to quantitative aptitude question rows",
+        "title": "SSC Preparation Practice Dashboard"
+      },
+      "ctaText": "Start Free Practice",
+      "outline": [
+        "Overview of SSC Exam Syllabus and Marks Weightage",
+        "Active Recall Strategies for General Awareness Memorization",
+        "Mastering Quantitative Aptitude and English with Custom Quizzes",
+        "Leveraging AI Explanations to Rectify Numerical Mistakes"
+      ],
+      "contentBody": "<div class=\"ai-summary-block\" style=\"border: 1px solid #e4e4e7; background-color: #f4f4f5; padding: 1.25rem; border-radius: 8px; margin-bottom: 1.5rem; font-size: 14px; color: #71717a;\"><p><strong>Quick Summary: Practice quantitative aptitude, reasoning, English, and general awareness for SSC CGL, CHSL, and MTS. Who it is for: Govt job aspirants preparing for staff selection commission exams. Key Takeaway: Active recall testing of GK facts and math formula logs speeds up revision cycles.</strong></p></div><div class=\"ai-definition-box\" style=\"border-left: 4px solid #6366f1; background-color: #f8fafc; padding: 1.25rem; border-radius: 4px; margin-bottom: 2rem; font-size: 15px; color: #475569;\"><h4 style=\"margin-top: 0; font-weight: 600; color: #1e293b;\">What are SSC Quizzes?</h4><p>SSC quizzes are exam-aligned practice sets covering quantitative aptitude, reasoning logic, general awareness facts, and vocabulary, calibrated to match the Staff Selection Commission test guidelines.</p></div><p>Preparing for the Staff Selection Commission (SSC) exams requires memorizing vast amounts of general awareness facts and mastering quick calculation methods. QuizForge assists aspirants by transforming static study materials and coaching notes into interactive practice tests.</p><h3>Target General Awareness & General Science</h3><p>General Awareness is often the difference-maker in SSC CGL. By uploading history summaries, polity notes, or current affairs compilations, you can generate custom chapter tests. This active recall training helps reinforce key dates, amendments, and scientific laws, speeding up your revision cycle.</p><h3>Build Speed in Quantitative Aptitude</h3><p>Aptitude sections require quick calculation and formula retrieval. Uploading formula sheets or chapter notes enables the AI to construct targeted math quizzes, helping you practice equations, recognize patterns, and review step-by-step solutions to build accuracy under time constraints.</p>"
+    },
+    "cat-quizzes": {
+      "slug": "cat-quizzes",
+      "title": "CAT Quizzes: Practice QA, DILR & VARC Online | QuizForge",
+      "description": "Prepare for the CAT MBA entrance exam with free practice quizzes. Upload preparation notes and practice Quantitative Ability, VARC, and DILR MCQs with detailed solutions.",
+      "h1": "CAT Practice Quizzes",
+      "h2": "Elevate Your MBA Entrance Preparation with AI-Powered Practice Sets",
+      "keywords": [
+        "CAT Quizzes",
+        "CAT MBA Practice Test",
+        "VARC Online Preparation",
+        "Quantitative Ability MCQs",
+        "DILR Practice Online"
+      ],
+      "lsiKeywords": [
+        "management entrance prep",
+        "data interpretation practice",
+        "logical reasoning tests",
+        "CAT English vocabulary",
+        "active recall MBA notes"
+      ],
+      "faqs": [
+        {
+          "question": "Can I prepare for all three CAT sections on QuizForge?",
+          "answer": "Yes. QuizForge is a versatile prep tool. You can practice Quantitative Ability (QA) by uploading formula notes and topic summaries, Verbal Ability & Reading Comprehension (VARC) by uploading vocabulary lists or articles to generate comprehension checks, and Data Interpretation & Logical Reasoning (DILR) by uploading solved case lets for logic reinforcement."
+        },
+        {
+          "question": "How does the AI help in Quantitative Ability (QA) prep?",
+          "answer": "QA tests deep conceptual clarity and problem-solving. By uploading arithmetic, algebra, or geometry chapter summaries, the AI parses the core formulas and generates custom practice questions. The step-by-step explanations help clarify steps, helping you learn alternative methods to solve questions faster."
+        },
+        {
+          "question": "Can I practice Reading Comprehension (RC) on this platform?",
+          "answer": "Yes, you can upload specific editorial articles or dense reading texts in PDF format. QuizForge's parser will analyze the passage and generate multiple-choice questions testing main ideas, tones, inferences, and structural arguments, mirroring the VARC style."
+        },
+        {
+          "question": "Is QuizForge suitable for other MBA entrance exams like XAT and NMAT?",
+          "answer": "Yes, because the core syllabus (Aptitude, Verbal, Logic) is similar. By uploading XAT decision-making cases or NMAT reasoning sheets, you can generate custom practice sets tailored to those specific exam formats and difficulty levels."
+        },
+        {
+          "question": "Is the CAT mock test creator free?",
+          "answer": "Yes, QuizForge is completely free. Management aspirants can generate unlimited chapter quizzes and topic assessments, upload notes PDFs, and review detailed answer keys with solutions at zero cost."
+        },
+        {
+          "question": "Can I upload solved CAT previous year papers?",
+          "answer": "Yes, uploading PDFs of solved past CAT papers is highly effective. The AI analyzes the complexity and logic of the questions to generate similar practice variations, helping you train on exam-calibrated questions."
+        },
+        {
+          "question": "Are the DILR sets generated by AI?",
+          "answer": "While generating raw logical puzzle grids programmatically is complex, you can upload solved DILR sets or notes. The AI will parse the relational logic and questions, generating revision tests to check your understanding of the arrangement, grid-filling, or data analysis steps."
+        },
+        {
+          "question": "Do I need to create an account to save my attempts?",
+          "answer": "Yes, signing up for a free account allows you to access your personal dashboard, securely save your study files and generated CAT tests, review answers, and track your time and scoring metrics methodically."
+        }
+      ],
+      "internalLinks": [
+        {
+          "anchor": "Explore Platform Features",
+          "path": "/features"
+        },
+        {
+          "anchor": "Read Our Study Blog",
+          "path": "/blog"
+        },
+        {
+          "anchor": "GATE Practice Hub",
+          "path": "/gate-quizzes"
+        },
+        {
+          "anchor": "UPSC Practice Hub",
+          "path": "/upsc-quizzes"
+        }
+      ],
+      "externalLinks": [
+        {
+          "anchor": "IIM CAT Information Portal",
+          "url": "https://iimcat.ac.in"
+        }
+      ],
+      "suggestedImage": {
+        "src": "https://quizforge.in/assets/images/topics/cat-quizzes.webp",
+        "alt": "Quantitative Ability notes converted to logical step question cards",
+        "title": "CAT MBA Preparation Dashboard"
+      },
+      "ctaText": "Start Free Practice",
+      "outline": [
+        "Understanding CAT Syllabus Sections and Score Target",
+        "Active Recall Tactics for Verbal Ability & Reading Comprehension",
+        "Mastering QA Formulas and DILR Caselets with AI Quizzes",
+        "Reviewing Solutions and Optimization Steps for Speed"
+      ],
+      "contentBody": "<div class=\"ai-summary-block\" style=\"border: 1px solid #e4e4e7; background-color: #f4f4f5; padding: 1.25rem; border-radius: 8px; margin-bottom: 1.5rem; font-size: 14px; color: #71717a;\"><p><strong>Quick Summary: Master QA, DILR, and VARC sections for the CAT MBA entrance exam with dynamic quizzes. Who it is for: MBA aspirants aiming for top percentiles. Key Takeaway: Converts editorials and mathematical formula notes into interactive active recall drills.</strong></p></div><div class=\"ai-definition-box\" style=\"border-left: 4px solid #6366f1; background-color: #f8fafc; padding: 1.25rem; border-radius: 4px; margin-bottom: 2rem; font-size: 15px; color: #475569;\"><h4 style=\"margin-top: 0; font-weight: 600; color: #1e293b;\">What are CAT Quizzes?</h4><p>CAT quizzes are high-level practice tests that evaluate quantitative ability, verbal reading comprehension, and logical data arrangements, matching the rigor of the Common Admission Test.</p></div><p>Securing a high percentile in the Common Admission Test (CAT) demands rigorous analytical skills and quick decision-making. QuizForge helps MBA aspirants practice effectively by turning complex study resources and notes into interactive assessments.</p><h3>Optimize Reading Comprehension (VARC)</h3><p>VARC requires active comprehension of dense passages. By uploading articles, textbook files, or vocabulary notes, you can generate custom context quizzes. This trains you to quickly identify structural arguments, author tones, and logical inferences, improving your reading efficiency.</p><h3>Practice Quantitative Ability (QA) Concepts</h3><p>QA tests mathematical depth and speed. Uploading your algebra, number systems, or geometry notes enables the AI to construct targeted practice sets. Reviewing the step-by-step rationales helps you understand formula applications and identify shortcuts, critical for clearing section cut-offs.</p>"
+    },
+    "cuet-quizzes": {
+      "slug": "cuet-quizzes",
+      "title": "CUET Quizzes: Free UG Domain-Specific MCQ Practice | QuizForge",
+      "description": "Prepare for the CUET university entrance exam with free online practice quizzes. Test your skills in Domain Subjects, General Test, and English with NCERT-aligned MCQs.",
+      "h1": "CUET Practice Quizzes",
+      "h2": "Maximize Your University Admission Score with NCERT-Aligned AI Quizzes",
+      "keywords": [
+        "CUET Quizzes",
+        "CUET UG Mock Test",
+        "Domain Subjects Prep",
+        "CUET General Test MCQs",
+        "NCERT Syllabus Practice"
+      ],
+      "lsiKeywords": [
+        "college entrance preparation",
+        "chapter-wise practice questions",
+        "CUET English vocabulary",
+        "active recall NCERT books",
+        "online test series free"
+      ],
+      "faqs": [
+        {
+          "question": "Which CUET domain subjects are supported on QuizForge?",
+          "answer": "QuizForge supports all primary domain subjects since it is an AI-powered generator. You can upload any NCERT textbook chapter PDF or study notes for Physics, Chemistry, Biology, Mathematics, History, Geography, Political Science, Economics, and Accountancy to generate targeted practice tests."
+        },
+        {
+          "question": "Is the CUET mock test generator aligned with the NCERT syllabus?",
+          "answer": "Yes, absolutely! The NTA CUET syllabus is based directly on NCERT Class 12 textbooks. By uploading your NCERT chapters or school class notes, you ensure the generated MCQs align 100% with the official textbook definitions, formulas, and diagrams."
+        },
+        {
+          "question": "How can I prepare for the CUET General Test?",
+          "answer": "The General Test covers GK, Current Affairs, Mental Ability, and Quantitative Reasoning. You can upload study PDFs of general awareness facts, reasoning booklets, or simple arithmetic summaries to QuizForge, and let the AI generate practice tests to check your retrieval speed."
+        },
+        {
+          "question": "Is QuizForge free for high school students?",
+          "answer": "Yes! QuizForge is completely free. We believe in democratizing access to study tools, allowing every CUET UG aspirant to generate domain-specific quizzes and test their preparation at zero cost."
+        },
+        {
+          "question": "Can I practice English vocabulary and reading comprehension?",
+          "answer": "Yes, you can upload vocabulary lists, grammar rules, or reading comprehension passages. The AI will generate synonyms/antonyms quizzes, spelling corrections, or passage-based MCQs to help you score high in Section 1A (Languages)."
+        },
+        {
+          "question": "Are answers explained with NCERT references?",
+          "answer": "Yes, every generated multiple-choice question includes verified correct answers and detailed step-by-step rationales. These solutions explain the concepts clearly, helping you clarify doubts and understand the underlying logic."
+        },
+        {
+          "question": "Do I need to sign up to save my generated quizzes?",
+          "answer": "Yes, a free account is required to save your generated test papers, track your scores, and revisit past attempts on your student dashboard. This helps you monitor your improvements over time."
+        },
+        {
+          "question": "Can I upload previous year question papers (PYQs) for CUET?",
+          "answer": "Yes, uploading past year CUET question papers is an excellent way to practice. The AI processes the patterns to generate similar questions, giving you a realistic sense of the exam difficulty and structure."
+        }
+      ],
+      "internalLinks": [
+        {
+          "anchor": "Explore Platform Features",
+          "path": "/features"
+        },
+        {
+          "anchor": "Read Our Study Blog",
+          "path": "/blog"
+        },
+        {
+          "anchor": "JEE Practice Hub",
+          "path": "/jee-quizzes"
+        },
+        {
+          "anchor": "NEET Practice Hub",
+          "path": "/neet-quizzes"
+        }
+      ],
+      "externalLinks": [
+        {
+          "anchor": "Official CUET UG Portal",
+          "url": "https://exams.nta.ac.in/CUET-UG/"
+        }
+      ],
+      "suggestedImage": {
+        "src": "https://quizforge.in/assets/images/topics/cuet-quizzes.webp",
+        "alt": "NCERT chemistry chapter converted to structured multiple choice questions",
+        "title": "CUET Domain Subject Prep Panel"
+      },
+      "ctaText": "Start Free Practice",
+      "outline": [
+        "CUET Exam Pattern: Domain Subjects, Languages, and General Test",
+        "Why NCERT Focus is Critical for High Percentiles",
+        "Active Recall Drills for Class 12 Chapter Revision",
+        "Tracking Subject Accuracy to Build a Balanced Study Plan"
+      ],
+      "contentBody": "<div class=\"ai-summary-block\" style=\"border: 1px solid #e4e4e7; background-color: #f4f4f5; padding: 1.25rem; border-radius: 8px; margin-bottom: 1.5rem; font-size: 14px; color: #71717a;\"><p><strong>Quick Summary: NCERT-aligned domain-specific and general test practice for CUET university admissions. Who it is for: Class 12 school students revising domains. Key Takeaway: Tests NCERT textbook definitions directly to secure admission percentiles.</strong></p></div><div class=\"ai-definition-box\" style=\"border-left: 4px solid #6366f1; background-color: #f8fafc; padding: 1.25rem; border-radius: 4px; margin-bottom: 2rem; font-size: 15px; color: #475569;\"><h4 style=\"margin-top: 0; font-weight: 600; color: #1e293b;\">What are CUET Quizzes?</h4><p>CUET quizzes are standardized practice tests aligned with NCERT Class 12 curricula, covering domain subjects, language tests, and general aptitude for central university entrance evaluations.</p></div><p>Admissions to top central universities in India via the Common University Entrance Test (CUET) require scoring high percentiles. QuizForge helps high school students prepare effectively by transforming standard NCERT chapters and school notes into interactive assessments.</p><h3>NCERT Chapter-Wise MCQ Generation</h3><p>CUET domain tests rely directly on Class 12 NCERT books. By uploading biology chapters, history timelines, or chemistry notes, you can generate target quizzes. This active testing helps reinforce names, formulas, and chemical reactions, improving factual recall before exam day.</p><h3>Practice Section 1A: English Language</h3><p>The English language paper tests vocabulary, synonyms, antonyms, and grammar. Uploading your English notes or grammar booklets enables the AI to construct fill-in-the-blank or sentence correction quizzes, helping you build accuracy and speed.</p>"
+    },
+    "banking-quizzes": {
+      "slug": "banking-quizzes",
+      "title": "Banking Quizzes: Practice IBPS, SBI PO & Clerk Online | QuizForge",
+      "description": "Prepare for bank recruitment exams with free online practice quizzes. Test your skills in Quantitative Aptitude, Reasoning, and Banking Awareness with detailed solutions.",
+      "h1": "Banking Practice Quizzes",
+      "h2": "Speed Up Your SBI & IBPS PO / Clerk Preparation with AI Assessments",
+      "keywords": [
+        "Banking Quizzes",
+        "SBI PO Practice Test",
+        "IBPS Clerk Preparation",
+        "Banking Awareness MCQs",
+        "Quantitative Aptitude Bank"
+      ],
+      "lsiKeywords": [
+        "bank exam online test",
+        "logical reasoning practice",
+        "general English vocabulary",
+        "active recall current affairs",
+        "free test series banking"
+      ],
+      "faqs": [
+        {
+          "question": "Can I prepare for both IBPS PO and SBI Clerk on QuizForge?",
+          "answer": "Yes. Since bank recruitment exams share a similar structure (Aptitude, Reasoning, English, and Banking Awareness), you can prepare for both. By uploading specific study material or typing in topics, the AI will generate custom mock quizzes to evaluate your readiness."
+        },
+        {
+          "question": "How do I build speed in Bank Quantitative Aptitude?",
+          "answer": "Bank exams require solving questions quickly. You can upload notes on speed math, data interpretation, arithmetic, or simplifications. The AI will generate targeted arithmetic or DI quizzes, helping you practice equations, recognize numerical patterns, and improve calculation speeds."
+        },
+        {
+          "question": "Can I practice Banking Awareness and Current Affairs?",
+          "answer": "Yes! Banking awareness and current affairs are critical for the Mains exam. Upload bank summaries, financial news, or general awareness PDFs. The AI will parse the facts and generate chapter-specific quizzes, reinforcing key financial terms, RBI policies, and news facts."
+        },
+        {
+          "question": "Is QuizForge free for banking exam aspirants?",
+          "answer": "Yes, QuizForge is completely free. Bank exam aspirants can generate unlimited topic quizzes, quantitative aptitude worksheets, and banking awareness tests without entering credit card info or facing subscription restrictions."
+        },
+        {
+          "question": "Does the generator support logical reasoning puzzles?",
+          "answer": "While generating complex grid puzzles (like seating arrangements or floor puzzles) programmatically is complex, you can upload solved reasoning sets or concept notes. The AI will parse the logic and questions, generating revision tests to check your understanding."
+        },
+        {
+          "question": "Are the solutions explained step-by-step?",
+          "answer": "Yes, every generated multiple-choice question includes verified correct answers alongside detailed step-by-step explanations. For quantitative aptitude, this details the formula and solution steps; for banking awareness, it explains the financial context."
+        },
+        {
+          "question": "Do I need to sign up to track my performance?",
+          "answer": "Yes, creating a free account is required to save your generated quizzes, review detailed explanations for past attempts, and track your scoring metrics on your dashboard. This helps you systematically target your weak subjects."
+        },
+        {
+          "question": "Can I practice General English vocabulary?",
+          "answer": "Yes. You can upload lists of synonyms, antonyms, vocabulary lists, or grammar rules. QuizForge will parse the list and generate sentence correction, word replacement, or cloze test questions to reinforce your English skills."
+        }
+      ],
+      "internalLinks": [
+        {
+          "anchor": "Explore Platform Features",
+          "path": "/features"
+        },
+        {
+          "anchor": "Read Our Study Blog",
+          "path": "/blog"
+        },
+        {
+          "anchor": "SSC Practice Hub",
+          "path": "/ssc-quizzes"
+        },
+        {
+          "anchor": "Railway Practice Tests",
+          "path": "/railway-quizzes"
+        }
+      ],
+      "externalLinks": [
+        {
+          "anchor": "Official IBPS Website",
+          "url": "https://www.ibps.in"
+        }
+      ],
+      "suggestedImage": {
+        "src": "https://quizforge.in/assets/images/topics/banking-quizzes.webp",
+        "alt": "Banking awareness notes converted to financial multiple choice questions",
+        "title": "Banking Preparation Practice Dashboard"
+      },
+      "ctaText": "Start Free Practice",
+      "outline": [
+        "Overview of Banking Exam Structure: Prelims and Mains",
+        "Speed Math and Data Interpretation Practice Guidelines",
+        "Mastering Banking Awareness and English with AI Quizzes",
+        "Reviewing Solutions to Improve Calculation Accuracy"
+      ],
+      "contentBody": "<div class=\"ai-summary-block\" style=\"border: 1px solid #e4e4e7; background-color: #f4f4f5; padding: 1.25rem; border-radius: 8px; margin-bottom: 1.5rem; font-size: 14px; color: #71717a;\"><p><strong>Quick Summary: Practice speed math, quantitative aptitude, English, and banking awareness for SBI and IBPS PO/Clerk. Who it is for: Banking sector recruitment candidates. Key Takeaway: Timed quizzes build speed and accuracy for numerical and financial concepts.</strong></p></div><div class=\"ai-definition-box\" style=\"border-left: 4px solid #6366f1; background-color: #f8fafc; padding: 1.25rem; border-radius: 4px; margin-bottom: 2rem; font-size: 15px; color: #475569;\"><h4 style=\"margin-top: 0; font-weight: 600; color: #1e293b;\">What are Banking Quizzes?</h4><p>Banking quizzes are practice assessments designed to test speed math, arithmetic formulas, reading comprehension, and financial awareness, matching the formats of IBPS and SBI exams.</p></div><p>Preparing for banking recruitment exams (SBI, IBPS, RBI) requires high calculation speed and strong analytical logic. QuizForge helps bank aspirants practice effectively by transforming static study guides and notes into interactive assessments.</p><h3>Build Speed in Quantitative Aptitude</h3><p>Prelims sections require solving math problems quickly. Uploading speed math shortcut sheets or arithmetic notes enables the AI to construct targeted math quizzes, helping you practice simplifications, number series, and data interpretation under time constraints.</p><h3>Master Banking Awareness & Financial News</h3><p>Mains general awareness sections test banking history, RBI regulations, and current affairs. By uploading financial news PDFs or study summaries, you can generate custom chapter tests. This active recall training helps reinforce facts and definitions, improving your memory retention.</p>"
+    },
+    "railway-quizzes": {
+      "slug": "railway-quizzes",
+      "title": "Railway Quizzes: Practice RRB NTPC & Group D Online | QuizForge",
+      "description": "Prepare for RRB NTPC, ALP, and Group D recruitment exams with free online practice quizzes. Test your skills in General GK, science, and math with detailed explanations.",
+      "h1": "Railway Practice Quizzes",
+      "h2": "Boost Your RRB NTPC & Group D Preparation with Dynamic AI Quizzes",
+      "keywords": [
+        "Railway Quizzes",
+        "RRB NTPC Practice Test",
+        "Railway Exam Online Test",
+        "General Science MCQs",
+        "RRB Group D Prep"
+      ],
+      "lsiKeywords": [
+        "government recruitment prep",
+        "general studies practice",
+        "quantitative aptitude questions",
+        "railway GK test free",
+        "active recall science notes"
+      ],
+      "faqs": [
+        {
+          "question": "Can I prepare for both RRB NTPC and Group D on QuizForge?",
+          "answer": "Yes. Since both exams share a similar syllabus focusing on General Awareness, General Science, Mathematics, and General Intelligence, you can prepare for both. By uploading specific study material or typing in topics, the AI will generate custom mock quizzes to evaluate your readiness."
+        },
+        {
+          "question": "How do I study General Science effectively for Railway exams?",
+          "answer": "General Science is a high-weightage section. You can upload summaries of NCERT Physics, Chemistry, and Biology notes (Class 9 & 10) to QuizForge. The AI will parse the facts and generate chapter-specific MCQs, allowing you to test your memory via active recall rather than passive reading."
+        },
+        {
+          "question": "Does the platform support mathematical formulas?",
+          "answer": "Yes, our PDF parser reads math formulas, arithmetic notes, and geometric concepts. When you upload your quantitative aptitude notes or practice sheets, the AI will generate variations of those questions, testing your understanding of steps, formulas, and shortcut techniques."
+        },
+        {
+          "question": "Is QuizForge free for railway exam aspirants?",
+          "answer": "Yes! QuizForge is 100% free for all students. There are no hidden fees or locked tiers. You can generate unlimited general studies, science, and math quizzes to prepare thoroughly for RRB NTPC, Group D, and state-level recruitment exams."
+        },
+        {
+          "question": "Can I upload Railway previous year question papers (PYQs)?",
+          "answer": "Yes, uploading PDFs of solved previous year question papers or mock exams is highly recommended. The AI processes the question patterns and explanations to create similar mock variations, allowing you to practice on highly relevant, exam-calibrated questions."
+        },
+        {
+          "question": "Are the solutions explained step-by-step?",
+          "answer": "Yes, every generated multiple-choice question includes verified correct answers alongside detailed step-by-step explanations. For math, this details the formula and solution steps; for general science, it provides the scientific context behind the fact."
+        },
+        {
+          "question": "Do I need to sign up to track my performance?",
+          "answer": "Yes, creating a free account is required to save your generated quizzes, review detailed explanations for past attempts, and track your progress over time on your dashboard. This helps you methodically identify and work on your weak topics."
+        },
+        {
+          "question": "Can I practice General Intelligence & Reasoning?",
+          "answer": "Yes. You can upload notes on coding-decoding, blood relations, series, or direction tests. QuizForge will parse the concepts and generate multiple-choice questions to reinforce your reasoning skills."
+        }
+      ],
+      "internalLinks": [
+        {
+          "anchor": "Explore Platform Features",
+          "path": "/features"
+        },
+        {
+          "anchor": "Read Our Study Blog",
+          "path": "/blog"
+        },
+        {
+          "anchor": "SSC Practice Hub",
+          "path": "/ssc-quizzes"
+        },
+        {
+          "anchor": "Banking Practice Hub",
+          "path": "/banking-quizzes"
+        }
+      ],
+      "externalLinks": [
+        {
+          "anchor": "Indian Railways Recruitment Portal",
+          "url": "https://www.rrcb.gov.in"
+        }
+      ],
+      "suggestedImage": {
+        "src": "https://quizforge.in/assets/images/topics/railway-quizzes.webp",
+        "alt": "General science notes converted to railway multiple choice questions",
+        "title": "Railway Preparation Practice Dashboard"
+      },
+      "ctaText": "Start Free Practice",
+      "outline": [
+        "Overview of Railway Exam Syllabus: General Awareness and Science",
+        "Active Recall Strategies for General Science Memorization",
+        "Mastering Quantitative Aptitude and Reasoning with Custom Quizzes",
+        "Leveraging AI Explanations to Rectify Numerical Mistakes"
+      ],
+      "contentBody": "<div class=\"ai-summary-block\" style=\"border: 1px solid #e4e4e7; background-color: #f4f4f5; padding: 1.25rem; border-radius: 8px; margin-bottom: 1.5rem; font-size: 14px; color: #71717a;\"><p><strong>Quick Summary: Revise NCERT general science, mathematics, and reasoning for RRB NTPC, ALP, and Group D. Who it is for: Railway recruitment candidates. Key Takeaway: Prepares candidates for high-weightage science and general awareness questions.</strong></p></div><div class=\"ai-definition-box\" style=\"border-left: 4px solid #6366f1; background-color: #f8fafc; padding: 1.25rem; border-radius: 4px; margin-bottom: 2rem; font-size: 15px; color: #475569;\"><h4 style=\"margin-top: 0; font-weight: 600; color: #1e293b;\">What are Railway Quizzes?</h4><p>Railway quizzes are practice question sets testing basic physics, chemistry, biology, arithmetic, and intelligence, aligned with the Railway Recruitment Board syllabus guidelines.</p></div><p>Preparing for the Railway Recruitment Board (RRB) exams requires memorizing general awareness facts, general science concepts, and mastering math calculation methods. QuizForge assists aspirants by transforming static study materials and notes into interactive practice tests.</p><h3>Target General Science & General Studies</h3><p>General Science is a key differentiator in Railway exams. By uploading biology summaries, chemistry notes, or physics formulas, you can generate custom chapter tests. This active recall training helps reinforce facts and laws, speeding up your revision cycle.</p><h3>Build Speed in Mathematics</h3><p>Aptitude sections require quick calculation and formula retrieval. Uploading formula sheets or math chapter notes enables the AI to construct targeted math quizzes, helping you practice equations, recognize patterns, and review step-by-step solutions to build accuracy.</p>"
+    },
+    "defence-quizzes": {
+      "slug": "defence-quizzes",
+      "title": "Defence Quizzes: Practice NDA, CDS & AFCAT Online | QuizForge",
+      "description": "Prepare for defence recruitment exams with free online practice quizzes. Test your skills in General Studies, English, and Mathematics with detailed explanations.",
+      "h1": "Defence Practice Quizzes",
+      "h2": "Boost Your NDA, CDS & AFCAT Preparation with Dynamic AI Quizzes",
+      "keywords": [
+        "Defence Quizzes",
+        "NDA Practice Test",
+        "CDS Exam Online Test",
+        "General Studies MCQs",
+        "AFCAT Prep"
+      ],
+      "lsiKeywords": [
+        "defence recruitment prep",
+        "general studies practice",
+        "quantitative aptitude questions",
+        "defence GK test free",
+        "active recall science notes"
+      ],
+      "faqs": [
+        {
+          "question": "Can I prepare for both NDA and CDS on QuizForge?",
+          "answer": "Yes. Since both exams share a similar syllabus focusing on General Awareness, Mathematics, and English, you can prepare for both. By uploading specific study material or typing in topics, the AI will generate custom mock quizzes to evaluate your readiness."
+        },
+        {
+          "question": "How do I study General Studies effectively for Defence exams?",
+          "answer": "General Studies is a high-weightage section. You can upload summaries of NCERT History, Geography, Polity, and Physics/Chemistry/Biology notes to QuizForge. The AI will parse the facts and generate chapter-specific MCQs, allowing you to test your memory via active recall rather than passive reading."
+        },
+        {
+          "question": "Does the platform support mathematical formulas for NDA?",
+          "answer": "Yes, our PDF parser reads math formulas, arithmetic notes, and geometric concepts. When you upload your mathematics notes or practice sheets, the AI will generate variations of those questions, testing your understanding of steps, formulas, and shortcut techniques."
+        },
+        {
+          "question": "Is QuizForge free for defence exam aspirants?",
+          "answer": "Yes! QuizForge is 100% free for all students. There are no hidden fees or locked tiers. You can generate unlimited general studies, science, and math quizzes to prepare thoroughly for NDA, CDS, AFCAT, and state-level recruitment exams."
+        },
+        {
+          "question": "Can I upload Defence previous year question papers (PYQs)?",
+          "answer": "Yes, uploading PDFs of solved previous year question papers or mock exams is highly recommended. The AI processes the question patterns and explanations to create similar mock variations, allowing you to practice on highly relevant, exam-calibrated questions."
+        },
+        {
+          "question": "Are the solutions explained step-by-step?",
+          "answer": "Yes, every generated multiple-choice question includes verified correct answers alongside detailed step-by-step explanations. For math, this details the formula and solution steps; for general science, it provides the scientific context behind the fact."
+        },
+        {
+          "question": "Do I need to sign up to track my performance?",
+          "answer": "Yes, creating a free account is required to save your generated quizzes, review detailed explanations for past attempts, and track your progress over time on your dashboard. This helps you methodically identify and work on your weak topics."
+        },
+        {
+          "question": "Can I practice General English for CDS and NDA?",
+          "answer": "Yes. You can upload notes on vocabulary, grammar rules, synonyms, or fill-in-the-blanks. QuizForge will parse the concepts and generate multiple-choice questions to reinforce your English skills."
+        }
+      ],
+      "internalLinks": [
+        {
+          "anchor": "Explore Platform Features",
+          "path": "/features"
+        },
+        {
+          "anchor": "Read Our Study Blog",
+          "path": "/blog"
+        },
+        {
+          "anchor": "UPSC Practice Hub",
+          "path": "/upsc-quizzes"
+        },
+        {
+          "anchor": "SSC Practice Hub",
+          "path": "/ssc-quizzes"
+        }
+      ],
+      "externalLinks": [
+        {
+          "anchor": "Union Public Service Commission",
+          "url": "https://www.upsc.gov.in"
+        }
+      ],
+      "suggestedImage": {
+        "src": "https://quizforge.in/assets/images/topics/defence-quizzes.webp",
+        "alt": "General science notes converted to defence multiple choice questions",
+        "title": "Defence Preparation Practice Dashboard"
+      },
+      "ctaText": "Start Free Practice",
+      "outline": [
+        "Overview of Defence Exam Syllabus: General Awareness and Science",
+        "Active Recall Strategies for General Science Memorization",
+        "Mastering Quantitative Aptitude and English with Custom Quizzes",
+        "Leveraging AI Explanations to Rectify Numerical Mistakes"
+      ],
+      "contentBody": "<div class=\"ai-summary-block\" style=\"border: 1px solid #e4e4e7; background-color: #f4f4f5; padding: 1.25rem; border-radius: 8px; margin-bottom: 1.5rem; font-size: 14px; color: #71717a;\"><p><strong>Quick Summary: Practice GK, English, and mathematics for NDA, CDS, and AFCAT defence recruitment. Who it is for: UPSC defence services candidates. Key Takeaway: Active testing of physical science rules and mathematical equations builds accuracy.</strong></p></div><div class=\"ai-definition-box\" style=\"border-left: 4px solid #6366f1; background-color: #f8fafc; padding: 1.25rem; border-radius: 4px; margin-bottom: 2rem; font-size: 15px; color: #475569;\"><h4 style=\"margin-top: 0; font-weight: 600; color: #1e293b;\">What are Defence Quizzes?</h4><p>Defence quizzes are objective practice tests calibrated for officer-entry recruitment exams, assessing general studies, numerical aptitude, and verbal grammar under timed constraints.</p></div><p>Preparing for defence recruitment exams (NDA, CDS, AFCAT) requires memorizing general awareness facts, general science concepts, and mastering math calculation methods. QuizForge assists aspirants by transforming static study materials and notes into interactive practice tests.</p><h3>Target General Science & General Studies</h3><p>General Science is a key differentiator in NDA and CDS exams. By uploading biology summaries, chemistry notes, or physics formulas, you can generate custom chapter tests. This active recall training helps reinforce facts and laws, speeding up your revision cycle.</p><h3>Build Speed in Mathematics</h3><p>Aptitude sections require quick calculation and formula retrieval. Uploading formula sheets or math chapter notes enables the AI to construct targeted math quizzes, helping you practice equations, recognize patterns, and review step-by-step solutions to build accuracy.</p>"
     }
   },
   "remainingSlugs": [
-    "jee-quiz", "neet-quiz", "ssc-quiz", "cat-quiz", "banking-quiz", "current-affairs-quiz",
-    "java-quiz", "javascript-quiz", "react-quiz", "nodejs-quiz", "mysql-quiz", "postgresql-quiz",
-    "mongodb-quiz", "html-quiz", "css-quiz", "bootstrap-quiz", "c-programming-quiz", "cpp-quiz",
-    "data-structures-quiz", "algorithms-quiz", "oops-quiz", "dbms-quiz", "os-quiz",
-    "computer-networks-quiz", "software-engineering-quiz", "compiler-design-quiz",
-    "cloud-computing-quiz", "cyber-security-quiz", "artificial-intelligence-quiz",
-    "machine-learning-quiz", "deep-learning-quiz", "generative-ai-quiz", "llm-quiz",
-    "prompt-engineering-quiz", "data-science-quiz", "statistics-quiz", "probability-quiz",
-    "aptitude-quiz", "reasoning-quiz", "interview-questions", "coding-interview",
-    "hr-interview", "general-knowledge-quiz", "history-quiz", "geography-quiz",
-    "economics-quiz", "political-science-quiz", "physics-quiz", "chemistry-quiz",
-    "biology-quiz", "mathematics-quiz", "english-quiz",
-    "gate-cse-quiz", "gate-ee-quiz", "gate-me-quiz",
-    "jee-physics-quiz", "jee-chemistry-quiz", "jee-maths-quiz",
-    "neet-biology-quiz", "neet-physics-quiz",
-    "upsc-history-quiz", "upsc-geography-quiz"
+    "jee-quiz",
+    "neet-quiz",
+    "ssc-quiz",
+    "cat-quiz",
+    "banking-quiz",
+    "current-affairs-quiz",
+    "java-quiz",
+    "javascript-quiz",
+    "react-quiz",
+    "nodejs-quiz",
+    "mysql-quiz",
+    "postgresql-quiz",
+    "mongodb-quiz",
+    "html-quiz",
+    "css-quiz",
+    "bootstrap-quiz",
+    "c-programming-quiz",
+    "cpp-quiz",
+    "data-structures-quiz",
+    "algorithms-quiz",
+    "oops-quiz",
+    "dbms-quiz",
+    "os-quiz",
+    "computer-networks-quiz",
+    "software-engineering-quiz",
+    "compiler-design-quiz",
+    "cloud-computing-quiz",
+    "cyber-security-quiz",
+    "artificial-intelligence-quiz",
+    "machine-learning-quiz",
+    "deep-learning-quiz",
+    "generative-ai-quiz",
+    "llm-quiz",
+    "prompt-engineering-quiz",
+    "data-science-quiz",
+    "statistics-quiz",
+    "probability-quiz",
+    "aptitude-quiz",
+    "reasoning-quiz",
+    "interview-questions",
+    "coding-interview",
+    "hr-interview",
+    "general-knowledge-quiz",
+    "history-quiz",
+    "geography-quiz",
+    "economics-quiz",
+    "political-science-quiz",
+    "physics-quiz",
+    "chemistry-quiz",
+    "biology-quiz",
+    "mathematics-quiz",
+    "english-quiz",
+    "gate-cse-quiz",
+    "gate-ee-quiz",
+    "gate-me-quiz",
+    "jee-physics-quiz",
+    "jee-chemistry-quiz",
+    "jee-maths-quiz",
+    "neet-biology-quiz",
+    "neet-physics-quiz",
+    "upsc-history-quiz",
+    "upsc-geography-quiz"
   ]
 }

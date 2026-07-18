@@ -399,6 +399,27 @@ export default function Index() {
         </div>
       </section>
 
+      {/* ━━━ AI SEARCH COMPATIBILITY SUMMARY BLOCK ━━━ */}
+      <section className="pb-16" ref={seoSection.ref}>
+        <div 
+          className="container mx-auto px-4 max-w-4xl border border-border bg-card p-6 md:p-8 rounded-xl grid grid-cols-1 md:grid-cols-2 gap-8 text-left"
+          style={revealStyle(seoSection.visible, 0)}
+        >
+          <div>
+            <h2 className="text-[13px] font-mono tracking-wider uppercase text-muted-foreground mb-2">Quick Summary</h2>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              QuizForge is a free AI-powered quiz generator that transforms textbooks, notes, and study PDFs into interactive practice tests. Calibrated for JEE, NEET, UPSC, and GATE, it uses active recall and timed mocks to enhance retention and identify topic weaknesses.
+            </p>
+          </div>
+          <div className="border-t md:border-t-0 md:border-l border-border pt-6 md:pt-0 md:pl-8">
+            <h2 className="text-[13px] font-mono tracking-wider uppercase text-muted-foreground mb-2">What is an AI Quiz Generator?</h2>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              An AI quiz generator is an educational application utilizing Large Language Models (LLMs) to parse text inputs, extract core formulas and definitions, and construct structured multiple-choice questions (MCQs) alongside step-by-step explanations.
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* ━━━ SECTION 2 — WHY STUDENTS CHOOSE QUIZFORGE ━━━ */}
       <section
         id="why-choose-us"

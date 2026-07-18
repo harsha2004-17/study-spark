@@ -22,6 +22,13 @@ export default function Feedback() {
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
               We value every suggestion. Your feedback directly impacts how we build and refine our educational tools.
             </p>
+
+            {/* Quick Summary Box */}
+            <div className="border border-border bg-card p-6 rounded-xl max-w-2xl mx-auto mt-6 text-left">
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                <strong>Quick Summary:</strong> Student feedback and feature request panel. Use this form to submit suggestions, report formatting errors, or request additions to our exam calibration engine. We review submissions weekly to improve platform quality.
+              </p>
+            </div>
           </div>
 
           <div className="grid md:grid-cols-5 gap-8 items-start pt-4">

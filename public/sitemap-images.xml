@@ -62,6 +62,106 @@
     </image:image>
   </url>
   <url>
+    <loc>https://quizforge.in/pdf-to-quiz</loc>
+    <lastmod>2026-06-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+    <image:image>
+      <image:loc>https://quizforge.in/assets/images/topics/pdf-to-quiz.webp</image:loc>
+      <image:title>PDF to Quiz Converter: Generate Online Quizzes from Notes | QuizForge</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://quizforge.in/ai-quiz-generator</loc>
+    <lastmod>2026-06-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+    <image:image>
+      <image:loc>https://quizforge.in/assets/images/topics/ai-quiz-generator.webp</image:loc>
+      <image:title>AI Quiz Generator: Create Custom Practice Tests Online | QuizForge</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://quizforge.in/ai-mcq-generator</loc>
+    <lastmod>2026-06-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+    <image:image>
+      <image:loc>https://quizforge.in/assets/images/topics/ai-mcq-generator.webp</image:loc>
+      <image:title>AI MCQ Generator: Create Multiple Choice Questions Online | QuizForge</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://quizforge.in/mock-test-generator</loc>
+    <lastmod>2026-06-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+    <image:image>
+      <image:loc>https://quizforge.in/assets/images/topics/mock-test-generator.webp</image:loc>
+      <image:title>AI Mock Test Generator: Create Online Practice Exams | QuizForge</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://quizforge.in/ssc-quizzes</loc>
+    <lastmod>2026-06-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+    <image:image>
+      <image:loc>https://quizforge.in/assets/images/topics/ssc-quizzes.webp</image:loc>
+      <image:title>SSC Quizzes: Practice General Awareness & Aptitude Online | QuizForge</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://quizforge.in/cat-quizzes</loc>
+    <lastmod>2026-06-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+    <image:image>
+      <image:loc>https://quizforge.in/assets/images/topics/cat-quizzes.webp</image:loc>
+      <image:title>CAT Quizzes: Practice QA, DILR & VARC Online | QuizForge</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://quizforge.in/cuet-quizzes</loc>
+    <lastmod>2026-06-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+    <image:image>
+      <image:loc>https://quizforge.in/assets/images/topics/cuet-quizzes.webp</image:loc>
+      <image:title>CUET Quizzes: Free UG Domain-Specific MCQ Practice | QuizForge</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://quizforge.in/banking-quizzes</loc>
+    <lastmod>2026-06-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+    <image:image>
+      <image:loc>https://quizforge.in/assets/images/topics/banking-quizzes.webp</image:loc>
+      <image:title>Banking Quizzes: Practice IBPS, SBI PO & Clerk Online | QuizForge</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://quizforge.in/railway-quizzes</loc>
+    <lastmod>2026-06-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+    <image:image>
+      <image:loc>https://quizforge.in/assets/images/topics/railway-quizzes.webp</image:loc>
+      <image:title>Railway Quizzes: Practice RRB NTPC & Group D Online | QuizForge</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://quizforge.in/defence-quizzes</loc>
+    <lastmod>2026-06-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+    <image:image>
+      <image:loc>https://quizforge.in/assets/images/topics/defence-quizzes.webp</image:loc>
+      <image:title>Defence Quizzes: Practice NDA, CDS & AFCAT Online | QuizForge</image:title>
+    </image:image>
+  </url>
+  <url>
     <loc>https://quizforge.in/jee-quiz</loc>
     <lastmod>2026-06-30</lastmod>
     <changefreq>weekly</changefreq>
@@ -683,12 +783,52 @@
   </url>
   <url>
     <loc>https://quizforge.in/blog/upsc-cse-2026-notification-syllabus-mock-test</loc>
-    <lastmod>2026-06-30</lastmod>
+    <lastmod>2026-07-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
     <image:image>
       <image:loc>https://quizforge.in/assets/images/blog/upsc-prep.webp</image:loc>
       <image:title>UPSC Civil Services exam study desk with books and QuizForge dashboard</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://quizforge.in/blog/ai-quiz-generator-guide</loc>
+    <lastmod>2026-07-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+    <image:image>
+      <image:loc>https://quizforge.in/assets/images/blog/ai-quiz-generator-guide.webp</image:loc>
+      <image:title>Conceptual diagram showing how AI processes text inputs into structured multiple choice questions</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://quizforge.in/blog/jee-physics-preparation-guide</loc>
+    <lastmod>2026-07-16</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+    <image:image>
+      <image:loc>https://quizforge.in/assets/images/blog/jee-physics-guide.webp</image:loc>
+      <image:title>IIT JEE physics books and formula sheets on a desk next to a mock test taking screen</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://quizforge.in/blog/generate-quiz-from-pdf-guide</loc>
+    <lastmod>2026-07-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+    <image:image>
+      <image:loc>https://quizforge.in/assets/images/blog/generate-quiz-from-pdf-guide.webp</image:loc>
+      <image:title>Step-by-step infographic showing study PDF uploading, AI processing, and mock test taking</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://quizforge.in/blog/active-recall-spaced-repetition-guide</loc>
+    <lastmod>2026-07-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+    <image:image>
+      <image:loc>https://quizforge.in/assets/images/blog/active-recall-spaced-repetition-guide.webp</image:loc>
+      <image:title>Ebbinghaus forgetting curve graph compared to active recall retention intervals</image:title>
     </image:image>
   </url>
   <url>

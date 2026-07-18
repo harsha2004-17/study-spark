@@ -34,6 +34,9 @@ export default function UpscPracticeQuizzes() {
     const section1 = useScrollReveal(0.15);
     const section2 = useScrollReveal(0.15);
     const section3 = useScrollReveal(0.15);
+    const patternSection = useScrollReveal(0.15);
+    const strategySection = useScrollReveal(0.15);
+    const aiSection = useScrollReveal(0.15);
     const step1 = useScrollReveal(0.2);
     const step2 = useScrollReveal(0.2);
     const step3 = useScrollReveal(0.2);
@@ -225,6 +228,89 @@ export default function UpscPracticeQuizzes() {
                                 <Link to="/features" className="font-medium text-foreground hover:underline underline-offset-2">QuizForge platform features</Link>
                                 {' '}including PDF parsing, performance analytics, and difficulty calibration.
                             </p>
+                        </div>
+                    </div>
+                </section>
+
+                <div className="border-t" />
+
+                {/* UPSC Exam Pattern */}
+                <section className="py-16 md:py-20">
+                    <div className="container mx-auto px-4">
+                        <div className="max-w-3xl" ref={patternSection.ref}>
+                            <h2
+                                className="text-2xl md:text-3xl font-semibold tracking-tight text-foreground"
+                                style={revealStyle(patternSection.visible, 0)}
+                            >
+                                UPSC Exam Pattern & Structure
+                            </h2>
+                            <div
+                                className="mt-6 space-y-4 text-muted-foreground leading-relaxed text-[15px]"
+                                style={revealStyle(patternSection.visible, 100)}
+                            >
+                                <p>
+                                    The UPSC Civil Services Examination (CSE) is a highly competitive test conducted in three stages: Preliminary, Mains, and the Personality Test. The Preliminary stage comprises two objective papers: General Studies (GS) Paper 1 and Civil Services Aptitude Test (CSAT) Paper 2.
+                                </p>
+                                <p>
+                                    GS Paper 1 consists of 100 multiple-choice questions worth 200 marks, covering History, Geography, Polity, Economics, Environment, and Current Affairs. Negative marking is applied at 1/3rd of the marks assigned to each question, making guess-work risky.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <div className="border-t" />
+
+                {/* UPSC Practice Strategy */}
+                <section className="py-16 md:py-20">
+                    <div className="container mx-auto px-4">
+                        <div className="max-w-3xl" ref={strategySection.ref}>
+                            <h2
+                                className="text-2xl md:text-3xl font-semibold tracking-tight text-foreground"
+                                style={revealStyle(strategySection.visible, 0)}
+                            >
+                                Practice Strategy for UPSC Success
+                            </h2>
+                            <div
+                                className="mt-6 space-y-4 text-muted-foreground leading-relaxed text-[15px]"
+                                style={revealStyle(strategySection.visible, 100)}
+                            >
+                                <p>
+                                    UPSC Prelims tests analytical comprehension and elimination skills. A successful practice strategy should focus on:
+                                </p>
+                                <ul className="space-y-3 list-disc pl-5 mt-2">
+                                    <li><strong>Active Syllabus Coverage:</strong> Upload specific subject summaries or daily current affairs updates to QuizForge to generate target quizzes.</li>
+                                    <li><strong>Option Elimination Practice:</strong> Practice identifying extreme words (e.g. 'all', 'only') and statement relationships to master elimination techniques.</li>
+                                    <li><strong>Review Explanations:</strong> Read the step-by-step solutions to clarify factual and logical context behind historical, economic, or scientific concepts.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <div className="border-t" />
+
+                {/* UPSC AI Features */}
+                <section className="py-16 md:py-20">
+                    <div className="container mx-auto px-4">
+                        <div className="max-w-3xl" ref={aiSection.ref}>
+                            <h2
+                                className="text-2xl md:text-3xl font-semibold tracking-tight text-foreground"
+                                style={revealStyle(aiSection.visible, 0)}
+                            >
+                                AI-Powered UPSC Calibration
+                            </h2>
+                            <div
+                                className="mt-6 space-y-4 text-muted-foreground leading-relaxed text-[15px]"
+                                style={revealStyle(aiSection.visible, 100)}
+                            >
+                                <p>
+                                    Our parser handles historical timelines, political charts, economic data, and current affairs reports. When you upload study materials, the AI extracts definitions and arguments to create custom UPSC practice sets.
+                                </p>
+                                <p>
+                                    Each generated question is accompanied by detailed explanations, helping you clarify definitions and mathematical steps to build concept recall.
+                                </p>
+                            </div>
                         </div>
                     </div>
                 </section>
