@@ -6,6 +6,8 @@ import { Layout } from '@/components/layout/Layout';
 import { useAuth } from '@/hooks/useAuth';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
 import { FAQSection } from '@/components/FAQSection';
+import { SEO } from '@/components/SEO';
+import { buildQuiz } from '@/seo/schemaBuilder';
 
 const baseTransition = 'opacity 500ms ease-out, transform 500ms ease-out';
 
@@ -41,10 +43,18 @@ export default function JeePracticeQuizzes() {
     return (
         <>
             <SEO
-                title="JEE Practice Quizzes & Mock Tests Online | QuizForge"
-                description="Generate JEE-focused practice quizzes from your textbooks, physics notes, and chemistry PDFs. Improve concept clarity, speed, and accuracy with QuizForge."
+                title="JEE Quiz Generator | AI MCQ & Mock Tests for JEE Main & Advanced 2026"
+                description="Generate unlimited JEE Main and Advanced level MCQs from syllabus PDFs or topics. Practice with detailed explanations, track progress, and simulate real exam conditions. Free to start."
                 canonical="https://quizforge.in/jee-quizzes"
                 ogImage="https://quizforge.in/assets/images/topics/jee-quiz.webp"
+                schemas={[{
+                    type: "Quiz",
+                    data: buildQuiz(
+                        "JEE Main & Advanced Practice Test",
+                        "Generate unlimited JEE Main and Advanced level MCQs from syllabus PDFs or topics.",
+                        "https://quizforge.in/jee-quizzes"
+                    )
+                }]}
             />
 
             <Layout>
@@ -209,6 +219,12 @@ export default function JeePracticeQuizzes() {
                                     </div>
                                 </div>
                             </div>
+
+                            <p className="text-[14px] text-muted-foreground pt-4">
+                                Explore the full range of{' '}
+                                <Link to="/features" className="font-medium text-foreground hover:underline underline-offset-2">QuizForge platform features</Link>
+                                {' '}including PDF parsing, performance analytics, and difficulty calibration.
+                            </p>
                         </div>
                     </div>
                 </section>
@@ -241,6 +257,15 @@ export default function JeePracticeQuizzes() {
                                     <Button size="lg">Get Started</Button>
                                 </Link>
                             </div>
+
+                            <p className="mt-8 text-[13px] text-muted-foreground" style={revealStyle(cta.visible, 220)}>
+                                Preparing for other entrance exams?{' '}
+                                <Link to="/neet-quizzes" className="font-medium text-foreground hover:underline underline-offset-2">NEET Practice</Link>
+                                {' · '}
+                                <Link to="/gate-quizzes" className="font-medium text-foreground hover:underline underline-offset-2">GATE Practice</Link>
+                                {' · '}
+                                <Link to="/upsc-quizzes" className="font-medium text-foreground hover:underline underline-offset-2">UPSC Practice</Link>
+                            </p>
                         </div>
                     </div>
                 </section>

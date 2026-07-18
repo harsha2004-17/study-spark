@@ -6,6 +6,8 @@ import { Layout } from '@/components/layout/Layout';
 import { useAuth } from '@/hooks/useAuth';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
 import { FAQSection } from '@/components/FAQSection';
+import { SEO } from '@/components/SEO';
+import { buildQuiz } from '@/seo/schemaBuilder';
 
 const baseTransition = 'opacity 500ms ease-out, transform 500ms ease-out';
 
@@ -41,10 +43,18 @@ export default function UpscPracticeQuizzes() {
     return (
         <>
             <SEO
-                title="UPSC IAS Practice Quizzes & Prelims Mock Tests | QuizForge"
-                description="Generate UPSC Prelims practice quizzes and mock tests from study notes and current affairs PDFs. Revise polity, history, and geography with detailed AI answers."
+                title="UPSC AI Quiz & Prelims Mock Test Generator | IAS Practice Questions"
+                description="Generate UPSC Prelims mock tests and GS practice questions from notes and current affairs PDFs. Revise polity, history, and geography with detailed AI answers."
                 canonical="https://quizforge.in/upsc-quizzes"
                 ogImage="https://quizforge.in/assets/images/topics/upsc-quiz.webp"
+                schemas={[{
+                    type: "Quiz",
+                    data: buildQuiz(
+                        "UPSC Prelims General Studies Practice Test",
+                        "Generate UPSC Prelims mock tests and GS practice questions from notes and current affairs PDFs.",
+                        "https://quizforge.in/upsc-quizzes"
+                    )
+                }]}
             />
 
             <Layout>
@@ -209,6 +219,12 @@ export default function UpscPracticeQuizzes() {
                                     </div>
                                 </div>
                             </div>
+
+                            <p className="text-[14px] text-muted-foreground pt-4">
+                                Explore the full range of{' '}
+                                <Link to="/features" className="font-medium text-foreground hover:underline underline-offset-2">QuizForge platform features</Link>
+                                {' '}including PDF parsing, performance analytics, and difficulty calibration.
+                            </p>
                         </div>
                     </div>
                 </section>
@@ -241,6 +257,15 @@ export default function UpscPracticeQuizzes() {
                                     <Button size="lg">Get Started</Button>
                                 </Link>
                             </div>
+
+                            <p className="mt-8 text-[13px] text-muted-foreground" style={revealStyle(cta.visible, 220)}>
+                                Preparing for other entrance exams?{' '}
+                                <Link to="/jee-quizzes" className="font-medium text-foreground hover:underline underline-offset-2">JEE Practice</Link>
+                                {' · '}
+                                <Link to="/neet-quizzes" className="font-medium text-foreground hover:underline underline-offset-2">NEET Practice</Link>
+                                {' · '}
+                                <Link to="/gate-quizzes" className="font-medium text-foreground hover:underline underline-offset-2">GATE Practice</Link>
+                            </p>
                         </div>
                     </div>
                 </section>

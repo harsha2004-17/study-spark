@@ -6,6 +6,8 @@ import { Layout } from '@/components/layout/Layout';
 import { useAuth } from '@/hooks/useAuth';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
 import { FAQSection } from '@/components/FAQSection';
+import { SEO } from '@/components/SEO';
+import { buildQuiz } from '@/seo/schemaBuilder';
 
 const baseTransition = 'opacity 500ms ease-out, transform 500ms ease-out';
 
@@ -41,10 +43,18 @@ export default function GatePracticeQuizzes() {
     return (
         <>
             <SEO
-                title="GATE Practice Quizzes & CSE Mock Tests Online | QuizForge"
-                description="Generate GATE Computer Science (CSE) practice quizzes from study notes and PDFs. Strengthen engineering concept recall and solve MCQs with AI explanations."
+                title="GATE AI Quiz & Mock Test Generator | CSE Practice Questions Online"
+                description="Generate GATE Computer Science (CSE) practice quizzes and mock tests from syllabus PDFs and study notes. Strengthen engineering concept recall with detailed AI explanations."
                 canonical="https://quizforge.in/gate-quizzes"
                 ogImage="https://quizforge.in/assets/images/topics/gate-quiz.webp"
+                schemas={[{
+                    type: "Quiz",
+                    data: buildQuiz(
+                        "GATE Computer Science Practice Test",
+                        "Generate GATE Computer Science (CSE) practice quizzes and mock tests from syllabus PDFs and study notes.",
+                        "https://quizforge.in/gate-quizzes"
+                    )
+                }]}
             />
 
             <Layout>
@@ -206,6 +216,12 @@ export default function GatePracticeQuizzes() {
                                         </div>
                                     </div>
                                 </div>
+
+                                <p className="text-[14px] text-muted-foreground pt-2">
+                                    Explore the full range of{' '}
+                                    <Link to="/features" className="font-medium text-foreground hover:underline underline-offset-2">QuizForge platform features</Link>
+                                    {' '}including PDF parsing, performance analytics, and difficulty calibration.
+                                </p>
                             </div>
                         </div>
                     </div>
@@ -239,6 +255,15 @@ export default function GatePracticeQuizzes() {
                                     <Button size="lg">Get Started</Button>
                                 </Link>
                             </div>
+
+                            <p className="mt-8 text-[13px] text-muted-foreground" style={revealStyle(cta.visible, 220)}>
+                                Preparing for other entrance exams?{' '}
+                                <Link to="/jee-quizzes" className="font-medium text-foreground hover:underline underline-offset-2">JEE Practice</Link>
+                                {' · '}
+                                <Link to="/neet-quizzes" className="font-medium text-foreground hover:underline underline-offset-2">NEET Practice</Link>
+                                {' · '}
+                                <Link to="/upsc-quizzes" className="font-medium text-foreground hover:underline underline-offset-2">UPSC Practice</Link>
+                            </p>
                         </div>
                     </div>
                 </section>

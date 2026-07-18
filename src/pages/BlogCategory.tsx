@@ -4,11 +4,13 @@ import { Layout } from "@/components/layout/Layout";
 import { blogPostsRegistry, blogCategories } from "@/data/blogPostsData";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 import { Calendar, User, ArrowRight, BookMarked, HelpCircle } from "lucide-react";
-import { Helmet } from "react-helmet";
+import { SEO } from "@/components/SEO";
 import NotFound from "./NotFound";
 
 export default function BlogCategory() {
   const { category } = useParams<{ category: string }>();
+  const heroReveal = useScrollReveal(0.05);
+  const contentReveal = useScrollReveal(0.05);
   
   const currentCat = blogCategories.find(
     cat => cat.slug === category
@@ -23,18 +25,13 @@ export default function BlogCategory() {
     post => post.category.toLowerCase().replace(/\s+/g, "-") === category
   );
 
-  const heroReveal = useScrollReveal(0.05);
-  const contentReveal = useScrollReveal(0.05);
-
   return (
-    <>
-      <Helmet>
-        <title>{currentCat.name} Study Guides & Quizzes | QuizForge Blog</title>
-        <meta name="description" content={`Browse our latest tutorials, exam patterns, study notes, and dynamic MCQ practice sets for ${currentCat.name}.`} />
-        <link rel="canonical" href={`https://quizforge.in/blog/category/${category}`} />
-      </Helmet>
-
-      <Layout>
+    <Layout>
+      <SEO
+        title={`${currentCat.name} Study Guides & Quizzes | QuizForge Blog`}
+        description={`Browse our latest tutorials, exam patterns, study notes, and dynamic MCQ practice sets for ${currentCat.name}.`}
+        canonical={`https://quizforge.in/blog/category/${category}`}
+      />
         {/* Category Header */}
         <section className="py-16 md:py-20 border-b border-border" ref={heroReveal.ref}>
           <div className="container mx-auto px-4 text-center max-w-3xl">
@@ -117,6 +114,5 @@ export default function BlogCategory() {
           </div>
         </section>
       </Layout>
-    </>
   );
 }

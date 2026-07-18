@@ -14,11 +14,14 @@ Disallow: /upload
 Disallow: /quizzes
 Disallow: /quiz/
 Disallow: /document/
+Disallow: /admin/
+Disallow: /admin
 
 # Backend
 Disallow: /api/
 Disallow: /functions/
 Disallow: /edge-functions/
+Disallow: /.netlify/
 Disallow: /auth/callback
 
 # Optional (Ignored by Google, respected by some crawlers)

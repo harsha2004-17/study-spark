@@ -2,8 +2,8 @@ import { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Navbar } from './Navbar';
 import { ChatProvider } from '../../chatbot/context/ChatProvider';
-import { ChatWidget } from '../../chatbot/components/ChatWidget';
 import { ChatWindow } from '../../chatbot/components/ChatWindow';
+import { ChatbotWelcome } from '../../features/chatbot/components/ChatbotWelcome';
 
 interface LayoutProps {
   children: ReactNode;
@@ -35,6 +35,7 @@ export function Layout({ children, hideNavbar = false, hideFooter = false }: Lay
               <a href="/faq" className="hover:text-foreground transition-colors">FAQ</a>
               <Link to="/blog" className="hover:text-foreground transition-colors">Blog</Link>
               <Link to="/support" className="hover:text-foreground transition-colors">Support</Link>
+              <Link to="/feedback" className="hover:text-foreground transition-colors">Feedback</Link>
               <a href="/privacy" className="hover:text-foreground transition-colors">Privacy</a>
               <a href="/terms" className="hover:text-foreground transition-colors">Terms</a>
             </nav>
@@ -45,7 +46,7 @@ export function Layout({ children, hideNavbar = false, hideFooter = false }: Lay
         </div>
       </footer>
       )}
-      <ChatWidget />
+      <ChatbotWelcome />
       <ChatWindow />
     </div>
     </ChatProvider>

@@ -45,7 +45,13 @@ function generate() {
   // 1. Generate sitemap-static.xml
   const staticUrls = [
     { loc: "", changefreq: "daily", priority: "1.0", lastmod: defaultDate },
-    { loc: "support", changefreq: "monthly", priority: "0.4", lastmod: defaultDate }
+    { loc: "about", changefreq: "monthly", priority: "0.7", lastmod: defaultDate },
+    { loc: "features", changefreq: "monthly", priority: "0.8", lastmod: defaultDate },
+    { loc: "faq", changefreq: "weekly", priority: "0.7", lastmod: defaultDate },
+    { loc: "support", changefreq: "monthly", priority: "0.4", lastmod: defaultDate },
+    { loc: "feedback", changefreq: "monthly", priority: "0.5", lastmod: defaultDate },
+    { loc: "privacy", changefreq: "monthly", priority: "0.3", lastmod: defaultDate },
+    { loc: "terms", changefreq: "monthly", priority: "0.3", lastmod: defaultDate }
   ];
   fs.writeFileSync(pathUtil.join(__dirname, "../public/sitemap-static.xml"), buildSitemapXml(staticUrls));
   console.log("Created sitemap-static.xml");

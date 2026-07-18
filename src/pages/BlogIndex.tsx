@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { blogPostsRegistry, blogCategories } from "@/data/blogPostsData";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 import { Search, BookMarked, Calendar, User, ArrowRight, HelpCircle, Mail, Tag, BookOpen } from "lucide-react";
-import { Helmet } from "react-helmet";
+import { SEO } from "@/components/SEO";
 
 const POSTS_PER_PAGE = 6;
 
@@ -67,14 +67,12 @@ export default function BlogIndex() {
   };
 
   return (
-    <>
-      <Helmet>
-        <title>QuizForge Educational Blog - Study notes, Mock Tests & Prep Guides</title>
-        <meta name="description" content="Prepare for competitive exams (UPSC, GATE, JEE, NEET, SSC), learn programming (Python, Java, React), and download cheat sheets with practice quizzes." />
-        <link rel="canonical" href="https://quizforge.in/blog" />
-      </Helmet>
-
-      <Layout>
+    <Layout>
+      <SEO
+        title="QuizForge Blog | AI Quiz Tips, JEE/NEET Study Strategies & Exam Preparation Guides"
+        description="Expert articles on using AI for exam prep, creating effective mock tests, latest JEE/NEET/UPSC patterns, and maximizing your QuizForge practice sessions. Resources for students and educators."
+        canonical="https://quizforge.in/blog"
+      />
         {/* Modern Hero & Search Section */}
         <section className="py-20 bg-muted/50 border-b border-border" ref={heroReveal.ref}>
           <div className="container mx-auto px-4 max-w-4xl text-center space-y-6">
@@ -299,6 +297,35 @@ export default function BlogIndex() {
                     </ul>
                   </div>
 
+                  {/* Practice by Exam Widget */}
+                  <div className="p-6 bg-card text-card-foreground rounded-2xl border border-border space-y-4">
+                    <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+                      Practice by Exam
+                    </h3>
+                    <ul className="space-y-2 text-[14px]">
+                      <li>
+                        <Link to="/jee-quizzes" className="text-muted-foreground hover:text-foreground hover:underline transition-colors py-1 block">
+                          JEE Main &amp; Advanced
+                        </Link>
+                      </li>
+                      <li>
+                        <Link to="/neet-quizzes" className="text-muted-foreground hover:text-foreground hover:underline transition-colors py-1 block">
+                          NEET Biology &amp; Physics
+                        </Link>
+                      </li>
+                      <li>
+                        <Link to="/upsc-quizzes" className="text-muted-foreground hover:text-foreground hover:underline transition-colors py-1 block">
+                          UPSC Prelims GS
+                        </Link>
+                      </li>
+                      <li>
+                        <Link to="/gate-quizzes" className="text-muted-foreground hover:text-foreground hover:underline transition-colors py-1 block">
+                          GATE Computer Science
+                        </Link>
+                      </li>
+                    </ul>
+                  </div>
+
                   {/* Popular Tags Widget */}
                   {popularTags.length > 0 && (
                     <div className="p-6 bg-card text-card-foreground rounded-2xl border border-border space-y-4">
@@ -360,7 +387,6 @@ export default function BlogIndex() {
           </div>
         </section>
       </Layout>
-    </>
   );
 }
 

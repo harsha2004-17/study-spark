@@ -4,6 +4,7 @@ import { getSessionId, refreshSession as refreshSessionUtil, clearSession as cle
 import { RAGService } from '../services/ragApi';
 import { loadConversation, saveConversation, clearConversation as clearConversationHistory } from '../utils/history';
 import { soundManager } from '../utils/soundManager';
+import { chatbotStorage } from '../../features/chatbot/utils/chatbotStorage';
 import {
   trackChatOpened,
   trackChatClosed,
@@ -236,6 +237,7 @@ export const ChatProvider: React.FC<ChatProviderProps> = ({ children }) => {
         sources: res.sources,
         citations: res.citations,
       });
+      chatbotStorage.setChatUsed();
 
       // Track response received analytics
       trackChatResponseReceived({

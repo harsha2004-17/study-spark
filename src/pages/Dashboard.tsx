@@ -7,14 +7,8 @@ import { SEO } from '@/components/SEO';
 import { useDashboardData } from '@/hooks/useDashboardData';
 import type { Document, Quiz } from '@/types/database';
 import {
-  LayoutDashboard,
   Upload,
   Target,
-  History,
-  Settings,
-  LogOut,
-  Menu,
-  X,
   ChevronRight,
   FileText,
   Award,
@@ -23,21 +17,15 @@ import {
 } from 'lucide-react';
 
 export default function Dashboard() {
-  const { user, signOut, loading: authLoading } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const data = useDashboardData(user?.id);
-  const [drawerOpen, setDrawerOpen] = useState(false);
 
   useEffect(() => {
     if (!authLoading && !user) {
       navigate('/auth');
     }
   }, [user, authLoading, navigate]);
-
-  const handleSignOut = async () => {
-    await signOut();
-    navigate('/');
-  };
 
   if (authLoading) {
     return (
@@ -93,159 +81,15 @@ export default function Dashboard() {
     </div>
   );
 
-  const navItems = [
-    { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
-    { label: 'Upload PDF', path: '/upload', icon: Upload },
-    { label: 'Topic Practice', path: '/topic-practice', icon: Target },
-    { label: 'History', path: '/quizzes', icon: History },
-  ];
-
-  /* ─── Sidebar Content Renderer ─── */
-  const renderSidebarContent = () => (
-    <div className="flex flex-col h-full">
-      {/* Brand Header */}
-      <div className="h-16 flex items-center justify-between border-b border-border/60 mb-6 shrink-0 select-none">
-        <Link to="/dashboard" className="flex items-center gap-2.5 hover:opacity-90">
-          <div className="h-9 w-9 rounded-xl bg-primary flex items-center justify-center text-primary-foreground shadow-md font-bold text-lg">
-            Q
-          </div>
-          <span className="font-bold text-base text-foreground tracking-tight">
-            QuizForge
-          </span>
-        </Link>
-        {/* Close Button for Drawer View */}
-        <button
-          type="button"
-          onClick={() => setDrawerOpen(false)}
-          className="lg:hidden w-8 h-8 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors cursor-pointer"
-          aria-label="Close menu"
-        >
-          <X className="h-4 w-4" />
-        </button>
-      </div>
-
-      {/* Nav Links */}
-      <nav className="flex-1 space-y-1.5 overflow-y-auto">
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const isActive = window.location.pathname === item.path;
-          return (
-            <Link
-              key={item.label}
-              to={item.path}
-              onClick={() => setDrawerOpen(false)}
-              className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all duration-200 active:scale-[0.98] ${
-                isActive
-                  ? 'bg-primary text-primary-foreground shadow-sm'
-                  : 'text-muted-foreground hover:text-foreground hover:bg-muted/65'
-              }`}
-            >
-              <Icon className="h-4.5 w-4.5 shrink-0" />
-              <span>{item.label}</span>
-            </Link>
-          );
-        })}
-
-        {/* Dynamic Generate Quiz Shortcut */}
-        <Link
-          to={documents.length > 0 ? `/document/${documents[0].id}` : '/upload'}
-          onClick={() => setDrawerOpen(false)}
-          className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted/65 transition-all duration-200 active:scale-[0.98]"
-        >
-          <Sparkles className="h-4.5 w-4.5 shrink-0" />
-          <span>Generate Quiz</span>
-        </Link>
-
-        {/* Support/Settings Link */}
-        <Link
-          to="/support"
-          onClick={() => setDrawerOpen(false)}
-          className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted/65 transition-all duration-200 active:scale-[0.98]"
-        >
-          <Settings className="h-4.5 w-4.5 shrink-0" />
-          <span>Settings</span>
-        </Link>
-      </nav>
-
-      {/* User profile section & Logout button */}
-      <div className="border-t border-border/60 pt-4 mt-auto shrink-0 space-y-3">
-        {user && (
-          <div className="flex items-center gap-3 px-2 py-1.5 select-none">
-            <div className="h-8 w-8 rounded-full bg-secondary flex items-center justify-center text-secondary-foreground font-semibold text-xs border border-border/60">
-              {user.email ? user.email.charAt(0).toUpperCase() : 'U'}
-            </div>
-            <div className="flex flex-col min-w-0">
-              <span className="text-[11px] font-bold text-foreground truncate leading-tight">
-                {user.email ? user.email.split('@')[0] : 'User'}
-              </span>
-              <span className="text-[9px] text-muted-foreground truncate mt-0.5">
-                {user.email}
-              </span>
-            </div>
-          </div>
-        )}
-        <button
-          type="button"
-          onClick={handleSignOut}
-          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-destructive hover:text-destructive hover:bg-destructive/10 transition-all duration-200 cursor-pointer text-left active:scale-[0.98]"
-        >
-          <LogOut className="h-4.5 w-4.5 shrink-0" />
-          <span>Logout</span>
-        </button>
-      </div>
-    </div>
-  );
-
   return (
-    <Layout hideNavbar hideFooter>
+    <Layout>
       <SEO
         title="Dashboard | QuizForge"
         description="View your learning progress, generated quizzes, and analytics on your QuizForge Dashboard."
         robots="noindex, nofollow"
       />
 
-      <div className="flex min-h-screen bg-background relative overflow-hidden">
-        {/* DESKTOP SIDEBAR (lg+) */}
-        <aside className="hidden lg:flex flex-col w-72 bg-card border-r border-border/80 dark:border-border/40 h-screen sticky top-0 shrink-0 p-6">
-          {renderSidebarContent()}
-        </aside>
-
-        {/* MOBILE OVERLAY NAVIGATION DRAWER PANEL (<lg) */}
-        {drawerOpen && (
-          <div className="fixed inset-0 z-50 lg:hidden flex">
-            {/* Backdrop Blur overlay */}
-            <div
-              className="fixed inset-0 bg-background/40 backdrop-blur-md transition-opacity duration-300 animate-in fade-in"
-              onClick={() => setDrawerOpen(false)}
-            />
-            {/* Sliding Panel */}
-            <div className="relative flex flex-col w-[280px] bg-card border-r border-border/80 dark:border-border/40 h-full p-6 shadow-2xl animate-in slide-in-from-left duration-300">
-              {renderSidebarContent()}
-            </div>
-          </div>
-        )}
-
-        {/* MAIN BODY AREA */}
-        <div className="flex-1 flex flex-col min-w-0 min-h-screen">
-          {/* TOP NAV BAR (<lg only) */}
-          <header className="lg:hidden h-14 border-b border-border/60 bg-background/95 backdrop-blur-md sticky top-0 z-40 px-4 flex items-center justify-between shrink-0">
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => setDrawerOpen(true)}
-                className="w-10 h-10 -ml-2 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors cursor-pointer"
-                aria-label="Open navigation menu"
-              >
-                <Menu className="h-5 w-5" />
-              </button>
-              <Link to="/dashboard" className="font-bold text-foreground hover:opacity-90 select-none">
-                QuizForge
-              </Link>
-            </div>
-          </header>
-
-          {/* DASHBOARD PAGE MAIN CONTENT */}
-          <main className="flex-1 px-4 py-6 md:px-6 md:py-8 lg:p-10 max-w-5xl mx-auto w-full">
+      <div className="w-full max-w-screen-2xl mx-auto px-4 py-6 md:px-6 lg:px-8 xl:px-10">
             {/* ━━━ HEADER SECTION ━━━ */}
             <header className="mb-8">
               <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-[28px] leading-tight">
@@ -268,7 +112,7 @@ export default function Dashboard() {
 
             {/* ━━━ SIX METRICS (RESPONSIVE GRID) ━━━ */}
             <section className="mb-10 animate-fade-in select-none">
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+              <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
                 {/* Documents */}
                 <div className="bg-card border border-border/80 dark:border-border/40 p-4 rounded-2xl shadow-sm flex flex-col justify-between h-full min-h-[90px]">
                   <div className="text-2xl font-bold text-foreground tabular-nums tracking-tight">
@@ -540,25 +384,7 @@ export default function Dashboard() {
                 </p>
               </div>
             )}
-          </main>
-
-          {/* INLINE COMPACT FOOTER */}
-          <footer className="py-6 border-t border-border/60 mt-12 bg-background shrink-0 select-none">
-            <div className="flex flex-col items-center justify-center gap-2.5 text-xs text-muted-foreground text-center">
-              <div className="flex items-center gap-3">
-                <span className="font-semibold text-foreground">QuizForge</span>
-                <span className="text-muted-foreground/30">|</span>
-                <a href="/about" className="hover:text-foreground transition-colors">About</a>
-                <span className="text-muted-foreground/30">|</span>
-                <a href="/privacy" className="hover:text-foreground transition-colors">Privacy</a>
-                <span className="text-muted-foreground/30">|</span>
-                <a href="/terms" className="hover:text-foreground transition-colors">Terms</a>
-              </div>
-              <p className="opacity-80">© {new Date().getFullYear()} QuizForge. All rights reserved.</p>
-            </div>
-          </footer>
-        </div>
-      </div>
+          </div>
     </Layout>
   );
 }

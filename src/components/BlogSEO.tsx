@@ -88,7 +88,6 @@ export const BlogSEO: React.FC<BlogSEOProps> = ({ post }) => {
 
       {/* Inject JSON-LD Schema.org Data */}
       <script type="application/ld+json">{JSON.stringify(blogPostingSchema)}</script>
-      <script type="application/ld+json">{JSON.stringify(articleSchema)}</script>
       <script type="application/ld+json">{JSON.stringify(breadcrumbSchema)}</script>
       {faqSchema && <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>}
     </Helmet>

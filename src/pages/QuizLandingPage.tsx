@@ -23,18 +23,18 @@ export default function QuizLandingPage() {
   const linksReveal = useScrollReveal(0.05);
   const ctaReveal = useScrollReveal(0.05);
 
-  if (!slug || !landingPagesRegistry[slug]) {
-    return <NotFound />;
-  }
-
-  const pageData = landingPagesRegistry[slug];
-
   // Redirect authenticated users to the dashboard
   useEffect(() => {
     if (!loading && user) {
       navigate("/dashboard");
     }
   }, [user, loading, navigate]);
+
+  if (!slug || !landingPagesRegistry[slug]) {
+    return <NotFound />;
+  }
+
+  const pageData = landingPagesRegistry[slug];
 
   // Construct schemas for the SEO component
   const pageSchemas: any[] = [

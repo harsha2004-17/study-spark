@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Loader2, Sparkles, BookOpen, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Layout } from '@/components/layout/Layout';
+import { SEO } from '@/components/SEO';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -162,6 +163,11 @@ export default function TopicPractice() {
 
     return (
         <Layout>
+            <SEO
+                title="Smart Topic Practice | QuizForge"
+                description="Enter any topic and get an AI-generated quiz from trusted educational sources."
+                robots="noindex, nofollow"
+            />
             <FullScreenLoader isGenerating={generating} isSuccess={isSuccess} mode="topic" />
             <div className="container mx-auto px-4 py-12 max-w-2xl">
                 {/* Header */}

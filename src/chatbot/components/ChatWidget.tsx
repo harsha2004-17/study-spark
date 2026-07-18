@@ -3,14 +3,14 @@ import { useChatContext } from '../context/ChatProvider';
 import { MessageCircle } from 'lucide-react';
 
 export interface ChatWidgetProps {
-  // Props for the ChatWidget component
+  visible?: boolean;
 }
 
 /**
  * ChatWidget - A premium, floating AI chatbot button (Welcome Experience Phase).
  * Renders in the bottom-right corner and acts as the entry point for the QuizForge AI Assistant.
  */
-export const ChatWidget: React.FC<ChatWidgetProps> = () => {
+export const ChatWidget: React.FC<ChatWidgetProps> = ({ visible = true }) => {
   const { isOpen, openChat, closeChat } = useChatContext();
   const [showTooltip, setShowTooltip] = useState(false);
 
@@ -25,7 +25,11 @@ export const ChatWidget: React.FC<ChatWidgetProps> = () => {
   };
 
   return (
-    <div className="fixed bottom-6 right-4 sm:bottom-6 sm:right-6 z-50 animate-chatbot-float mb-[env(safe-area-inset-bottom)] mr-[env(safe-area-inset-right)]">
+    <div className={`fixed bottom-6 right-4 sm:bottom-6 sm:right-6 z-50 animate-chatbot-float mb-[env(safe-area-inset-bottom)] mr-[env(safe-area-inset-right)] transition-all duration-500 ease-out ${
+      visible
+        ? 'opacity-100 translate-y-0 scale-100'
+        : 'opacity-0 translate-y-12 scale-90 pointer-events-none'
+    }`}>
       {/* Self-contained float animation styles */}
       <style>{`
         @keyframes chatbot-float {

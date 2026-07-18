@@ -212,31 +212,31 @@ const comparisons = [
 const faqs = [
   {
     q: 'How does the AI quiz generator ensure quality?',
-    a: 'We utilize advanced models to programmatically generate practice questions. Parameters are strict, ensuring questions meet exam-level standards with accurate answers and detailed explanations, rather than generic trivia.',
+    a: 'We utilize advanced AI models to programmatically generate highly accurate practice questions and mock tests. Our system is calibrated against official JEE, NEET, and UPSC syllabus guidelines, ensuring all generated questions meet competitive standards with detailed step-by-step explanations, rather than simple generic trivia.',
   },
   {
     q: 'What document formats are supported by the PDF quiz generator?',
-    a: 'Currently, you can upload standard PDF files containing textbooks, notes, or structured handouts. The system parses the raw text to construct MCQs based exclusively on the provided context.',
+    a: 'Currently, you can upload standard PDF documents containing textbooks, coaching institute notes, or structured syllabus handouts. Our PDF to quiz converter parses the text to instantly construct high-quality multiple-choice questions (MCQs) and mock tests based exclusively on your uploaded material, helping you revise target chapters effectively.',
   },
   {
     q: 'Is the platform free?',
-    a: 'Yes, basic utilization for topic and document processing is currently free. You can generate professional mock tests at no initial cost.',
+    a: 'Yes, basic usage of our AI quiz maker is completely free for all students. You can generate chapter-wise practice tests and convert PDFs into MCQs at zero cost. We offer a free forever plan with no credit card required, allowing every competitive exam aspirant to access high-quality study resources.',
   },
   {
     q: 'How do the AI quizzes align with the latest UPSC and GATE patterns?',
-    a: 'Our AI models are calibrated against official UPSC GS Paper 1 and GATE CSE syllabus frameworks. It generates questions that match real exam complexity, focusing on core chapters and conceptual patterns.',
+    a: 'Our AI quiz generator is specifically calibrated against official UPSC General Studies (GS) Paper 1, CSAT, and GATE syllabus frameworks. The platform references actual exam trends to generate questions that match the real exam complexity, conceptual depth, and analytical rigor required to clear these top national-level competitive tests.',
   },
   {
     q: 'Can I practice specific chapters for JEE and NEET?',
-    a: 'Yes! You can choose topic-wise or chapter-wise quiz generation. Simply upload target chapter notes (like Organic Chemistry or Kinematics PDFs) or select pre-configured syllabus categories to start a custom practice test.',
+    a: 'Yes, absolutely! You can generate highly specific topic-wise or chapter-wise practice tests. Simply enter any syllabus topic (e.g., Deadlock in OS or Kinematics) or upload your NCERT chapters and coaching notes in PDF format. QuizForge will instantly generate custom JEE or NEET level MCQs with answers for focused revision.',
   },
   {
     q: 'Does QuizForge provide explanations for incorrect answers?',
-    a: 'Yes. Every generated item includes the validated correct answer alongside an in-depth explanation, allowing you to understand the underlying rationale and foundational concepts.',
+    a: 'Yes. Every practice quiz and mock test generated on our platform includes validated correct answers alongside in-depth, step-by-step AI explanations. This ensures you understand the underlying concepts, clarify doubts, and learn why specific options are correct or incorrect, which is critical for clearing competitive exams.',
   },
   {
     q: 'Are previous year questions (PYQs) included in mock tests?',
-    a: 'Yes, the AI generator references historical question formats and cut-off trends. You can also upload PDF copies of solved past papers, and the platform will parse them to generate similar mock questions for practice.',
+    a: 'Yes, our mock test maker references historical competitive exam question styles and NTA trends. For even better results, you can upload PDF files of previous year questions (PYQs) or solved question papers. The AI will parse them to generate highly similar mock variations for targeted practice and revision.',
   },
 ];
 
@@ -300,7 +300,7 @@ export default function Index() {
       data: buildWebSite()
     },
     {
-      type: "SoftwareApplication",
+      type: "WebApplication",
       data: buildSoftwareApplication()
     },
     {
@@ -309,40 +309,15 @@ export default function Index() {
     },
     {
       type: "FAQPage",
-      data: buildFAQ([
-        {
-          "question": "How does the AI quiz generator ensure quality?",
-          "answer": "We utilize advanced models to programmatically generate practice questions. Parameters are strict, ensuring questions meet exam-level standards with accurate answers and detailed explanations, rather than generic trivia."
-        },
-        {
-          "question": "What document formats are supported by the PDF quiz generator?",
-          "answer": "Currently, you can upload standard PDF files containing textbooks, notes, or structured handouts. The system parses the raw text to construct MCQs based exclusively on the provided context."
-        },
-        {
-          "question": "Is the platform free?",
-          "answer": "Yes, basic utilization for topic and document processing is currently free. You can generate professional mock tests at no initial cost."
-        },
-        {
-          "question": "How do the AI quizzes align with the latest UPSC and GATE patterns?",
-          "answer": "Our AI models are calibrated against official UPSC GS Paper 1 and GATE CSE syllabus frameworks. It generates questions that match real exam complexity, focusing on core chapters and conceptual patterns."
-        },
-        {
-          "question": "Can I practice specific chapters for JEE and NEET?",
-          "answer": "Yes! You can choose topic-wise or chapter-wise quiz generation. Simply upload target chapter notes (like Organic Chemistry or Kinematics PDFs) or select pre-configured syllabus categories to start a custom practice test."
-        },
-        {
-          "question": "Does QuizForge provide explanations for incorrect answers?",
-          "answer": "Yes. Every generated item includes the validated correct answer alongside an in-depth explanation, allowing you to understand the underlying rationale and foundational concepts."
-        }
-      ])
+      data: buildFAQ(faqs.map(faq => ({ question: faq.q, answer: faq.a })))
     }
   ];
 
   return (
     <Layout>
       <SEO
-        title="QuizForge - Free AI Quiz & MCQ Generator from PDF"
-        description="QuizForge is an AI-powered exam preparation platform. Generate quizzes, practice MCQs, and get detailed AI explanations instantly from your study notes, textbooks, and topics for JEE, NEET, UPSC, and GATE."
+        title="QuizForge - AI MCQ & Mock Test Generator for JEE, NEET, UPSC | Practice Tests from PDF"
+        description="Upload your syllabus, notes or PDF and instantly generate high-quality AI MCQs, mock tests and practice quizzes for JEE, NEET, UPSC, GATE with detailed explanations. Free plan available. Built for serious aspirants and coaching institutes in India."
         canonical="https://quizforge.in"
         ogImage="https://quizforge.in/quizforge-og.svg"
         schemas={homeSchemas}
@@ -366,7 +341,7 @@ export default function Index() {
               className="text-4xl md:text-6xl lg:text-7xl font-semibold tracking-tight text-foreground leading-[1.05]"
               style={revealStyle(hero.visible, 50)}
             >
-              Transform Your PDFs, Notes and Topics into Exam-Ready MCQs with AI
+              AI-Powered MCQ & Mock Test Generator for JEE, NEET, UPSC & Competitive Exams
             </h1>
 
             {/* Subtext */}
@@ -374,7 +349,7 @@ export default function Index() {
               className="mt-6 text-base md:text-lg text-muted-foreground leading-relaxed max-w-3xl mx-auto"
               style={revealStyle(hero.visible, 100)}
             >
-              QuizForge is the free AI quiz generator built specifically for serious JEE, NEET, UPSC, GATE and competitive exam aspirants. Upload PDFs or enter any topic and get high-quality, exam-calibrated MCQs with detailed AI explanations in seconds.
+              QuizForge is a free AI MCQ generator and practice test platform built for serious JEE, NEET, UPSC, and GATE aspirants. Upload your syllabus, notes, or study PDFs to instantly generate high-quality mock tests and custom quizzes with detailed step-by-step explanations.
             </p>
 
             {/* CTA Buttons */}
@@ -387,7 +362,7 @@ export default function Index() {
                   size="lg"
                   className="w-full sm:w-auto font-semibold px-8 hover:-translate-y-0.5 transition-all duration-200"
                 >
-                  Start Generating Free
+                  Generate Your First AI Quiz Free
                 </Button>
               </Link>
               <Link to="/upload" id="hero-upload-pdf-btn" className="w-full sm:w-auto">
@@ -525,7 +500,7 @@ export default function Index() {
               return (
                 <Link
                   key={card.name}
-                  to="/auth"
+                  to={card.href}
                   className="p-5 border border-border bg-card text-card-foreground hover:bg-muted hover:border-foreground/30 transition-all duration-200 flex flex-col justify-between"
                   style={revealStyle(examSection.visible, 50 + i * 30)}
                 >
@@ -609,25 +584,30 @@ export default function Index() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-[15px] text-muted-foreground leading-relaxed">
               <div>
                 <p className="mb-4">
-                  QuizForge is a state-of-the-art <strong className="font-medium text-foreground">AI quiz generator</strong> built specifically for competitive exam aspirants. 
-                  By leveraging advanced language modeling, our platform helps serious students preparing for exams like JEE, NEET, UPSC, and GATE convert any syllabus topic, 
-                  coaching notes, or textbooks into structured <strong className="font-medium text-foreground">practice MCQs</strong> with immediate, detailed explanations.
+                  QuizForge is a state-of-the-art{' '}
+                  <Link to="/features" className="font-medium text-foreground underline-offset-2 hover:underline">AI-powered quiz generator</Link>{' '}
+                  built specifically for competitive exam aspirants.
+                  By leveraging advanced language modeling, our platform helps serious students preparing for exams like JEE, NEET, UPSC, and GATE convert any syllabus topic,
+                  coaching notes, or textbooks into structured practice MCQs with immediate, detailed explanations.
                 </p>
                 <p>
-                  Traditional learning often involves hours of passive reading. QuizForge shifts your preparation into active recall and spaced repetition. 
+                  Traditional learning often involves hours of passive reading. QuizForge shifts your preparation into active recall and spaced repetition.
                   Simply input a concept or upload a PDF to generate a customized mock exam that targets specific chapters, equations, or case studies.
                 </p>
               </div>
               <div>
                 <p className="mb-4">
-                  Our <strong className="font-medium text-foreground">PDF to MCQ</strong> parsing engine is designed to handle complex formatting, scientific concepts, 
-                  and historical data. It acts as your personalized AI tutor, grading your responses in real-time and providing step-by-step rationales 
+                  Our <Link to="/features" className="font-medium text-foreground underline-offset-2 hover:underline">PDF to MCQ parsing engine</Link> is designed to handle complex formatting, scientific concepts,
+                  and historical data. It acts as your personalized AI tutor, grading your responses in real-time and providing step-by-step rationales
                   to explain why options are correct or incorrect.
                 </p>
                 <p>
-                  Whether you need a <strong className="font-medium text-foreground">JEE quiz generator</strong>, a <strong className="font-medium text-foreground">NEET mock test creator</strong>, 
-                  or a tool to practice <strong className="font-medium text-foreground">UPSC daily answer writing and MCQs</strong>, QuizForge delivers high-fidelity questions 
-                  built to match standardized testing parameters.
+                  Whether you need a{' '}
+                  <Link to="/jee-quizzes" className="font-medium text-foreground underline-offset-2 hover:underline">JEE mock test generator</Link>,
+                  a <Link to="/neet-quizzes" className="font-medium text-foreground underline-offset-2 hover:underline">NEET practice test creator</Link>,
+                  or a tool to master{' '}
+                  <Link to="/upsc-quizzes" className="font-medium text-foreground underline-offset-2 hover:underline">UPSC GS Paper MCQs</Link>,
+                  QuizForge delivers high-fidelity questions built to match standardised testing parameters.
                 </p>
               </div>
             </div>
@@ -652,6 +632,18 @@ export default function Index() {
             {faqs.map((faq) => (
               <FAQItem key={faq.q} q={faq.q} a={faq.a} />
             ))}
+          </div>
+          <div className="mt-10 pt-6 border-t border-border" style={revealStyle(faqSection.visible, 100)}>
+            <p className="text-[13px] text-muted-foreground">
+              Dive deeper:{' '}
+              <Link to="/features" className="font-medium text-foreground hover:underline underline-offset-2">Explore Platform Features</Link>
+              {' · '}
+              <Link to="/jee-quizzes" className="font-medium text-foreground hover:underline underline-offset-2">Practice JEE Questions</Link>
+              {' · '}
+              <a href="/about" className="font-medium text-foreground hover:underline underline-offset-2">About QuizForge</a>
+              {' · '}
+              <Link to="/blog" className="font-medium text-foreground hover:underline underline-offset-2">Read Study Guides</Link>
+            </p>
           </div>
         </div>
       </section>

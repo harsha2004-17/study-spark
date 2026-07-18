@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { z } from 'zod';
 import { Layout } from '@/components/layout/Layout';
 import { SEO } from '@/components/SEO';
@@ -110,8 +111,8 @@ export default function Support() {
   return (
     <Layout>
       <SEO
-        title="Support & Customer Service | QuizForge Help Center"
-        description="Contact QuizForge support. Ask questions about AI quiz generation, submit feature requests, or report technical issues."
+        title="Contact QuizForge | Customer Support & Feedback Help Center"
+        description="Get in touch with QuizForge customer support. Ask questions about AI quiz generation, report technical issues, or share your feedback about our practice platform."
         canonical="https://quizforge.in/support"
       />
       <div className="container mx-auto px-4 py-12 max-w-lg">
@@ -201,6 +202,14 @@ export default function Support() {
               </Button>
             </form>
           </div>
+
+          <p className="mt-6 text-sm text-muted-foreground">
+            Looking for quick answers? Browse our{' '}
+            <a href="/faq" className="font-medium text-foreground hover:underline underline-offset-2">Frequently Asked Questions</a>
+            {' '}or explore{' '}
+            <Link to="/blog" className="font-medium text-foreground hover:underline underline-offset-2">study guides and exam resources</Link>
+            {' '}on the QuizForge blog.
+          </p>
         </div>
       </div>
     </Layout>

@@ -17,52 +17,52 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background">
-      <nav className="container mx-auto flex h-20 items-center justify-between px-4">
+      <nav className="container mx-auto flex h-24 items-center justify-between px-4">
         <Logo />
 
-        <div className="hidden md:flex items-center gap-6">
-          <Link to="/quizzes" className="text-sm font-bold text-muted-foreground hover:text-foreground transition-colors">
+        <div className="hidden md:flex items-center gap-8">
+          <Link to="/quizzes" className="text-base font-bold text-muted-foreground hover:text-foreground transition-colors">
             Quizzes
           </Link>
-          <Link to="/topic-practice" className="text-sm font-bold text-muted-foreground hover:text-foreground transition-colors">
+          <Link to="/topic-practice" className="text-base font-bold text-muted-foreground hover:text-foreground transition-colors">
             Categories
           </Link>
-          <Link to="/blog" className="text-sm font-bold text-muted-foreground hover:text-foreground transition-colors">
+          <Link to="/blog" className="text-base font-bold text-muted-foreground hover:text-foreground transition-colors">
             Blog
           </Link>
           {user && (
             <>
-              <Link to="/dashboard" className="text-sm font-bold text-muted-foreground hover:text-foreground transition-colors">
+              <Link to="/dashboard" className="text-base font-bold text-muted-foreground hover:text-foreground transition-colors">
                 Dashboard
               </Link>
-              <Link to="/upload" className="text-sm font-bold text-muted-foreground hover:text-foreground transition-colors">
+              <Link to="/upload" className="text-base font-bold text-muted-foreground hover:text-foreground transition-colors">
                 Upload
               </Link>
             </>
           )}
         </div>
 
-        <div className="hidden md:flex items-center gap-4">
+        <div className="hidden md:flex items-center gap-6">
           <ThemeToggle />
           {user ? (
-            <div className="flex items-center gap-4">
-              <span className="text-sm text-muted-foreground">
+            <div className="flex items-center gap-6">
+              <span className="text-base text-muted-foreground">
                 {user.email}
               </span>
-              <Button variant="ghost" size="sm" onClick={handleSignOut}>
+              <Button variant="ghost" onClick={handleSignOut}>
                 Sign Out
               </Button>
             </div>
           ) : (
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-6">
               <Link
                 to="/auth"
-                className="text-sm font-bold text-muted-foreground hover:text-foreground transition-colors"
+                className="text-base font-bold text-muted-foreground hover:text-foreground transition-colors"
               >
                 Sign In
               </Link>
               <Link to="/auth?mode=signup">
-                <Button size="sm">Get Started</Button>
+                <Button>Get Started</Button>
               </Link>
             </div>
           )}
@@ -74,6 +74,8 @@ export function Navbar() {
             variant="ghost"
             size="sm"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-expanded={mobileMenuOpen}
+            aria-label="Toggle navigation menu"
           >
             {mobileMenuOpen ? 'Close' : 'Menu'}
           </Button>

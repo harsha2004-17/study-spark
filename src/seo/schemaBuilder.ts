@@ -43,7 +43,12 @@ export const buildArticle = (post: {
     },
     "headline": post.title,
     "description": post.metaDescription,
-    "image": post.ogImage,
+    "image": {
+      "@type": "ImageObject",
+      "url": post.ogImage,
+      "width": 1200,
+      "height": 630
+    },
     "author": {
       "@type": "Person",
       "name": post.author,
@@ -62,40 +67,33 @@ export const buildArticle = (post: {
   };
 };
 
-export const buildWebSite = (searchTermUrl = "https://quizforge.in/search?q={search_term_string}") => {
+export const buildWebSite = () => {
   return {
     "@type": "WebSite",
     "name": "QuizForge",
     "alternateName": "QuizForge - AI Quiz Generator",
     "url": "https://quizforge.in",
-    "description": "Free AI quiz generator for students. Create practice quizzes from PDFs instantly.",
-    "potentialAction": {
-      "@type": "SearchAction",
-      "target": {
-        "@type": "EntryPoint",
-        "urlTemplate": searchTermUrl
-      },
-      "query-input": "required name=search_term_string"
-    }
+    "description": "Free AI quiz generator for students. Create practice quizzes from PDFs instantly."
   };
 };
 
 export const buildSoftwareApplication = () => {
   return {
-    "@type": "SoftwareApplication",
+    "@type": "WebApplication",
     "name": "QuizForge",
     "url": "https://quizforge.in",
-    "description": "Free AI-powered quiz generator that creates practice tests from PDFs and study notes. Perfect for GATE, JEE, NEET, UPSC exam preparation.",
+    "description": "Free AI-powered MCQ & mock test generator that creates practice tests from PDFs and study notes. Perfect for GATE, JEE, NEET, and UPSC exam preparation.",
     "applicationCategory": "EducationalApplication",
-    "operatingSystem": "Web Browser",
+    "operatingSystem": "All modern operating systems (Windows, macOS, Linux, iOS, Android)",
     "browserRequirements": "Requires JavaScript. Requires HTML5.",
-    "softwareVersion": "1.0",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD",
-      "description": "Free to use"
-    }
+    "softwareVersion": "1.0.0",
+    "featureList": [
+      "AI MCQ Generation from PDF",
+      "JEE, NEET, UPSC & GATE Mock Tests",
+      "Instant step-by-step AI Explanations",
+      "Student Performance Analytics",
+      "Difficulty Level Customization"
+    ]
   };
 };
 
@@ -144,16 +142,13 @@ export const buildOrganization = () => {
     "alternateName": ["Quiz Forge", "QuizForge App", "QuizForge India"],
     "url": "https://quizforge.in",
     "logo": "https://quizforge.in/quizforge-logo.svg",
-    "description": "QuizForge is a free AI-powered quiz generator that transforms PDFs and study materials into interactive practice quizzes for effective exam preparation.",
+    "description": "QuizForge is a free AI-powered MCQ & mock test generator that transforms PDFs and study materials into interactive practice quizzes for effective exam preparation.",
     "foundingDate": "2026",
-    "sameAs": [
-      "https://twitter.com/QuizForge"
-    ],
     "contactPoint": {
       "@type": "ContactPoint",
       "contactType": "customer support",
       "url": "https://quizforge.in/support",
-      "availableLanguage": "English"
+      "availableLanguage": ["English", "Hindi"]
     }
   };
 };
