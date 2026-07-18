@@ -259,7 +259,7 @@ export default function NeetPracticeQuizzes() {
                             </div>
 
                             <p className="mt-8 text-[13px] text-muted-foreground" style={revealStyle(cta.visible, 220)}>
-                                Preparing for other entrance exams?{' '}
+                                Preparing for other entrance exams? Explore:{' '}
                                 <Link to="/jee-quizzes" className="font-medium text-foreground hover:underline underline-offset-2">JEE Practice</Link>
                                 {' · '}
                                 <Link to="/gate-quizzes" className="font-medium text-foreground hover:underline underline-offset-2">GATE Practice</Link>

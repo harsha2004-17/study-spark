@@ -19,10 +19,10 @@ Configure the following production variables inside the Netlify Dashboard (Site 
 ### SMTP Credentials
 * `SMTP_HOST`: Hostname of the SMTP server (e.g., `smtp.hostinger.com`).
 * `SMTP_PORT`: Port of the SMTP server (use `465` for SSL, `587` for TLS).
-* `SMTP_USER`: The sender email address (e.g., `info@quizforge.in`).
+* `SMTP_USER`: The sender email address (e.g., `your-email@example.com`).
 * `SMTP_PASS`: The password for the sender email account.
-* `SMTP_FROM`: The display email in the "From" header of received emails (e.g., `info@quizforge.in`).
-* `SMTP_TO`: The destination email address where user feedback will be sent (e.g., `info@quizforge.in`).
+* `SMTP_FROM`: The display email in the "From" header of received emails (e.g., `your-email@example.com`).
+* `SMTP_TO`: The destination email address where user feedback will be sent (e.g., `your-email@example.com`).
 
 ### Database & Application Config
 * `VITE_SUPABASE_PROJECT_ID`: The Supabase project ID.

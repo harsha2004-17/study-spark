@@ -178,9 +178,9 @@ serve(async (req: Request) => {
       return jsonResponse(corsHeaders, { error: "Something went wrong. Please try again later." }, 500);
     }
 
-    const to = Deno.env.get("SUPPORT_TO_EMAIL") || "info@quizforge.in";
+    const to = Deno.env.get("SUPPORT_TO_EMAIL") || "your-email@example.com";
     const resendKey = Deno.env.get("RESEND_API_KEY");
-    const fromEmail = Deno.env.get("SUPPORT_FROM_EMAIL") || "QuizForge Support <info@quizforge.in>";
+    const fromEmail = Deno.env.get("SUPPORT_FROM_EMAIL") || "QuizForge Support <your-email@example.com>";
 
     // Email is optional - if RESEND_API_KEY is not set, just save to DB
     if (!resendKey) {

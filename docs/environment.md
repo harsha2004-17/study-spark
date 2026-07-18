@@ -17,7 +17,7 @@ These variables are critical for sending user feedback to the target inbox via S
 
 #### `SMTP_USER`
 - **Purpose**: The email address of the authenticated sender account.
-- **Example**: `info@quizforge.in`
+- **Example**: `your-email@example.com`
 
 #### `SMTP_PASS`
 - **Purpose**: Password for the authenticated sender email account.
@@ -25,11 +25,11 @@ These variables are critical for sending user feedback to the target inbox via S
 
 #### `SMTP_FROM`
 - **Purpose**: The email address displayed in the "From" header of received emails.
-- **Example**: `info@quizforge.in`
+- **Example**: `your-email@example.com`
 
 #### `SMTP_TO`
 - **Purpose**: The recipient email address where feedback reports should be sent.
-- **Example**: `info@quizforge.in`
+- **Example**: `your-email@example.com`
 
 ---
 

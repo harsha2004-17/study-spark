@@ -326,6 +326,45 @@ export default function BlogIndex() {
                     </ul>
                   </div>
 
+                  {/* Practice by Topic Widget */}
+                  <div className="p-6 bg-card text-card-foreground rounded-2xl border border-border space-y-4">
+                    <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+                      Practice by Topic
+                    </h3>
+                    <ul className="space-y-2 text-[14px]">
+                      <li>
+                        <Link to="/python-quiz" className="text-muted-foreground hover:text-foreground hover:underline transition-colors py-1 block">
+                          Python Programming
+                        </Link>
+                      </li>
+                      <li>
+                        <Link to="/javascript-quiz" className="text-muted-foreground hover:text-foreground hover:underline transition-colors py-1 block">
+                          JavaScript Basics
+                        </Link>
+                      </li>
+                      <li>
+                        <Link to="/sql-quiz" className="text-muted-foreground hover:text-foreground hover:underline transition-colors py-1 block">
+                          SQL &amp; DBMS
+                        </Link>
+                      </li>
+                      <li>
+                        <Link to="/system-design" className="text-muted-foreground hover:text-foreground hover:underline transition-colors py-1 block">
+                          System Design
+                        </Link>
+                      </li>
+                      <li>
+                        <Link to="/upsc-quiz" className="text-muted-foreground hover:text-foreground hover:underline transition-colors py-1 block">
+                          UPSC GS Prelims
+                        </Link>
+                      </li>
+                      <li>
+                        <Link to="/gate-quiz" className="text-muted-foreground hover:text-foreground hover:underline transition-colors py-1 block">
+                          GATE CS Practice
+                        </Link>
+                      </li>
+                    </ul>
+                  </div>
+
                   {/* Popular Tags Widget */}
                   {popularTags.length > 0 && (
                     <div className="p-6 bg-card text-card-foreground rounded-2xl border border-border space-y-4">

@@ -640,9 +640,9 @@ export default function Index() {
               {' · '}
               <Link to="/jee-quizzes" className="font-medium text-foreground hover:underline underline-offset-2">Practice JEE Questions</Link>
               {' · '}
-              <a href="/about" className="font-medium text-foreground hover:underline underline-offset-2">About QuizForge</a>
-              {' · '}
               <Link to="/blog" className="font-medium text-foreground hover:underline underline-offset-2">Read Study Guides</Link>
+              {' · '}
+              <a href="/about" className="font-medium text-foreground hover:underline underline-offset-2">About QuizForge</a>
             </p>
           </div>
         </div>
