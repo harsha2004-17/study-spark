@@ -324,13 +324,13 @@ export default function Index() {
       />
       {/* ━━━ SECTION 1 — HERO ━━━ */}
       <section
-        className="py-16 md:py-24"
+        className="py-10 md:py-16"
         ref={hero.ref}
         aria-label="Hero section"
       >
         <div className="container mx-auto px-4 max-w-5xl text-center">
             {/* Badge */}
-            <div style={revealStyle(hero.visible, 0)} className="mb-6 flex justify-center">
+            <div style={revealStyle(hero.visible, 0)} className="mb-4 flex justify-center">
               <span className="inline-flex items-center gap-2 px-3 py-1 text-[11px] font-mono tracking-wide uppercase bg-muted text-foreground">
                 AI-Powered Exam Preparation
               </span>
@@ -346,7 +346,7 @@ export default function Index() {
 
             {/* Subtext */}
             <p
-              className="mt-6 text-base md:text-lg text-muted-foreground leading-relaxed max-w-3xl mx-auto"
+              className="mt-4 md:mt-6 text-base md:text-lg text-muted-foreground leading-relaxed max-w-3xl mx-auto"
               style={revealStyle(hero.visible, 100)}
             >
               QuizForge is a free AI MCQ generator and practice test platform built for serious JEE, NEET, UPSC, and GATE aspirants. Upload your syllabus, notes, or study PDFs to instantly generate high-quality mock tests and custom quizzes with detailed step-by-step explanations.
@@ -354,7 +354,7 @@ export default function Index() {
 
             {/* CTA Buttons */}
             <div
-              className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4"
+              className="mt-8 md:mt-10 flex flex-col sm:flex-row items-center justify-center gap-4"
               style={revealStyle(hero.visible, 150)}
             >
               <Link to="/topic-practice" id="hero-generate-quiz-btn" className="w-full sm:w-auto">
@@ -385,7 +385,7 @@ export default function Index() {
 
             {/* Trust Badges */}
             <div 
-              className="mt-8 flex flex-wrap justify-center items-center gap-x-6 gap-y-2 text-xs font-mono tracking-wider text-muted-foreground uppercase"
+              className="mt-6 md:mt-8 flex flex-wrap justify-center items-center gap-x-6 gap-y-2 text-xs font-mono tracking-wider text-muted-foreground uppercase"
               style={revealStyle(hero.visible, 210)}
             >
               <span>Free to Start</span>
@@ -400,7 +400,7 @@ export default function Index() {
       </section>
 
       {/* ━━━ AI SEARCH COMPATIBILITY SUMMARY BLOCK ━━━ */}
-      <section className="pb-16" ref={seoSection.ref}>
+      <section className="pb-10 md:pb-12" ref={seoSection.ref}>
         <div 
           className="container mx-auto px-4 max-w-4xl border border-border bg-card p-6 md:p-8 rounded-xl grid grid-cols-1 md:grid-cols-2 gap-8 text-left"
           style={revealStyle(seoSection.visible, 0)}
@@ -423,13 +423,13 @@ export default function Index() {
       {/* ━━━ SECTION 2 — WHY STUDENTS CHOOSE QUIZFORGE ━━━ */}
       <section
         id="why-choose-us"
-        className="py-16 md:py-24 border-t border-border"
+        className="py-10 md:py-16 border-t border-border"
         ref={valueSection.ref}
         aria-label="Core benefits"
       >
         <div className="container mx-auto px-4 max-w-6xl">
-          <div className="text-center mb-16" style={revealStyle(valueSection.visible, 0)}>
-            <h2 className="text-xs font-mono tracking-widest text-muted-foreground uppercase mb-3">
+          <div className="text-center mb-8 md:mb-10" style={revealStyle(valueSection.visible, 0)}>
+            <h2 className="text-xs font-mono tracking-widest text-muted-foreground uppercase mb-2">
               Core Benefits
             </h2>
             <h3 className="text-3xl md:text-4xl font-semibold tracking-tight text-foreground">
@@ -437,7 +437,7 @@ export default function Index() {
             </h3>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
             {chooseReasons.map((item, i) => {
               const Icon = item.icon;
               return (
@@ -461,13 +461,13 @@ export default function Index() {
       {/* ━━━ SECTION 3 — HOW IT WORKS ━━━ */}
       <section
         id="how-it-works"
-        className="py-16 md:py-24 border-t border-border"
+        className="py-10 md:py-16 border-t border-border"
         ref={howSection.ref}
         aria-label="Process timeline"
       >
         <div className="container mx-auto px-4 max-w-6xl">
-          <div className="text-center mb-16" style={revealStyle(howSection.visible, 0)}>
-            <h2 className="text-xs font-mono tracking-widest text-muted-foreground uppercase mb-3">
+          <div className="text-center mb-8 md:mb-10" style={revealStyle(howSection.visible, 0)}>
+            <h2 className="text-xs font-mono tracking-widest text-muted-foreground uppercase mb-2">
               Operational Workflow
             </h2>
             <h3 className="text-3xl md:text-4xl font-semibold tracking-tight text-foreground">
@@ -475,7 +475,7 @@ export default function Index() {
             </h3>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
             {howItWorksSteps.map((item, i) => {
               const Icon = item.icon;
               return (
@@ -501,13 +501,13 @@ export default function Index() {
 
       {/* ━━━ SECTION 4 — SUPPORTED COMPETITIVE EXAMS ━━━ */}
       <section
-        className="py-16 md:py-24 border-t border-border bg-muted/30"
+        className="py-10 md:py-16 border-t border-border bg-muted/30"
         ref={examSection.ref}
         aria-label="Exam categories"
       >
         <div className="container mx-auto px-4 max-w-6xl">
-          <div className="mb-12" style={revealStyle(examSection.visible, 0)}>
-            <h2 className="text-xs font-mono tracking-widest text-muted-foreground uppercase mb-3">
+          <div className="mb-8 md:mb-10" style={revealStyle(examSection.visible, 0)}>
+            <h2 className="text-xs font-mono tracking-widest text-muted-foreground uppercase mb-2">
               Supported Test Frameworks
             </h2>
             <p className="text-2xl md:text-3xl font-semibold tracking-tight text-foreground max-w-2xl">
@@ -544,13 +544,13 @@ export default function Index() {
 
       {/* ━━━ SECTION 5 — COMPARISON TABLE ━━━ */}
       <section
-        className="py-16 md:py-24 border-t border-border"
+        className="py-10 md:py-16 border-t border-border"
         ref={featuresSection.ref}
         aria-label="Platform comparison"
       >
         <div className="container mx-auto px-4 max-w-5xl">
-          <div className="text-center mb-16" style={revealStyle(featuresSection.visible, 0)}>
-            <h2 className="text-xs font-mono tracking-widest text-muted-foreground uppercase mb-3">
+          <div className="text-center mb-8 md:mb-10" style={revealStyle(featuresSection.visible, 0)}>
+            <h2 className="text-xs font-mono tracking-widest text-muted-foreground uppercase mb-2">
               Platform Comparison
             </h2>
             <h3 className="text-3xl md:text-4xl font-semibold tracking-tight text-foreground">
@@ -593,16 +593,16 @@ export default function Index() {
 
       {/* ━━━ SECTION 6 — ABOUT & SEO CONTENT BLOCK ━━━ */}
       <section
-        className="py-16 md:py-24 border-t border-border bg-muted/30"
+        className="py-10 md:py-16 border-t border-border bg-muted/30"
         ref={seoSection.ref}
         aria-label="Platform details"
       >
         <div className="container mx-auto px-4 max-w-4xl">
           <div style={revealStyle(seoSection.visible, 0)}>
-            <h2 className="text-2xl font-semibold tracking-tight text-foreground mb-8 text-center">
+            <h2 className="text-2xl font-semibold tracking-tight text-foreground mb-6 md:mb-8 text-center">
               About QuizForge: AI-Powered Exam Preparation
             </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-[15px] text-muted-foreground leading-relaxed">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 text-[15px] text-muted-foreground leading-relaxed">
               <div>
                 <p className="mb-4">
                   QuizForge is a state-of-the-art{' '}
@@ -638,12 +638,12 @@ export default function Index() {
 
       {/* ━━━ SECTION 7 — FAQ ━━━ */}
       <section
-        className="py-16 md:py-24 border-t border-border"
+        className="py-10 md:py-16 border-t border-border"
         ref={faqSection.ref}
         aria-label="Frequently asked questions"
       >
         <div className="container mx-auto px-4 max-w-3xl">
-          <div className="mb-12" style={revealStyle(faqSection.visible, 0)}>
+          <div className="mb-8 md:mb-10" style={revealStyle(faqSection.visible, 0)}>
             <h2 className="text-2xl font-semibold tracking-tight text-foreground">
               Technical & Preparation FAQs
             </h2>
@@ -654,7 +654,7 @@ export default function Index() {
               <FAQItem key={faq.q} q={faq.q} a={faq.a} />
             ))}
           </div>
-          <div className="mt-10 pt-6 border-t border-border" style={revealStyle(faqSection.visible, 100)}>
+          <div className="mt-8 pt-6 border-t border-border" style={revealStyle(faqSection.visible, 100)}>
             <p className="text-[13px] text-muted-foreground">
               Dive deeper:{' '}
               <Link to="/features" className="font-medium text-foreground hover:underline underline-offset-2">Explore Platform Features</Link>
@@ -671,20 +671,20 @@ export default function Index() {
 
       {/* ━━━ SECTION 8 — FINAL CTA ━━━ */}
       <section
-        className="py-24 md:py-32 border-t border-border text-center"
+        className="py-12 md:py-20 border-t border-border text-center"
         ref={ctaSection.ref}
         aria-label="Call to action"
       >
         <div className="container mx-auto px-4 max-w-3xl">
           <h2
-            className="text-3xl md:text-5xl font-semibold tracking-tight text-foreground leading-tight mb-6"
+            className="text-3xl md:text-5xl font-semibold tracking-tight text-foreground leading-tight mb-4 md:mb-6"
             style={revealStyle(ctaSection.visible, 0)}
           >
             Ready to Practice Smarter?
           </h2>
 
           <p
-            className="text-[17px] text-muted-foreground mb-10 max-w-2xl mx-auto"
+            className="text-[17px] text-muted-foreground mb-8 md:mb-10 max-w-2xl mx-auto"
             style={revealStyle(ctaSection.visible, 50)}
           >
             Join thousands of aspirants who are mastering their syllabus, analyzing conceptual weaknesses, and scoring higher with QuizForge. Generate your first custom practice test today.

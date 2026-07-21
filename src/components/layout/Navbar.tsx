@@ -17,7 +17,7 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background">
-      <nav className="container mx-auto flex h-24 items-center justify-between px-4">
+      <nav className="container mx-auto flex h-16 md:h-24 items-center justify-between">
         <Logo />
 
         <div className="hidden md:flex items-center gap-8">
