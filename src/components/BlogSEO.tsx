@@ -1,51 +1,28 @@
 import React from "react";
 import { Helmet } from "react-helmet";
 import { BlogPost } from "@/data/blogPostsData";
-import { buildArticle, buildFAQ, buildBreadcrumb } from "@/seo/schemaBuilder";
+import { buildArticle, buildFAQ, buildBreadcrumb, buildWebPage } from "@/seo/schemaBuilder";
+import { normalizeUrl } from "@/seo/urlUtils";
 
 interface BlogSEOProps {
   post: BlogPost;
 }
 
 export const BlogSEO: React.FC<BlogSEOProps> = ({ post }) => {
-  const url = `https://quizforge.in/blog/${post.slug}`;
+  const url = normalizeUrl(`https://quizforge.in/blog/${post.slug}`);
 
-  // 1. Article/BlogPosting Schema
+  // 1. WebPage Schema
+  const webPageSchema = buildWebPage(post.title, post.metaDescription, url);
+
+  // 2. Article/BlogPosting Schema
   const blogPostingSchema = {
     "@context": "https://schema.org",
     ...buildArticle(post, url)
   };
 
-  const articleSchema = {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    "mainEntityOfPage": {
-      "@type": "WebPage",
-      "@id": url
-    },
-    "headline": post.title,
-    "description": post.metaDescription,
-    "image": post.ogImage,
-    "author": {
-      "@type": "Person",
-      "name": post.author,
-      "jobTitle": "Education Subject Expert"
-    },
-    "publisher": {
-      "@type": "Organization",
-      "name": "QuizForge",
-      "logo": {
-        "@type": "ImageObject",
-        "url": "https://quizforge.in/quizforge-logo.svg"
-      }
-    },
-    "datePublished": post.publishedDate,
-    "dateModified": post.updatedDate
-  };
-
-  // 2. Breadcrumb Schema
+  // 3. Breadcrumb Schema
   const breadcrumbItems = [
-    { name: "Home", item: "https://quizforge.in" },
+    { name: "Home", item: "https://quizforge.in/" },
     { name: "Blog", item: "https://quizforge.in/blog" },
     { name: post.category, item: `https://quizforge.in/blog/category/${post.category.toLowerCase().replace(/\s+/g, "-")}` },
     { name: post.title, item: url }
@@ -55,7 +32,7 @@ export const BlogSEO: React.FC<BlogSEOProps> = ({ post }) => {
     ...buildBreadcrumb(breadcrumbItems)
   };
 
-  // 3. FAQ Schema
+  // 4. FAQ Schema
   const faqSchemaData = buildFAQ(post.faqs);
   const faqSchema = faqSchemaData ? {
     "@context": "https://schema.org",
@@ -87,6 +64,7 @@ export const BlogSEO: React.FC<BlogSEOProps> = ({ post }) => {
       <meta name="twitter:image" content={post.ogImage} />
 
       {/* Inject JSON-LD Schema.org Data */}
+      <script type="application/ld+json">{JSON.stringify(webPageSchema)}</script>
       <script type="application/ld+json">{JSON.stringify(blogPostingSchema)}</script>
       <script type="application/ld+json">{JSON.stringify(breadcrumbSchema)}</script>
       {faqSchema && <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>}

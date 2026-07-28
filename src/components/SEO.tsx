@@ -1,6 +1,7 @@
 import React from "react";
 import { Helmet } from "react-helmet";
-import { buildBreadcrumb } from "@/seo/schemaBuilder";
+import { buildBreadcrumb, buildWebPage } from "@/seo/schemaBuilder";
+import { normalizeUrl } from "@/seo/urlUtils";
 
 interface SchemaData {
   type: string;
@@ -28,14 +29,15 @@ export const SEO: React.FC<SEOProps> = ({
   schemas = [],
   alternates = []
 }) => {
-  const currentUrl = canonical || window.location.href.split("?")[0].replace(/\/$/, "");
+  const currentUrl = normalizeUrl(canonical);
 
   // Generate automated breadcrumbs based on pathname
-  const pathname = window.location.pathname;
-  const pathSegments = pathname.split("/").filter(Boolean);
+  const pathname = typeof window !== "undefined" ? window.location.pathname : "/";
+  const cleanPathname = pathname.split("?")[0].split("#")[0].replace(/\/+/g, "/");
+  const pathSegments = cleanPathname.split("/").filter(Boolean);
   
   const breadcrumbItems = [
-    { name: "Home", item: "https://quizforge.in" }
+    { name: "Home", item: "https://quizforge.in/" }
   ];
 
   let currentLink = "https://quizforge.in";
@@ -61,6 +63,7 @@ export const SEO: React.FC<SEOProps> = ({
   });
 
   const autoBreadcrumbSchema = buildBreadcrumb(breadcrumbItems);
+  const autoWebPageSchema = buildWebPage(title, description, currentUrl);
 
   return (
     <Helmet>
@@ -95,9 +98,14 @@ export const SEO: React.FC<SEOProps> = ({
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={ogImage} />
 
+      {/* WebPage JSON-LD Schema */}
+      <script type="application/ld+json">
+        {JSON.stringify(autoWebPageSchema)}
+      </script>
+
       {/* Dynamic and Automated JSON-LD Schema.org Data */}
       {/* Injected Automated Breadcrumb */}
-      {pathname !== "/" && (
+      {cleanPathname !== "/" && (
         <script type="application/ld+json">
           {JSON.stringify({
             "@context": "https://schema.org",

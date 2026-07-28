@@ -318,7 +318,7 @@ export default function Index() {
       <SEO
         title="QuizForge - AI MCQ & Mock Test Generator for JEE, NEET, UPSC | Practice Tests from PDF"
         description="Upload your syllabus, notes or PDF and instantly generate high-quality AI MCQs, mock tests and practice quizzes for JEE, NEET, UPSC, GATE with detailed explanations. Free plan available. Built for serious aspirants and coaching institutes in India."
-        canonical="https://quizforge.in"
+        canonical="https://quizforge.in/"
         ogImage="https://quizforge.in/quizforge-og.svg"
         schemas={homeSchemas}
       />

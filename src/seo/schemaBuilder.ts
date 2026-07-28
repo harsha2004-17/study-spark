@@ -37,9 +37,11 @@ export const buildArticle = (post: {
 }, url: string) => {
   return {
     "@type": "BlogPosting",
+    "@id": `${url}#article`,
+    "url": url,
     "mainEntityOfPage": {
       "@type": "WebPage",
-      "@id": url
+      "@id": `${url}#webpage`
     },
     "headline": post.title,
     "description": post.metaDescription,
@@ -64,6 +66,21 @@ export const buildArticle = (post: {
     },
     "datePublished": post.publishedDate,
     "dateModified": post.updatedDate
+  };
+};
+
+export const buildWebPage = (name: string, description: string, url: string) => {
+  return {
+    "@type": "WebPage",
+    "@id": `${url}#webpage`,
+    "url": url,
+    "name": name,
+    "description": description,
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "QuizForge",
+      "url": "https://quizforge.in/"
+    }
   };
 };
 
@@ -102,6 +119,7 @@ export const buildCourse = (name: string, description: string, url: string) => {
     "@type": "Course",
     "name": name,
     "description": description,
+    "url": url,
     "provider": {
       "@type": "Organization",
       "name": "QuizForge",
@@ -125,6 +143,7 @@ export const buildQuiz = (name: string, description: string, url: string) => {
     "@type": "Quiz",
     "name": name,
     "description": description,
+    "url": url,
     "about": {
       "@type": "Thing",
       "name": name
