@@ -1,6 +1,14 @@
 // @ts-nocheck — Supabase Edge Function (runs on Deno, not Node/browser)
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { encodeBase64 } from "https://deno.land/std@0.168.0/encoding/base64.ts";
+import {
+  checkIfPdfIsEncrypted,
+  extractTextFromPdfBasic,
+  extractJpegsFromPdf,
+  extractStringsFromBinary
+} from "./extractor.ts";
+
 
 const allowedOrigins = new Set([
   "https://quizforge.in",
@@ -28,6 +36,131 @@ function getChatCompletionsUrl() {
   if (!base) return null;
   if (base.endsWith("/chat/completions")) return base;
   return base.replace(/\/$/, "") + "/chat/completions";
+}
+
+async function ocrImageBytes(
+  imageBytes: Uint8Array,
+  mimeType: string,
+  aiApiKey: string,
+  aiModel: string,
+  aiCompletionsUrl: string
+): Promise<string> {
+  const base64Data = encodeBase64(imageBytes);
+  
+  const headers: Record<string, string> = {
+    "Authorization": `Bearer ${aiApiKey}`,
+    "Content-Type": "application/json",
+  };
+  
+  const response = await fetch(aiCompletionsUrl, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({
+      model: aiModel,
+      messages: [
+        {
+          role: "system",
+          content: "You are a highly accurate Optical Character Recognition (OCR) AI. Extract all readable text from the provided image. Do not summarize, do not comment, and do not add any conversational text. Return ONLY the extracted text, preserving the layout, paragraphs, and order as closely as possible. If no readable text is present in the image, reply with exactly: \"No readable text was found in this image.\""
+        },
+        {
+          role: "user",
+          content: [
+            {
+              type: "text",
+              text: "Extract all readable text from this image."
+            },
+            {
+              type: "image_url",
+              image_url: {
+                "url": `data:${mimeType};base64,${base64Data}`
+              }
+            }
+          ]
+        }
+      ],
+      temperature: 0.1,
+    }),
+  });
+  
+  if (!response.ok) {
+    const errorText = await response.text();
+    console.error("AI OCR API error:", response.status, errorText);
+    throw new Error("OCR processing failed");
+  }
+  
+  const data = await response.json();
+  const content = data.choices?.[0]?.message?.content || "";
+  
+  if (content.includes("No readable text was found in this image.")) {
+    return "";
+  }
+  
+  return content;
+}
+
+async function ocrPdfBytes(
+  pdfBytes: Uint8Array,
+  aiApiKey: string,
+  aiModel: string,
+  aiCompletionsUrl: string
+): Promise<string> {
+  const jpegs = extractJpegsFromPdf(pdfBytes);
+  if (jpegs.length === 0) {
+    throw new Error("No readable content was found in this PDF.");
+  }
+  
+  let fullText = "";
+  const maxPages = Math.min(jpegs.length, 10);
+  for (let i = 0; i < maxPages; i++) {
+    console.log(`OCRing PDF page ${i + 1}/${maxPages}...`);
+    const pageText = await ocrImageBytes(jpegs[i], "image/jpeg", aiApiKey, aiModel, aiCompletionsUrl);
+    if (pageText.trim()) {
+      fullText += `Page ${i + 1}:\n${pageText}\n\n`;
+    }
+  }
+  
+  if (fullText.trim().length === 0) {
+    throw new Error("No readable content was found in this PDF.");
+  }
+  
+  return fullText;
+}
+
+async function cleanRawStringsWithAI(
+  rawStrings: string,
+  aiApiKey: string,
+  aiModel: string,
+  aiCompletionsUrl: string
+): Promise<string> {
+  const prompt = `The following text strings were extracted from a legacy binary Word document. Reconstruct and clean up the original document text. Remove all binary residue, metadata, or formatting codes. Reconstruct paragraphs, lists, and headings properly. Do not summarize or add comment. Return ONLY the reconstructed text.
+
+RAW STRINGS:
+${rawStrings.substring(0, 12000)}`;
+
+  const headers: Record<string, string> = {
+    "Authorization": `Bearer ${aiApiKey}`,
+    "Content-Type": "application/json",
+  };
+  
+  const response = await fetch(aiCompletionsUrl, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({
+      model: aiModel,
+      messages: [
+        { role: "system", content: "You are a text reconstruction assistant. Reconstruct original document contents from messy extracted binary strings." },
+        { role: "user", content: prompt }
+      ],
+      temperature: 0.1,
+    }),
+  });
+  
+  if (!response.ok) {
+    throw new Error("Failed to clean legacy DOC strings using AI");
+  }
+  
+  const data = await response.json();
+  return data.choices?.[0]?.message?.content || "";
 }
 
 serve(async (req: Request) => {
@@ -104,57 +237,95 @@ serve(async (req: Request) => {
       .update({ status: "processing" })
       .eq("id", documentId);
 
-    // Download PDF content from storage
+    // Download content from storage
     const { data: fileData, error: fileError } = await supabase.storage
       .from("documents")
       .download(document.file_path);
 
-    // Non-fatal: if we can't download the file, continue with a placeholder
     if (fileError || !fileData) {
-      console.error("File download error (non-fatal):", fileError?.message || "No data");
+      console.error("File download error:", fileError?.message || "No data");
+      throw new Error("Failed to download file from storage.");
     }
 
-    // Convert PDF to text (basic extraction - falls through to placeholder if fileData is null)
-    let extractedText = "";
-    if (fileData) {
-      const pdfBuffer = await fileData.arrayBuffer();
-      const pdfBytes = new Uint8Array(pdfBuffer);
-      const decoder = new TextDecoder("utf-8", { fatal: false });
-      const pdfString = decoder.decode(pdfBytes);
+    const fileBuffer = await fileData.arrayBuffer();
+    const bytes = new Uint8Array(fileBuffer);
 
-      // Extract text between stream objects (basic approach)
-      const streamMatches = pdfString.match(/stream\n([\s\S]*?)endstream/g);
-      if (streamMatches) {
-        for (const match of streamMatches) {
-          const content = match.replace(/stream\n/, "").replace(/endstream/, "");
-          const readableText = content.replace(/[^\x20-\x7E\n]/g, " ").trim();
-          if (readableText.length > 20) {
-            extractedText += readableText + "\n\n";
+    if (bytes.length === 0) {
+      throw new Error("Uploaded file is empty.");
+    }
+
+    const filename = document.filename || "";
+    const extension = filename.split('.').pop()?.toLowerCase() || "";
+
+    const supportedExtensions = ["pdf", "jpg", "jpeg", "png", "doc", "docx"];
+    if (!supportedExtensions.includes(extension)) {
+      throw new Error("Unsupported file type. Please upload a PDF, DOC, DOCX, JPG, JPEG, or PNG file.");
+    }
+
+    let extractedText = "";
+
+    if (extension === "pdf") {
+      // Check for password protection
+      if (checkIfPdfIsEncrypted(bytes)) {
+        throw new Error("This PDF is password protected and cannot be processed.");
+      }
+
+      // Try basic text extraction
+      const pdfStringDecoder = new TextDecoder("utf-8", { fatal: false });
+      const pdfString = pdfStringDecoder.decode(bytes);
+      extractedText = extractTextFromPdfBasic(pdfString);
+
+      // OCR if scanned PDF
+      if (extractedText.trim().length < 100) {
+        if (!aiApiKey) {
+          extractedText = `Scanned PDF: ${filename} (OCR skipped - AI_API_KEY not configured).`;
+        } else {
+          console.log("PDF contains little or no text. Running OCR on pages...");
+          extractedText = await ocrPdfBytes(bytes, aiApiKey, aiModel, aiCompletionsUrl);
+        }
+      }
+    } else if (["jpg", "jpeg", "png"].includes(extension)) {
+      if (!aiApiKey) {
+        extractedText = `Image: ${filename} (OCR skipped - AI_API_KEY not configured).`;
+      } else {
+        const mimeType = extension === "png" ? "image/png" : "image/jpeg";
+        const text = await ocrImageBytes(bytes, mimeType, aiApiKey, aiModel, aiCompletionsUrl);
+        if (!text || !text.trim()) {
+          throw new Error("No readable text was found in this image.");
+        }
+        extractedText = text;
+      }
+    } else if (extension === "docx") {
+      try {
+        const mammoth = await import("npm:mammoth");
+        const result = await mammoth.extractRawText({ buffer: bytes });
+        extractedText = result.value;
+        if (!extractedText || !extractedText.trim()) {
+          throw new Error("Document has no readable text content.");
+        }
+      } catch (err) {
+        console.error("Mammoth error:", err);
+        throw new Error("Unable to read this document. Please upload a valid DOC/DOCX file.");
+      }
+    } else if (extension === "doc") {
+      try {
+        const rawStrings = extractStringsFromBinary(bytes);
+        if (rawStrings.trim().length < 50) {
+          throw new Error("Unable to read text from binary DOC.");
+        }
+        if (!aiApiKey) {
+          extractedText = `Legacy Document: ${filename} (AI cleanup skipped - AI_API_KEY not configured).`;
+        } else {
+          extractedText = await cleanRawStringsWithAI(rawStrings, aiApiKey, aiModel, aiCompletionsUrl);
+          if (!extractedText || !extractedText.trim()) {
+            throw new Error("Cleaned text is empty.");
           }
         }
-      }
-
-      // Also try to find text in parentheses (PDF text objects)
-      const textMatches = pdfString.match(/\(([^)]+)\)/g);
-      if (textMatches) {
-        const additionalText = textMatches
-          .map(m => m.slice(1, -1))
-          .filter(t => t.length > 3 && /[a-zA-Z]/.test(t))
-          .join(" ");
-        if (additionalText.length > extractedText.length) {
-          extractedText = additionalText;
-        }
+      } catch (err) {
+        console.error("DOC parsing error:", err);
+        throw new Error("Unable to read this document. Please upload a valid DOC/DOCX file.");
       }
     }
-
-    // If we couldn't extract meaningful text, use a placeholder
-    if (extractedText.length < 100) {
-      extractedText = `Document: ${document.filename}.
-      Topics: General Knowledge, Learning Concepts, Study Material.
-      Key facts: Important information from the document would appear here.
-      Definitions: Key terms and their meanings would be extracted.`;
-    }
-
 
     console.log("Extracted text length:", extractedText.length);
 
@@ -368,7 +539,7 @@ Return ONLY valid JSON, no markdown or explanations.`;
 
     return new Response(
       JSON.stringify({ error: error instanceof Error ? error.message : "Processing failed" }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
 });

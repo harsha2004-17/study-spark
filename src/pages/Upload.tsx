@@ -31,10 +31,49 @@ export default function UploadPage() {
     }
   }, [user, loading, navigate]);
 
-  const onDrop = useCallback(async (acceptedFiles: File[]) => {
+  const onDrop = useCallback(async (acceptedFiles: File[], fileRejections: any[]) => {
     if (!user) return;
 
-    const newFiles: UploadedFile[] = acceptedFiles.map(file => ({
+    if (fileRejections.length > 0) {
+      for (const rejection of fileRejections) {
+        const errorCodes = rejection.errors.map((e: any) => e.code);
+        if (errorCodes.includes('file-invalid-type')) {
+          toast({
+            variant: 'destructive',
+            title: 'Unsupported file type',
+            description: 'Unsupported file type. Please upload a PDF, DOC, DOCX, JPG, JPEG, or PNG file.',
+          });
+        } else if (errorCodes.includes('file-too-large')) {
+          toast({
+            variant: 'destructive',
+            title: 'File too large',
+            description: `${rejection.file.name} exceeds the 50MB limit.`,
+          });
+        } else {
+          toast({
+            variant: 'destructive',
+            title: 'Invalid file',
+            description: `${rejection.file.name} could not be uploaded.`,
+          });
+        }
+      }
+    }
+
+    const validFiles = acceptedFiles.filter(file => {
+      if (file.size === 0) {
+        toast({
+          variant: 'destructive',
+          title: 'Empty file',
+          description: `${file.name} is empty and cannot be processed.`,
+        });
+        return false;
+      }
+      return true;
+    });
+
+    if (validFiles.length === 0) return;
+
+    const newFiles: UploadedFile[] = validFiles.map(file => ({
       file,
       id: crypto.randomUUID(),
       status: 'uploading' as const,
@@ -85,7 +124,7 @@ export default function UploadPage() {
 
         trackPDFProcessingStarted(docData.id);
 
-        const { error: processError } = await supabase.functions.invoke('process-document', {
+        const { data: processData, error: processError } = await supabase.functions.invoke('process-document', {
           body: { documentId: docData.id },
           headers: accessToken
             ? {
@@ -97,6 +136,11 @@ export default function UploadPage() {
         if (processError) {
           console.error('Processing error:', processError);
           trackError('pdf_processing_failed', window.location.pathname, 'pdf_features', processError);
+          throw processError;
+        }
+
+        if (processData?.error) {
+          throw new Error(processData.error);
         }
 
         setFiles(prev => prev.map(f =>
@@ -137,6 +181,10 @@ export default function UploadPage() {
     onDrop,
     accept: {
       'application/pdf': ['.pdf'],
+      'image/jpeg': ['.jpg', '.jpeg'],
+      'image/png': ['.png'],
+      'application/msword': ['.doc'],
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'],
     },
     maxSize: 50 * 1024 * 1024,
   });
@@ -163,7 +211,7 @@ export default function UploadPage() {
     <Layout>
       <SEO
         title="Upload Document | QuizForge"
-        description="Upload your PDF documents and study notes to generate practice quizzes."
+        description="Upload your documents and study notes to generate practice quizzes."
         robots="noindex, nofollow"
       />
       <div className="container mx-auto px-4 py-12 max-w-2xl">
@@ -173,7 +221,7 @@ export default function UploadPage() {
             Upload Document
           </h1>
           <p className="mt-1 text-muted-foreground">
-            Upload a PDF to extract knowledge and generate quizzes
+            Upload a document to extract knowledge and generate quizzes
           </p>
         </div>
 
@@ -186,10 +234,13 @@ export default function UploadPage() {
           <input {...getInputProps()} />
           <div>
             <p className="text-foreground mb-2">
-              {isDragActive ? 'Drop your PDF here' : 'Drag & drop your PDF here'}
+              {isDragActive ? 'Drop your files here' : 'Drag & drop your files here'}
             </p>
             <p className="text-sm text-muted-foreground mb-4">
               or click to browse files
+            </p>
+            <p className="text-xs text-muted-foreground mb-1">
+              Supported formats: PDF, DOC, DOCX, JPG, JPEG, PNG
             </p>
             <p className="text-xs text-muted-foreground">
               Maximum file size: 50MB

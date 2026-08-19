@@ -26,14 +26,26 @@ export const handler = async (event: NetlifyEvent) => {
       console.warn('Warning: RAG_API_KEY is not defined in environment variables');
     }
 
+    // Parse the incoming body to extract message / question safely
+    let question = '';
+    try {
+      const payload = JSON.parse(event.body || '{}');
+      question = payload.message || payload.question || '';
+    } catch (err) {
+      console.error('Failed to parse request body:', err);
+    }
+
     // Forward the POST request to the Railway production RAG backend securely
-    const response = await fetch('https://quizforgerag-production.up.railway.app/api/v1/chat', {
+    const response = await fetch('https://rag-langchain-pinecone-production.up.railway.app/api/v1/query', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'X-API-Key': RAG_API_KEY,
       },
-      body: event.body,
+      body: JSON.stringify({
+        question: question.trim(),
+        namespace: 'quiz_forge',
+      }),
     });
 
     if (!response.ok) {

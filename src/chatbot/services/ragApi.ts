@@ -56,9 +56,8 @@ export class RAGService {
         } as ChatError;
       }
 
-      // Map backend sources (which could be string[] or ChatSource[])
-      // Backend returns: sources: ["about.md", "faq.md"] or object[]
-      // Normalize it to the ChatSource[] expected by the frontend
+      // Map backend sources (which could be string[], SourceChunk objects, or standard ChatSource objects)
+      // Normalize to the ChatSource[] expected by the frontend
       const normalizedSources = (data.sources || []).map((src: any, index: number) => {
         if (typeof src === 'string') {
           return {
@@ -67,15 +66,19 @@ export class RAGService {
             document: src,
           };
         }
+        
+        const metadata = src.metadata || {};
+        const title = src.title || metadata.title || src.document || metadata.document || 'Source';
+        
         return {
-          id: src.id || `src-${index}-${Date.now()}`,
-          title: src.title || src.document || 'Source',
-          url: src.url,
-          content: src.content,
-          document: src.document || src.title,
-          score: src.score,
-          page: src.page,
-          chunk: src.chunk,
+          id: src.id || metadata.id || `src-${index}-${Date.now()}`,
+          title: title,
+          url: src.url || metadata.url || '',
+          content: src.content || '',
+          document: src.document || metadata.document || title,
+          score: src.score !== undefined ? src.score : (metadata.score !== undefined ? metadata.score : null),
+          page: src.page || metadata.page || null,
+          chunk: src.chunk || metadata.chunk || null,
         };
       });
 

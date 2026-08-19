@@ -1,6 +1,6 @@
 import { ChatRequest, ChatResponse } from '../types/chat';
 
-const BASE_URL = 'https://quizforgerag-production.up.railway.app';
+const BASE_URL = 'https://rag-langchain-pinecone-production.up.railway.app';
 const TIMEOUT_MS = 25000; // 25 seconds timeout
 
 /**
@@ -19,16 +19,15 @@ export class ChatbotService {
     const timeoutId = setTimeout(() => controller.abort(), TIMEOUT_MS);
 
     try {
-      const response = await fetch(`${BASE_URL}/api/v1/chat`, {
+      const response = await fetch(`${BASE_URL}/api/v1/query`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'X-API-Key': apiKey,
         },
         body: JSON.stringify({
-          project_id: 'quizforge',
-          session_id: request.sessionId,
-          message: request.message.trim(),
+          question: request.message.trim(),
+          namespace: 'quiz_forge',
         }),
         signal: controller.signal,
       });
@@ -55,10 +54,36 @@ export class ChatbotService {
         throw new Error(data.message || 'API response returned success: false');
       }
 
+      // Map backend sources (which could be string[], SourceChunk objects, or standard ChatSource objects)
+      // Normalize to the ChatSource[] expected by the frontend
+      const normalizedSources = (data.sources || []).map((src: any, index: number) => {
+        if (typeof src === 'string') {
+          return {
+            id: `src-${index}-${Date.now()}`,
+            title: src,
+            document: src,
+          };
+        }
+        
+        const metadata = src.metadata || {};
+        const title = src.title || metadata.title || src.document || metadata.document || 'Source';
+        
+        return {
+          id: src.id || metadata.id || `src-${index}-${Date.now()}`,
+          title: title,
+          url: src.url || metadata.url || '',
+          content: src.content || '',
+          document: src.document || metadata.document || title,
+          score: src.score !== undefined ? src.score : (metadata.score !== undefined ? metadata.score : null),
+          page: src.page || metadata.page || null,
+          chunk: src.chunk || metadata.chunk || null,
+        };
+      });
+
       return {
         answer: data.answer || '',
         sessionId: request.sessionId,
-        sources: data.sources || [],
+        sources: normalizedSources,
         citations: data.citations || [],
       };
     } catch (error: any) {
