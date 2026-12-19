@@ -26,7 +26,7 @@ Configure the following production variables inside the Netlify Dashboard (Site 
 
 ### Database & Application Config
 * `VITE_SUPABASE_PROJECT_ID`: The Supabase project ID.
-* `VITE_SUPABASE_ANON_KEY`: The Supabase public anonymous key.
+* `VITE_SUPABASE_ANON_KEY`: The Supabase publishable key (`sb_publishable_...`) or legacy anon key. Never use a secret (`sb_secret_...`) or service-role key in a `VITE_*` variable; Vite exposes it to browsers.
 * `VITE_SUPABASE_URL`: The Supabase project API URL.
 * `VITE_PROJECT_ID`: QuizForge project ID label (set to `quizforge`).
 * `RAG_API_KEY`: API key for authorizing proxy queries to the AI Chatbot backend.

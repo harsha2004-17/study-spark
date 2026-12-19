@@ -41,8 +41,9 @@ These variables configure database connectivity and client authentication.
 - **Example**: `evkahinyabbyeixiakbj`
 
 #### `VITE_SUPABASE_ANON_KEY`
-- **Purpose**: Public anonymous key used by the Supabase client.
-- **Example**: `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...`
+- **Purpose**: Public key used by the browser Supabase client. Use a publishable key (`sb_publishable_...`) or the legacy anon JWT.
+- **Example**: `sb_publishable_your_public_key`
+- **Security**: Never use a secret key (`sb_secret_...`) or service-role key in a `VITE_*` variable; Vite exposes these values in the browser bundle.
 
 #### `VITE_SUPABASE_URL`
 - **Purpose**: Connection endpoint URL for Supabase API services.

@@ -22,6 +22,7 @@ This document contains a checklist of tasks that must be verified before every p
   - `VITE_SUPABASE_URL`
   - `VITE_PROJECT_ID`
   - `RAG_API_KEY`
+- [ ] **Supabase browser key is public**: `VITE_SUPABASE_ANON_KEY` is a publishable (`sb_publishable_...`) or legacy anon key, never a secret or service-role key.
 - [ ] **Functions detected**: Netlify builds show the serverless functions are discovered and deployed.
 
 ## Post-Deployment Verification
