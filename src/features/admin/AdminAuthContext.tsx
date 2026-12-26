@@ -5,6 +5,7 @@ interface AdminAuthContextValue {
   loading: boolean;
   needsBootstrap: boolean;
   authenticated: boolean;
+  statusError: string | null;
   expiresAt: string | null;
   passwordUpdatedAt: string | null;
   lastLoginAt: string | null;
@@ -18,6 +19,7 @@ const AdminAuthContext = createContext<AdminAuthContextValue | null>(null);
 
 export function AdminAuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
+  const [statusError, setStatusError] = useState<string | null>(null);
   const [status, setStatus] = useState<AdminStatusResponse>({
     needsBootstrap: false,
     authenticated: false,
@@ -29,12 +31,16 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
 
   const refreshStatus = useCallback(async () => {
     setLoading(true);
+    setStatusError(null);
     try {
       const data = await adminApi.request<AdminStatusResponse>('/status');
       adminApi.setCsrfToken(data.csrfToken);
       setStatus(data);
-    } catch {
+    } catch (err) {
       adminApi.setCsrfToken(null);
+      setStatusError(
+        err instanceof Error ? err.message : 'Unable to reach admin service.'
+      );
       setStatus({
         needsBootstrap: false,
         authenticated: false,
@@ -93,6 +99,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
         loading,
         needsBootstrap: status.needsBootstrap,
         authenticated: status.authenticated,
+        statusError,
         expiresAt: status.expiresAt,
         passwordUpdatedAt: status.passwordUpdatedAt,
         lastLoginAt: status.lastLoginAt,

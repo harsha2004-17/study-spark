@@ -66,9 +66,10 @@ const NAV_GROUPS: {
 const MOBILE_TABS = [
   { to: '/dashboard', label: 'Home', icon: LayoutDashboard },
   { to: '/upload', label: 'Import', icon: FileUp },
-  { to: '/topic-practice', label: 'Topics', icon: Sparkles },
   { to: '/quizzes', label: 'Quizzes', icon: BookOpen },
+  { to: '/analytics', label: 'Analytics', icon: BarChart3 },
   { to: '/review', label: 'Review', icon: Brain },
+  { to: '/topic-practice', label: 'Topics', icon: Sparkles },
 ];
 
 export function Layout({ children, hideNavbar = false, hideFooter = false }: LayoutProps) {
@@ -254,7 +255,7 @@ export function Layout({ children, hideNavbar = false, hideFooter = false }: Lay
             aria-label="Mobile navigation"
             className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/85"
           >
-            <div className="grid grid-cols-5 h-16 max-w-md mx-auto">
+            <div className="grid grid-cols-6 h-16 max-w-lg mx-auto px-1">
               {MOBILE_TABS.map((tab) => {
                 const Icon = tab.icon;
                 const active = isActive(tab.to);
@@ -262,14 +263,14 @@ export function Layout({ children, hideNavbar = false, hideFooter = false }: Lay
                   <Link
                     key={tab.to}
                     to={tab.to}
-                    className={`flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${
+                    className={`flex flex-col items-center justify-center gap-1 min-w-0 text-[10px] sm:text-[11px] font-medium transition-colors ${
                       active ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
                     }`}
                   >
-                    <div className={`px-3 py-1 rounded-full transition-colors ${active ? 'bg-primary/12' : ''}`}>
+                    <div className={`px-2.5 py-1 rounded-full transition-colors ${active ? 'bg-primary/12' : ''}`}>
                       <Icon className="h-4 w-4" />
                     </div>
-                    <span>{tab.label}</span>
+                    <span className="truncate max-w-full px-0.5">{tab.label}</span>
                   </Link>
                 );
               })}

@@ -1,54 +1,57 @@
-import type { Handler } from '@netlify/functions';
+import type { Config } from '@netlify/functions';
 
 const SUPABASE_URL =
   process.env.VITE_SUPABASE_URL ||
   process.env.SUPABASE_URL ||
   'https://lrkpfyzzvuwesismnmgw.supabase.co';
 
-export const handler: Handler = async (event) => {
-  const pathSuffix = event.path
+const PASSTHROUGH_HEADERS = [
+  'content-type',
+  'cookie',
+  'origin',
+  'referer',
+  'x-forwarded-proto',
+  'x-admin-csrf',
+  'x-admin-bootstrap-secret',
+  'user-agent',
+  'x-forwarded-for',
+] as const;
+
+export default async function adminProxy(req: Request): Promise<Response> {
+  const incomingUrl = new URL(req.url);
+  const pathSuffix = incomingUrl.pathname
     .replace(/^\/\.netlify\/functions\/admin-proxy/, '')
     .replace(/^\/api\/admin/, '');
-  const queryString = event.rawQuery ? `?${event.rawQuery}` : '';
-  const targetUrl = `${SUPABASE_URL.replace(/\/$/, '')}/functions/v1/admin-api${pathSuffix}${queryString}`;
+  const targetUrl = `${SUPABASE_URL.replace(/\/$/, '')}/functions/v1/admin-api${pathSuffix}${incomingUrl.search}`;
 
-  const forwardHeaders: Record<string, string> = {};
-  const passthroughKeys = [
-    'content-type',
-    'cookie',
-    'origin',
-    'referer',
-    'x-forwarded-proto',
-    'x-admin-csrf',
-    'x-admin-bootstrap-secret',
-    'user-agent',
-    'x-forwarded-for',
-  ];
-  for (const k of passthroughKeys) {
-    const val = event.headers[k] || event.headers[k.toLowerCase()];
-    if (val) forwardHeaders[k] = val;
+  const forwardHeaders = new Headers();
+  for (const key of PASSTHROUGH_HEADERS) {
+    const val = req.headers.get(key);
+    if (val) forwardHeaders.set(key, val);
   }
 
+  const hasBody = req.method !== 'GET' && req.method !== 'HEAD';
   const upstream = await fetch(targetUrl, {
-    method: event.httpMethod,
+    method: req.method,
     headers: forwardHeaders,
-    body: event.httpMethod !== 'GET' && event.httpMethod !== 'HEAD' ? event.body : undefined,
+    body: hasBody ? await req.text() : undefined,
   });
 
-  const body = await upstream.text();
-  const headers: Record<string, string> = {
-    'Content-Type': upstream.headers.get('content-type') || 'application/json',
-    'Cache-Control': 'no-store',
-  };
+  const responseHeaders = new Headers();
+  responseHeaders.set('Content-Type', upstream.headers.get('content-type') || 'application/json');
+  responseHeaders.set('Cache-Control', 'no-store');
 
   const setCookie = upstream.headers.get('set-cookie');
   if (setCookie) {
-    headers['Set-Cookie'] = setCookie;
+    responseHeaders.set('Set-Cookie', setCookie);
   }
 
-  return {
-    statusCode: upstream.status,
-    headers,
-    body,
-  };
+  return new Response(await upstream.text(), {
+    status: upstream.status,
+    headers: responseHeaders,
+  });
+}
+
+export const config: Config = {
+  path: '/api/admin/*',
 };

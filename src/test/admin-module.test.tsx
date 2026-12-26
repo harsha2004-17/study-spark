@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { AdminAuthGate } from '@/features/admin/AdminAuthGate';
+import { adminApi } from '@/features/admin/adminApi';
 
 const mockUseAdminAuth = vi.fn();
 
@@ -112,5 +113,19 @@ describe('Module 3: AdminAuthGate security gating', () => {
 
     expect(screen.getByTestId('admin-layout')).toBeInTheDocument();
     expect(screen.getByText('Confidential Admin Metrics')).toBeInTheDocument();
+  });
+
+  it('never leaks raw HTML 404 pages from adminApi into error messages', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response('<!DOCTYPE html><html><head><title>Page not found</title></head><body>Netlify 404</body></html>', {
+        status: 404,
+        headers: { 'Content-Type': 'text/html' },
+      })
+    );
+
+    await expect(adminApi.request('/login', { method: 'POST', body: '{}' })).rejects.toThrow(
+      /Admin service endpoint was not found/
+    );
+    fetchSpy.mockRestore();
   });
 });

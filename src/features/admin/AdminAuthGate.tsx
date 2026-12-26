@@ -9,7 +9,7 @@ import { useAdminAuth } from './AdminAuthContext';
 import { AdminLayout } from './AdminLayout';
 
 export function AdminAuthGate({ children }: { children: ReactNode }) {
-  const { loading, needsBootstrap, authenticated, login, bootstrap } = useAdminAuth();
+  const { loading, needsBootstrap, authenticated, statusError, refreshStatus, login, bootstrap } = useAdminAuth();
 
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -97,9 +97,18 @@ export function AdminAuthGate({ children }: { children: ReactNode }) {
             </p>
           </div>
 
-          {error && (
-            <div className="rounded-lg border border-destructive/40 bg-destructive/10 px-3.5 py-2.5 text-xs text-destructive">
-              {error}
+          {(error || statusError) && (
+            <div className="rounded-lg border border-destructive/40 bg-destructive/10 px-3.5 py-2.5 text-xs text-destructive flex items-center justify-between gap-2">
+              <span>{error || statusError}</span>
+              {statusError && !error && (
+                <button
+                  type="button"
+                  onClick={() => void refreshStatus()}
+                  className="underline font-semibold shrink-0 hover:opacity-80"
+                >
+                  Retry
+                </button>
+              )}
             </div>
           )}
 

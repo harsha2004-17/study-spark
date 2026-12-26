@@ -37,19 +37,40 @@ class AdminApiClient {
     });
 
     const text = await res.text();
+    const isHtmlResponse = /<!doctype|<html/i.test(text);
+
     let json: Record<string, unknown> = {};
-    try {
-      json = text ? (JSON.parse(text) as Record<string, unknown>) : {};
-    } catch {
-      json = { error: text || `HTTP ${res.status}` };
+    if (!isHtmlResponse && text) {
+      try {
+        json = JSON.parse(text) as Record<string, unknown>;
+      } catch {
+        json = {};
+      }
     }
 
     if (!res.ok) {
-      const errMsg = typeof json.error === 'string' ? json.error : `Admin request failed (${res.status})`;
+      let errMsg: string;
+      if (typeof json.error === 'string' && json.error.trim()) {
+        errMsg = json.error;
+      } else if (res.status === 404) {
+        errMsg =
+          'Admin service endpoint was not found. Please ensure the latest site and backend proxy are deployed.';
+      } else if (res.status >= 500) {
+        errMsg = 'Admin service is temporarily unavailable. Please try again shortly.';
+      } else {
+        errMsg = `Admin request failed (${res.status}).`;
+      }
+
       const err = new Error(errMsg) as Error & { status?: number; needsBootstrap?: boolean };
       err.status = res.status;
       err.needsBootstrap = Boolean(json.needsBootstrap);
       throw err;
+    }
+
+    if (isHtmlResponse) {
+      throw new Error(
+        'Admin endpoint returned an unexpected page instead of API data. Please check deployment routing.'
+      );
     }
 
     return json as T;

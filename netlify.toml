@@ -9,13 +9,7 @@
   publish = "dist"
 
 
-# Same-origin proxy for admin API so HttpOnly SameSite=Lax cookies work natively
-[[redirects]]
-  from = "/api/admin/*"
-  to = "/.netlify/functions/admin-proxy/:splat"
-  status = 200
-
-# React Router (SPA) fallback
+# React Router (SPA) fallback (Netlify Functions v2 handles /api/admin/* via config.path)
 [[redirects]]
   from = "/sitemaps.xml"
   to = "/sitemap.xml"
