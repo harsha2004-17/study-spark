@@ -37,7 +37,7 @@ export default function QuizLandingPage() {
   const pageData = landingPagesRegistry[slug];
 
   // Construct schemas for the SEO component
-  const pageSchemas: any[] = [
+  const pageSchemas: { type: string; data: Record<string, unknown> }[] = [
     {
       type: "Quiz",
       data: buildQuiz(pageData.h1, pageData.description, `https://quizforge.in/${slug}`)
@@ -177,14 +177,21 @@ export default function QuizLandingPage() {
                     <p className="text-xs text-zinc-400 dark:text-zinc-500 mt-1">Suggested visualization for active recall</p>
                   </div>
                   
-                  {/* Mock Image Box representing the suggested visual asset */}
-                  <div className="aspect-video bg-zinc-200 dark:bg-zinc-800 rounded-xl flex flex-col items-center justify-center p-4 text-center border border-zinc-300/50 dark:border-zinc-700/50 relative overflow-hidden group">
-                    <div className="absolute inset-0 bg-gradient-to-tr from-indigo-500/10 to-purple-500/10 opacity-100" />
-                    <span className="text-2xl mb-2">📊</span>
-                    <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300">{pageData.suggestedImage.title}</span>
-                    <span className="text-[10px] text-zinc-400 dark:text-zinc-500 mt-1 max-w-[200px] leading-tight">
+                  {/* Interactive Topic Summary Card */}
+                  <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-background p-4 space-y-3">
+                    <div className="flex items-center justify-between text-xs text-muted-foreground font-mono">
+                      <span>ACTIVE RECALL DECK</span>
+                      <span>{pageData.questions.length} QUESTIONS</span>
+                    </div>
+                    <div className="text-sm font-medium text-foreground">{pageData.suggestedImage.title}</div>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
                       {pageData.suggestedImage.alt}
-                    </span>
+                    </p>
+                    <Link to="/topic-practice" className="block pt-1">
+                      <Button size="sm" variant="outline" className="w-full">
+                        Generate Custom {pageData.category} Quiz
+                      </Button>
+                    </Link>
                   </div>
 
                   <div className="border-t border-zinc-200 dark:border-zinc-800 pt-6">

@@ -24,7 +24,7 @@ export interface BlogPost {
 export const blogCategories = blogPostsJson.blogCategories;
 
 export const blogPostsRegistry: Record<string, BlogPost> = {
-  ...(blogPostsJson.manualPosts as Record<string, any>)
+  ...(blogPostsJson.manualPosts as unknown as Record<string, BlogPost>)
 };
 
 const programmaticExams = blogPostsJson.programmaticExams;

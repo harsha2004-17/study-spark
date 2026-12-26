@@ -9,10 +9,19 @@ import type { Document, Quiz, QuizFeedback } from '@/types/database';
 export interface DashboardAttempt {
     id: string;
     quiz_id: string;
+    share_link_id?: string | null;
+    status?: string | null;
+    deadline_at?: string | null;
+    duration_seconds?: number | null;
     score: number | null;
+    max_score?: number | null;
+    correct_count?: number | null;
+    answered_count?: number | null;
     total_questions: number | null;
     completed_at: string | null;
+    submitted_at?: string | null;
     started_at: string | null;
+    answers?: Record<string, string> | null;
     feedback: QuizFeedback | null;
 }
 
@@ -42,7 +51,13 @@ export interface DashboardData {
     lastIncompleteAttempt: (DashboardAttempt & { quizTitle?: string }) | null;
 
     /* state */
+    currentStreak: number;
+    longestStreak: number;
+    dailyGoal: number;
+    dueReviewCount: number;
     loading: boolean;
+    error: string | null;
+    refetch: () => void;
 }
 
 /* ─────────────────────────────────────────────
@@ -53,18 +68,28 @@ export function useDashboardData(userId: string | undefined): DashboardData {
     const [documents, setDocuments] = useState<Document[]>([]);
     const [quizzes, setQuizzes] = useState<Quiz[]>([]);
     const [attempts, setAttempts] = useState<DashboardAttempt[]>([]);
+    const [currentStreak, setCurrentStreak] = useState(0);
+    const [longestStreak, setLongestStreak] = useState(0);
+    const [dailyGoal, setDailyGoal] = useState(10);
+    const [dueReviewCount, setDueReviewCount] = useState(0);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+    const [reloadKey, setReloadKey] = useState(0);
+
+    const refetch = () => setReloadKey((k) => k + 1);
 
     useEffect(() => {
         if (!userId) return;
         let cancelled = false;
+        setLoading(true);
+        setError(null);
 
         const fetchAll = async () => {
             try {
-                const [docsRes, quizzesRes, attemptsRes] = await Promise.all([
+                const [docsRes, quizzesRes, attemptsRes, profileRes, dueRes] = await Promise.all([
                     supabase
                         .from('documents')
-                        .select('*')
+                        .select('id, user_id, filename, title, source_format, page_count, word_count, char_count, status, error_message, file_path, file_size, created_at, updated_at')
                         .order('created_at', { ascending: false }),
                     supabase
                         .from('quizzes')
@@ -72,15 +97,41 @@ export function useDashboardData(userId: string | undefined): DashboardData {
                         .order('created_at', { ascending: false }),
                     supabase
                         .from('quiz_attempts')
-                        .select('id, quiz_id, score, total_questions, completed_at, started_at, feedback')
+                        .select('id, quiz_id, share_link_id, status, deadline_at, duration_seconds, score, max_score, correct_count, answered_count, total_questions, completed_at, submitted_at, started_at, answers, feedback')
                         .order('started_at', { ascending: false }),
+                    supabase
+                        .from('profiles')
+                        .select('current_streak, longest_streak, daily_question_goal')
+                        .eq('id', userId)
+                        .maybeSingle(),
+                    supabase
+                        .from('spaced_repetition_cards')
+                        .select('id', { count: 'exact', head: true })
+                        .eq('user_id', userId)
+                        .lte('next_review_at', new Date().toISOString()),
                 ]);
 
                 if (cancelled) return;
-                if (docsRes.data) setDocuments(docsRes.data as Document[]);
+                const firstErr = docsRes.error || quizzesRes.error || attemptsRes.error || profileRes.error || dueRes.error;
+                if (firstErr) {
+                    const message = firstErr.message || 'Failed to load dashboard data.';
+                    setError(
+                        message.toLowerCase().includes('permission denied')
+                            ? 'Database access denied. Please sign out and back in, then retry.'
+                            : message,
+                    );
+                }
+                if (docsRes.data) setDocuments(docsRes.data as unknown as Document[]);
                 if (quizzesRes.data) setQuizzes(quizzesRes.data as Quiz[]);
+                if (profileRes.data) {
+                    setCurrentStreak(profileRes.data.current_streak ?? 0);
+                    setLongestStreak(profileRes.data.longest_streak ?? 0);
+                    setDailyGoal(profileRes.data.daily_question_goal ?? 10);
+                }
+                if (typeof dueRes.count === 'number') {
+                    setDueReviewCount(dueRes.count);
+                }
                 if (attemptsRes.data) {
-                    // Map the data to properly handle the Json type from Supabase
                     const mappedAttempts: DashboardAttempt[] = attemptsRes.data.map((attempt) => ({
                         ...attempt,
                         feedback: attempt.feedback as unknown as QuizFeedback | null,
@@ -88,7 +139,9 @@ export function useDashboardData(userId: string | undefined): DashboardData {
                     setAttempts(mappedAttempts);
                 }
             } catch (err) {
-                console.error('Dashboard data fetch error:', err);
+                if (!cancelled) {
+                    setError(normalizeError(err, 'general').userMessage);
+                }
             } finally {
                 if (!cancelled) setLoading(false);
             }
@@ -96,7 +149,7 @@ export function useDashboardData(userId: string | undefined): DashboardData {
 
         fetchAll();
         return () => { cancelled = true; };
-    }, [userId]);
+    }, [userId, reloadKey]);
 
     /* ── Computed metrics ── */
 
@@ -104,16 +157,16 @@ export function useDashboardData(userId: string | undefined): DashboardData {
         (a) => a.score !== null && a.total_questions !== null && a.completed_at !== null,
     );
 
-    // Accuracy
+    // Accuracy: weighted by total correct / total graded questions
     let accuracyValue: number | null = null;
     let accuracy = '—';
     if (completedAttempts.length > 0) {
-        const totalPct = completedAttempts.reduce(
-            (sum, a) => sum + ((a.score ?? 0) / (a.total_questions ?? 1)) * 100,
-            0,
-        );
-        accuracyValue = Math.round(totalPct / completedAttempts.length);
-        accuracy = `${accuracyValue}%`;
+        const totalCorrect = completedAttempts.reduce((sum, a) => sum + (a.score ?? 0), 0);
+        const totalQuestions = completedAttempts.reduce((sum, a) => sum + (a.total_questions ?? 0), 0);
+        if (totalQuestions > 0) {
+            accuracyValue = Math.round((totalCorrect / totalQuestions) * 100);
+            accuracy = `${accuracyValue}%`;
+        }
     }
 
     // Weak topics (deduplicated across all feedback)
@@ -136,8 +189,15 @@ export function useDashboardData(userId: string | undefined): DashboardData {
         improvement = Math.round(last - prev);
     }
 
-    // Last incomplete attempt
-    const incomplete = attempts.find((a) => a.completed_at === null) ?? null;
+    // Last incomplete attempt (must be in_progress and not past deadline)
+    const nowMs = Date.now();
+    const incomplete =
+        attempts.find((a) => {
+            const isInProgress = a.status ? a.status === 'in_progress' : a.completed_at === null;
+            if (!isInProgress) return false;
+            if (a.deadline_at && new Date(a.deadline_at).getTime() <= nowMs) return false;
+            return true;
+        }) ?? null;
     let lastIncompleteAttempt: (DashboardAttempt & { quizTitle?: string }) | null = null;
     if (incomplete) {
         const quiz = quizzes.find((q) => q.id === incomplete.quiz_id);
@@ -203,6 +263,12 @@ export function useDashboardData(userId: string | undefined): DashboardData {
         improvement,
         insights: insights.slice(0, 3),
         lastIncompleteAttempt,
+        currentStreak,
+        longestStreak,
+        dailyGoal,
+        dueReviewCount,
         loading,
+        error,
+        refetch,
     };
 }

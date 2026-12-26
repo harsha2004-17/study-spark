@@ -2,21 +2,53 @@
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from './types';
 
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
+const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL || '').trim();
 // Support both new (ANON_KEY) and legacy (PUBLISHABLE_KEY) environment variable names
-const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+const SUPABASE_ANON_KEY = (
+  import.meta.env.VITE_SUPABASE_ANON_KEY ||
+  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+  ''
+).trim();
 
-if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
-  console.error('Missing Supabase configuration. Please set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY environment variables.');
+function isServiceRoleJwt(key: string): boolean {
+  const parts = key.split('.');
+  if (parts.length !== 3) return false;
+  try {
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+    const payload = JSON.parse(atob(padded)) as { role?: string };
+    return payload.role === 'service_role';
+  } catch {
+    return false;
+  }
+}
+
+export function getSupabaseConfigError(): string | null {
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+    return 'Missing Supabase configuration. Please set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY environment variables.';
+  }
+  if (SUPABASE_ANON_KEY.startsWith('sb_secret_') || isServiceRoleJwt(SUPABASE_ANON_KEY)) {
+    return 'Forbidden use of secret API key in browser: VITE_SUPABASE_ANON_KEY must be a Supabase publishable key (sb_publishable_...) or legacy anon key, never a secret or service-role key.';
+  }
+  return null;
+}
+
+const configError = getSupabaseConfigError();
+if (configError) {
+  console.error(configError);
 }
 
 // Import the supabase client like this:
 // import { supabase } from "@/integrations/supabase/client";
 
-export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_ANON_KEY, {
-  auth: {
-    storage: localStorage,
-    persistSession: true,
-    autoRefreshToken: true,
+export const supabase = createClient<Database>(
+  SUPABASE_URL || 'https://placeholder.supabase.co',
+  SUPABASE_ANON_KEY || 'placeholder-anon-key',
+  {
+    auth: {
+      storage: localStorage,
+      persistSession: true,
+      autoRefreshToken: true,
+    },
   }
-});
+);

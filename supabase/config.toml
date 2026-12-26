@@ -1,12 +1,30 @@
-project_id = "evkahinyabbyeixiakbj"
+project_id = "lrkpfyzzvuwesismnmgw"
 
 [functions.process-document]
+verify_jwt = false
+
+[functions.ocr-extract]
+verify_jwt = false
+
+[functions.analyse-document]
 verify_jwt = false
 
 [functions.generate-quiz]
 verify_jwt = false
 
 [functions.evaluate-quiz]
+verify_jwt = false
+
+[functions.start-quiz-attempt]
+verify_jwt = false
+
+[functions.save-attempt-answer]
+verify_jwt = false
+
+[functions.submit-quiz-attempt]
+verify_jwt = false
+
+[functions.review-card]
 verify_jwt = false
 
 [functions.explain-question]
@@ -16,4 +34,10 @@ verify_jwt = false
 verify_jwt = false
 
 [functions.generate-topic-quiz]
+verify_jwt = false
+
+[functions.quiz-share]
+verify_jwt = false
+
+[functions.admin-api]
 verify_jwt = false

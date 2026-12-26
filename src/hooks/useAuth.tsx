@@ -1,6 +1,6 @@
 import { useState, useEffect, createContext, useContext, ReactNode } from 'react';
 import { User, Session } from '@supabase/supabase-js';
-import { supabase } from '@/integrations/supabase/client';
+import { supabase, getSupabaseConfigError } from '@/integrations/supabase/client';
 import { trackLogout, setUserProperties, detectBrowser, detectDevice } from '@/lib/analytics';
 
 interface AuthContextType {
@@ -62,7 +62,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signUp = async (email: string, password: string) => {
-    const redirectUrl = `${window.location.origin}/`;
+    const configError = getSupabaseConfigError();
+    if (configError) {
+      return { error: new Error(configError) };
+    }
+    const redirectUrl = `${window.location.origin}/auth/callback`;
     const { error } = await supabase.auth.signUp({
       email,
       password,
@@ -74,6 +78,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signIn = async (email: string, password: string) => {
+    const configError = getSupabaseConfigError();
+    if (configError) {
+      return { error: new Error(configError) };
+    }
     const { error } = await supabase.auth.signInWithPassword({
       email,
       password,

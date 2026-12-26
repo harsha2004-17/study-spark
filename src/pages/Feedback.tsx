@@ -74,7 +74,7 @@ export default function Feedback() {
             Have a specific issue or question?{' '}
             <Link to="/support" className="font-medium text-foreground hover:underline underline-offset-2">Contact our support team</Link>
             {' '}or check our{' '}
-            <a href="/faq" className="font-medium text-foreground hover:underline underline-offset-2">FAQ page</a>
+            <Link to="/#faq" className="font-medium text-foreground hover:underline underline-offset-2">FAQ page</Link>
             {' '}for instant answers.
           </p>
         </div>

@@ -11,7 +11,7 @@ export const isAnalyticsReady = (): boolean => {
 };
 
 // Global active user properties state
-let activeUserProperties: {
+const activeUserProperties: {
   user_id?: string;
   login_method?: string;
   browser?: string;
@@ -71,7 +71,7 @@ export const initAnalytics = () => {
 /**
  * Global Event Tracker that automatically injects all user dimensions
  */
-export const trackEvent = (eventName: string, params?: Record<string, any>) => {
+export const trackEvent = (eventName: string, params?: Record<string, unknown>) => {
   if (!isAnalyticsReady()) return;
   try {
     window.gtag('event', eventName, {
@@ -246,134 +246,22 @@ export const trackTiming = (name: string, valueMs: number, category: string) => 
 /**
  * Error Tracking
  */
+import { normalizeError } from '@/lib/errorNormalizer';
+
 export const trackError = (
   errorType: string,
   page: string,
   feature: string,
-  error?: any
+  error?: unknown
 ) => {
-  const errorMessage =
-    error instanceof Error
-      ? error.message
-      : typeof error === 'string'
-      ? error
-      : error && typeof error === 'object' && 'message' in error
-      ? (error as any).message
-      : 'Unknown error';
+  const normalized = normalizeError(error);
 
   trackEvent('app_error', {
     error_type: errorType,
     page,
     feature,
-    error_message: errorMessage,
-  });
-};
-
-/**
- * Future AI Chatbot Event Trackers
- */
-export const trackAIChat = (
-  eventName:
-    | 'chat_opened'
-    | 'chat_closed'
-    | 'chat_message_sent'
-    | 'chat_response_received'
-    | 'chat_error'
-    | 'feedback_positive'
-    | 'feedback_negative',
-  params?: Record<string, any>
-) => {
-  trackEvent(eventName, params || {});
-};
-
-/**
- * Chat opened event tracking
- */
-export const trackChatOpened = (sessionId: string) => {
-  trackAIChat('chat_opened', {
-    session_id: sessionId,
-    device: detectDevice(),
-    browser: detectBrowser(),
-    page_path: typeof window !== 'undefined' ? window.location.pathname : '/',
-  });
-};
-
-/**
- * Chat closed event tracking
- */
-export const trackChatClosed = (sessionId: string, conversationLength: number) => {
-  trackAIChat('chat_closed', {
-    session_id: sessionId,
-    conversation_length: conversationLength,
-    page_path: typeof window !== 'undefined' ? window.location.pathname : '/',
-  });
-};
-
-/**
- * Chat message sent event tracking
- */
-export const trackChatMessageSent = (
-  sessionId: string,
-  messageLength: number,
-  conversationLength: number
-) => {
-  trackAIChat('chat_message_sent', {
-    session_id: sessionId,
-    message_length: messageLength,
-    conversation_length: conversationLength,
-    page_path: typeof window !== 'undefined' ? window.location.pathname : '/',
-  });
-};
-
-/**
- * Chat response received event tracking
- */
-export const trackChatResponseReceived = (params: {
-  sessionId: string;
-  responseLength: number;
-  responseTimeMs: number;
-  sourcesCount: number;
-  citationsCount: number;
-  conversationLength: number;
-}) => {
-  trackAIChat('chat_response_received', {
-    session_id: params.sessionId,
-    response_length: params.responseLength,
-    response_time_ms: Math.round(params.responseTimeMs),
-    sources_count: params.sourcesCount,
-    citations_count: params.citationsCount,
-    conversation_length: params.conversationLength,
-    page_path: typeof window !== 'undefined' ? window.location.pathname : '/',
-  });
-};
-
-/**
- * Chat error event tracking
- */
-export const trackChatError = (params: {
-  sessionId: string;
-  errorType: string;
-  httpStatus?: number;
-}) => {
-  let statusVal = params.httpStatus;
-  if (!statusVal && params.errorType.startsWith('HTTP_ERROR_')) {
-    const parsed = parseInt(params.errorType.replace('HTTP_ERROR_', ''), 10);
-    if (!isNaN(parsed)) statusVal = parsed;
-  }
-
-  if (!statusVal) {
-    if (params.errorType === 'TIMEOUT') statusVal = 408;
-    else if (params.errorType === 'RATE_LIMITED') statusVal = 429;
-    else if (params.errorType === 'UNAUTHORIZED') statusVal = 401;
-    else if (params.errorType === 'SERVER_UNAVAILABLE') statusVal = 503;
-    else if (params.errorType === 'NETWORK_ERROR') statusVal = 0;
-  }
-
-  trackAIChat('chat_error', {
-    session_id: params.sessionId,
-    error_type: params.errorType,
-    http_status: statusVal || 500,
-    page_path: typeof window !== 'undefined' ? window.location.pathname : '/',
+    error_code: normalized.safeCode,
+    error_category: normalized.category,
   });
 };
 

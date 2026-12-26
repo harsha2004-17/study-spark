@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { EngagingLoader } from "@/components/quiz/EngagingLoader";
 
 const topicsSteps = [
     "🔎 Searching trusted sources...",
@@ -70,22 +71,28 @@ export function FullScreenLoader({ isGenerating, isSuccess, mode }: FullScreenLo
                 </div>
             </div>
 
-            {/* Skeletons Layout */}
-            <div
-                className="flex-1 w-full flex flex-col items-center justify-center gap-6 px-4 pt-24 pb-12 overflow-hidden opacity-60"
-                style={{ maskImage: "linear-gradient(to bottom, black 50%, transparent 100%)", WebkitMaskImage: "linear-gradient(to bottom, black 50%, transparent 100%)" }}
-            >
-                {[1, 2].map((i) => (
-                    <div key={i} className="w-full max-w-3xl rounded-xl border bg-card p-8 shadow-sm">
-                        <div className="mb-6 h-6 w-3/4 rounded bg-muted/60 animate-pulse"></div>
-                        <div className="space-y-4">
-                            <div className="h-12 w-full rounded bg-muted/30 animate-pulse"></div>
-                            <div className="h-12 w-full rounded bg-muted/30 animate-pulse"></div>
-                            <div className="h-12 w-full rounded bg-muted/30 animate-pulse"></div>
-                            <div className="h-12 w-full rounded bg-muted/30 animate-pulse"></div>
+            {/* Circular Engaging UI & Skeletons Layout */}
+            <div className="flex-1 w-full flex flex-col items-center justify-center gap-6 px-4 pt-28 pb-12 overflow-y-auto">
+                <div className="w-full max-w-lg">
+                    <EngagingLoader
+                        mode="quiz"
+                        title={isSuccess ? "Quiz ready!" : currentStepText}
+                        subtitle="Hang tight — we are crafting and validating your questions."
+                        progress={isSuccess ? 100 : Math.min(92, (currentStep + 1) * 23)}
+                    />
+                </div>
+                <div
+                    className="w-full max-w-2xl space-y-4 opacity-40 hidden sm:block"
+                    style={{ maskImage: "linear-gradient(to bottom, black 40%, transparent 100%)", WebkitMaskImage: "linear-gradient(to bottom, black 40%, transparent 100%)" }}
+                >
+                    <div className="w-full rounded-xl border bg-card p-6 shadow-sm">
+                        <div className="mb-4 h-5 w-3/4 rounded bg-muted/60 animate-pulse"></div>
+                        <div className="space-y-3">
+                            <div className="h-10 w-full rounded bg-muted/30 animate-pulse"></div>
+                            <div className="h-10 w-full rounded bg-muted/30 animate-pulse"></div>
                         </div>
                     </div>
-                ))}
+                </div>
             </div>
         </div>
     );

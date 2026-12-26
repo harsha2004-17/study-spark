@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { supabase } from '@/integrations/supabase/client';
+import { invokeEdgeFunction } from '@/lib/edgeClient';
+import { logger } from '@/lib/logger';
 import type { Question, QuizFeedback } from '@/types/database';
 import {
   Collapsible,
@@ -30,31 +31,29 @@ export function ExamAnalysis({ questions, feedback, quizMode, onBack }: ExamAnal
   const fetchExplanation = async (question: Question) => {
     if (explanations[question.id] || loadingQuestions[question.id]) return;
 
+    const qfMatch = feedback.question_feedback.find((f) => f.question_id === question.id);
+    const resolvedCorrectAnswer = question.correct_answer || qfMatch?.correct_answer || '';
+    if (!resolvedCorrectAnswer) return;
+
     setLoadingQuestions(prev => ({ ...prev, [question.id]: true }));
 
     try {
-      const { data: { session } } = await supabase.auth.getSession();
-      const accessToken = session?.access_token;
-
-      const { data, error } = await supabase.functions.invoke('explain-question', {
-        body: {
+      const data = await invokeEdgeFunction<{ explanation: ExamAnalysisExplanation }>(
+        'explain-question',
+        {
           question_text: question.question_text,
           options: question.options || [],
-          correct_answer: question.correct_answer,
+          correct_answer: resolvedCorrectAnswer,
           mode: 'exam',
         },
-        headers: accessToken
-          ? {
-              Authorization: `Bearer ${accessToken}`,
-            }
-          : undefined,
-      });
+        { hint: 'quiz' }
+      );
 
-      if (error) throw error;
-
-      setExplanations(prev => ({ ...prev, [question.id]: data.explanation }));
+      if (data?.explanation) {
+        setExplanations(prev => ({ ...prev, [question.id]: data.explanation }));
+      }
     } catch (error) {
-      console.error('Failed to fetch explanation:', error);
+      logger.warn('ExamAnalysis', 'explanation_unavailable', 'Could not fetch detailed question explanation');
     } finally {
       setLoadingQuestions(prev => ({ ...prev, [question.id]: false }));
     }

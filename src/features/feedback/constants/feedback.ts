@@ -12,7 +12,7 @@ export const FEEDBACK_CATEGORIES: FeedbackCategory[] = [
   "Practice",
   "Dashboard",
   "PDF Upload",
-  "AI Chatbot",
+  "Analytics & Sharing",
   "Other",
 ];
 

@@ -1,32 +1,17 @@
 // @ts-nocheck — Supabase Edge Function (runs on Deno, not Node/browser)
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { buildCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+import { callAiWithFallback, logAiTelemetry } from "../_shared/ai.ts";
 
-const allowedOrigins = new Set([
-    "https://quizforge.in",
-    "http://localhost:5173",
-    "http://localhost:4173",
-    "http://localhost:8080",
-]);
-
-function buildCorsHeaders(req: Request) {
-    const origin = req.headers.get("Origin") || "";
-    const allowOrigin = allowedOrigins.has(origin) ? origin : "*";
-    return {
-        "Access-Control-Allow-Origin": allowOrigin,
-        "Vary": "Origin",
-        "Access-Control-Allow-Methods": "POST, OPTIONS",
-        "Access-Control-Allow-Headers":
-            "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-        "Access-Control-Max-Age": "86400",
-    };
-}
-
-function getChatCompletionsUrl() {
-    const base = Deno.env.get("AI_BASE_URL") || Deno.env.get("AI_GATEWAY_URL") || "";
-    if (!base) return null;
-    if (base.endsWith("/chat/completions")) return base;
-    return base.replace(/\/$/, "") + "/chat/completions";
+async function fetchWithTimeout(url: string, init: RequestInit = {}, timeoutMs = 15000): Promise<Response> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+        return await fetch(url, { ...init, signal: controller.signal });
+    } finally {
+        clearTimeout(timer);
+    }
 }
 
 /* ═══════════════════════════════════════════
@@ -134,23 +119,54 @@ function makeChunk(content: string): ContentChunk {
    Main handler
    ═══════════════════════════════════════════ */
 serve(async (req: Request) => {
+    const preflight = handleCorsPreflight(req);
+    if (preflight) return preflight;
     const corsHeaders = buildCorsHeaders(req);
-    if (req.method === "OPTIONS") return new Response(null, { status: 200, headers: corsHeaders });
 
     try {
+        const serpApiKey = Deno.env.get("SERPAPI_KEY") || Deno.env.get("SERPAPI_API_KEY");
+        const firecrawlKey = Deno.env.get("FIRECRAWL_KEY");
+        const aiApiKey = Deno.env.get("AI_API_KEY");
+        const aiModel = Deno.env.get("AI_MODEL") || "gpt-4o-mini";
+
+        if (req.method === "GET") {
+            return new Response(
+                JSON.stringify({
+                    configured: Boolean(serpApiKey?.trim() && firecrawlKey?.trim() && aiApiKey?.trim()),
+                    hasSerpApiKey: Boolean(serpApiKey?.trim()),
+                    hasFirecrawlKey: Boolean(firecrawlKey?.trim()),
+                    hasAiApiKey: Boolean(aiApiKey?.trim()),
+                }),
+                { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+            );
+        }
+
         console.log("[STEP 0] Parsing request body...");
-        const {
-            topic,
-            difficulty = "medium",
-            questionCount = 10,
-            mode = "practice",
-            timeLimitMinutes,
-        } = await req.json();
+        const body = await req.json().catch(() => null);
+
+        if (body?.action === "status" || body?.checkStatus === true) {
+            return new Response(
+                JSON.stringify({
+                    configured: Boolean(serpApiKey?.trim() && firecrawlKey?.trim() && aiApiKey?.trim()),
+                    hasSerpApiKey: Boolean(serpApiKey?.trim()),
+                    hasFirecrawlKey: Boolean(firecrawlKey?.trim()),
+                    hasAiApiKey: Boolean(aiApiKey?.trim()),
+                }),
+                { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+            );
+        }
+
+        const topic = body?.topic;
+        const difficulty = body?.difficulty || "medium";
+        const rawCount = Number(body?.questionCount ?? 10);
+        const questionCount = Number.isFinite(rawCount) ? Math.min(30, Math.max(1, Math.round(rawCount))) : 10;
+        const mode = body?.mode === "exam" ? "exam" : "practice";
+        const timeLimitMinutes = typeof body?.timeLimitMinutes === "number" ? Math.min(180, Math.max(1, body.timeLimitMinutes)) : null;
         console.log("[STEP 0] Request:", { topic, difficulty, questionCount, mode });
 
-        if (!topic || typeof topic !== "string" || topic.trim().length < 2) {
+        if (!topic || typeof topic !== "string" || topic.trim().length < 2 || topic.trim().length > 200) {
             return new Response(
-                JSON.stringify({ error: "A valid topic is required." }),
+                JSON.stringify({ error: "A valid topic (2-200 characters) is required." }),
                 { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
             );
         }
@@ -160,25 +176,15 @@ serve(async (req: Request) => {
         console.log("[STEP 1] Reading env vars...");
         const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
         const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-        const serpApiKey = Deno.env.get("SERPAPI_KEY");
-        const firecrawlKey = Deno.env.get("FIRECRAWL_KEY");
-        const aiApiKey = Deno.env.get("AI_API_KEY");
-        const aiModel = Deno.env.get("AI_MODEL");
-        const aiCompletionsUrl = getChatCompletionsUrl();
-        const aiAppUrl = Deno.env.get("AI_APP_URL");
-        const aiAppName = Deno.env.get("AI_APP_NAME");
 
         console.log("[STEP 1] Env check:", {
             hasSerpApiKey: !!serpApiKey, hasFirecrawlKey: !!firecrawlKey,
-            hasAiApiKey: !!aiApiKey, aiModel: aiModel || "NOT SET",
-            aiCompletionsUrl: aiCompletionsUrl || "NOT SET",
+            hasAiApiKey: !!aiApiKey, aiModel,
         });
 
         if (!serpApiKey) throw new Error("SERPAPI_KEY is not configured");
         if (!firecrawlKey) throw new Error("FIRECRAWL_KEY is not configured");
         if (!aiApiKey) throw new Error("AI_API_KEY is not configured");
-        if (!aiCompletionsUrl) throw new Error("AI_BASE_URL (or AI_GATEWAY_URL) is required");
-        if (!aiModel) throw new Error("AI_MODEL is required");
 
         const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
@@ -309,7 +315,7 @@ serve(async (req: Request) => {
             console.log("[STEP 5] No DB cache. Calling SerpAPI for:", cleanedTopic);
             const searchQuery = `${cleanedTopic} explanation site:wikipedia.org OR site:geeksforgeeks.org OR site:edu`;
             const serpUrl = `https://serpapi.com/search.json?q=${encodeURIComponent(searchQuery)}&api_key=${serpApiKey}&num=10`;
-            const serpRes = await fetch(serpUrl);
+            const serpRes = await fetchWithTimeout(serpUrl, {}, 15000);
             console.log("[STEP 5] SerpAPI response status:", serpRes.status);
 
             if (!serpRes.ok) {
@@ -350,14 +356,14 @@ serve(async (req: Request) => {
             const scrapePromises = urlsToScrape.map(async (item) => {
                 try {
                     console.log(`Firecrawl: scraping ${item.link}...`);
-                    const res = await fetch("https://api.firecrawl.dev/v1/scrape", {
+                    const res = await fetchWithTimeout("https://api.firecrawl.dev/v1/scrape", {
                         method: "POST",
                         headers: {
                             "Authorization": `Bearer ${firecrawlKey}`,
                             "Content-Type": "application/json",
                         },
                         body: JSON.stringify({ url: item.link, formats: ["markdown"], onlyMainContent: true }),
-                    });
+                    }, 20000);
 
                     if (!res.ok) {
                         console.warn(`Firecrawl HTTP ${res.status} for ${item.link}`);
@@ -463,7 +469,7 @@ serve(async (req: Request) => {
         // Use up to 15 chunks (≈30 KB, ~7500 tokens) — well within LLM context
         const MAX_CHUNKS_FOR_LLM = 15;
         const selectedChunks = studyChunks.slice(0, MAX_CHUNKS_FOR_LLM);
-        const studyMaterial = selectedChunks.map(c => c.content).join("\n\n---\n\n");
+        const studyMaterial = selectedChunks.map((c, idx) => `[CHUNK ${idx}]\n${c.content}`).join("\n\n---\n\n");
 
         console.log(`[STEP 7] Study material: ${studyMaterial.length} chars from ${selectedChunks.length} DB chunks`);
 
@@ -501,6 +507,7 @@ Generate exactly ${questionCount} multiple choice questions in this JSON format:
 [
   {
     "question": "...",
+    "chunk_index": 0,
     "options": {
       "A": "...",
       "B": "...",
@@ -519,53 +526,53 @@ Generate exactly ${questionCount} multiple choice questions in this JSON format:
 
 Return ONLY valid JSON array.`;
 
-        const aiHeaders: Record<string, string> = {
-            "Authorization": `Bearer ${aiApiKey}`,
-            "Content-Type": "application/json",
-        };
-        if (aiAppUrl) aiHeaders["HTTP-Referer"] = aiAppUrl;
-        if (aiAppName) aiHeaders["X-Title"] = aiAppName;
-
         let aiContent = "";
-        let retries = 0;
-        const maxRetries = 2;
-
-        while (retries < maxRetries) {
-            try {
-                const aiResponse = await fetch(aiCompletionsUrl, {
-                    method: "POST",
-                    headers: aiHeaders,
-                    body: JSON.stringify({
-                        model: aiModel,
-                        messages: [
-                            { role: "system", content: systemPrompt },
-                            { role: "user", content: userPrompt },
-                        ],
-                        temperature: 0.5,
-                        max_tokens: 6000,
-                    }),
-                });
-
-                if (!aiResponse.ok) {
-                    const errorText = await aiResponse.text();
-                    console.error("AI error:", aiResponse.status, errorText);
-                    throw new Error("AI quiz generation failed");
-                }
-
-                const aiData = await aiResponse.json();
-                aiContent = aiData.choices?.[0]?.message?.content || "";
-                break;
-            } catch (err) {
-                retries++;
-                console.error(`LLM attempt ${retries} failed:`, err);
-                if (retries >= maxRetries) {
-                    await supabase.from("quizzes").delete().eq("id", quiz.id);
-                    return new Response(
-                        JSON.stringify({ error: "Quiz generation failed. Please try again." }),
-                        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-                    );
-                }
-            }
+        try {
+            const aiRes = await callAiWithFallback<string>({
+                temperature: 0.5,
+                maxTokens: 6000,
+                timeoutMs: 45000,
+                messages: [
+                    { role: "system", content: systemPrompt },
+                    { role: "user", content: userPrompt },
+                ],
+            });
+            aiContent = aiRes.rawText;
+            await logAiTelemetry({
+                supabase,
+                userId,
+                quizId: quiz.id,
+                operationType: "generate_topic_quiz",
+                status: "success",
+                requestedModel: aiRes.requestedModel,
+                actualModel: aiRes.actualModel,
+                provider: aiRes.provider,
+                fallbackUsed: aiRes.fallbackUsed,
+                attemptCount: aiRes.attemptCount,
+                totalDurationMs: aiRes.durationMs,
+                inputTokens: aiRes.inputTokens,
+                outputTokens: aiRes.outputTokens,
+                attempts: aiRes.attempts,
+            });
+        } catch (err) {
+            const errObj = err as Error & { failureCategory?: string; attemptedModels?: string[]; attempts?: unknown[] };
+            await logAiTelemetry({
+                supabase,
+                userId,
+                quizId: quiz.id,
+                operationType: "generate_topic_quiz",
+                status: "failed",
+                requestedModel: errObj?.attemptedModels?.[0] || "unknown",
+                failureCategory: errObj?.failureCategory || "provider_outage",
+                attemptCount: Array.isArray(errObj?.attempts) ? errObj.attempts.length : 1,
+                attempts: Array.isArray(errObj?.attempts) ? (errObj.attempts as never[]) : [],
+            });
+            console.error("LLM generation failed:", err);
+            await supabase.from("quizzes").delete().eq("id", quiz.id);
+            return new Response(
+                JSON.stringify({ error: "Quiz generation failed. Please try again." }),
+                { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+            );
         }
 
         console.log("AI response (first 500 chars):", aiContent.substring(0, 500));
@@ -574,6 +581,7 @@ Return ONLY valid JSON array.`;
 
         let mcqs: {
             question: string;
+            chunk_index?: number;
             options: Record<string, string>;
             correct_answer: string;
             explanation: Record<string, string> | string;
@@ -640,14 +648,17 @@ Return ONLY valid JSON array.`;
                 ? `${correctKey}. ${q.options[correctKey]}`
                 : q.correct_answer;
 
-            // Distribute questions across chunks for traceability
-            // (round-robin so each chunk gets attributed at least once)
-            const chunkForQuestion = selectedChunks[i % selectedChunks.length];
+            // Attribute question to actual source chunk returned by LLM (with fallback)
+            const chunkIdx = typeof q.chunk_index === "number" && q.chunk_index >= 0 && q.chunk_index < selectedChunks.length
+                ? q.chunk_index
+                : (i % selectedChunks.length);
+            const chunkForQuestion = selectedChunks[chunkIdx];
 
             const { data: question, error: qError } = await supabase
                 .from("questions")
                 .insert({
                     knowledge_unit_id: null,
+                    owner_user_id: userId,
                     question_type: "mcq",
                     question_text: q.question,
                     options: optionsArray,
@@ -687,9 +698,9 @@ Return ONLY valid JSON array.`;
         );
 
     } catch (error) {
-        console.error("Generate topic quiz error:", error);
+        console.error("Generate topic quiz error:", error instanceof Error ? error.message : "unknown");
         return new Response(
-            JSON.stringify({ error: error instanceof Error ? error.message : "Topic quiz generation failed" }),
+            JSON.stringify({ error: "Topic quiz generation is temporarily unavailable. Please try again shortly." }),
             { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
     }

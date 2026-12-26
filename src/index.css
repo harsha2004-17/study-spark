@@ -1,117 +1,146 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* QuizForge Design System
-   Minimal, typography-first design
-   Clean, professional, non-AI aesthetic
-*/
+/* QuizForge Design System — Botanical Forest & Warm Ivory Study Atelier */
 
 @layer base {
   :root {
-    /* LIGHT MODE (Monochrome - Black & White) */
-    --background: 0 0% 100%;
-    --foreground: 0 0% 9%;
+    /* LIGHT MODE — Warm Archival Ivory + Charcoal-Green + Deep Forest Green */
+    --background: 40 33% 96%;
+    --foreground: 152 24% 12%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 9%;
+    --card: 40 28% 98%;
+    --card-foreground: 152 24% 12%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 9%;
+    --popover: 40 28% 98%;
+    --popover-foreground: 152 24% 12%;
 
-    --primary: 0 0% 9%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 152 38% 20%;
+    --primary-foreground: 40 33% 97%;
 
-    --secondary: 0 0% 96%;
-    --secondary-foreground: 0 0% 9%;
+    --secondary: 40 22% 91%;
+    --secondary-foreground: 152 24% 14%;
 
-    --muted: 0 0% 96%;
-    --muted-foreground: 0 0% 45%;
+    --muted: 40 18% 90%;
+    --muted-foreground: 152 12% 38%;
 
-    --accent: 0 0% 96%;
-    --accent-foreground: 0 0% 9%;
+    --accent: 148 26% 89%;
+    --accent-foreground: 152 40% 22%;
 
-    --success: 160 84% 39%;
-    --success-foreground: 0 0% 100%;
+    --success: 152 55% 32%;
+    --success-foreground: 40 33% 97%;
 
-    --warning: 38 92% 50%;
-    --warning-foreground: 0 0% 100%;
+    --warning: 36 62% 45%;
+    --warning-foreground: 40 33% 97%;
 
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 100%;
+    --destructive: 0 68% 48%;
+    --destructive-foreground: 40 33% 97%;
 
-    --border: 0 0% 90%;
-    --input: 0 0% 90%;
-    --ring: 0 0% 9%;
+    --border: 38 18% 85%;
+    --input: 38 18% 83%;
+    --ring: 152 38% 22%;
 
-    --radius: 0.5rem;
+    --radius: 0.625rem;
 
-    --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 0 0% 9%;
-    --sidebar-primary: 0 0% 9%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 0 0% 96%;
-    --sidebar-accent-foreground: 0 0% 9%;
-    --sidebar-border: 0 0% 90%;
-    --sidebar-ring: 0 0% 9%;
+    --sidebar-background: 40 26% 95%;
+    --sidebar-foreground: 152 24% 12%;
+    --sidebar-primary: 152 38% 20%;
+    --sidebar-primary-foreground: 40 33% 97%;
+    --sidebar-accent: 40 20% 90%;
+    --sidebar-accent-foreground: 152 24% 12%;
+    --sidebar-border: 38 18% 85%;
+    --sidebar-ring: 152 38% 22%;
   }
 
   .dark {
-    /* DARK MODE (Monochrome - Carbon Black & White) */
-    --background: 0 0% 6%;
-    --foreground: 0 0% 95%;
+    /* DARK MODE — Deep Charcoal-Forest + Warm Ivory + Botanical Green */
+    --background: 154 28% 7%;
+    --foreground: 40 26% 93%;
 
-    --card: 0 0% 9%;
-    --card-foreground: 0 0% 95%;
+    --card: 154 24% 10%;
+    --card-foreground: 40 26% 93%;
 
-    --popover: 0 0% 9%;
-    --popover-foreground: 0 0% 95%;
+    --popover: 154 24% 10%;
+    --popover-foreground: 40 26% 93%;
 
-    --primary: 0 0% 95%;
-    --primary-foreground: 0 0% 9%;
+    --primary: 148 38% 46%;
+    --primary-foreground: 154 28% 7%;
 
-    --secondary: 0 0% 12%;
-    --secondary-foreground: 0 0% 95%;
+    --secondary: 154 18% 14%;
+    --secondary-foreground: 40 26% 93%;
 
-    --muted: 0 0% 12%;
-    --muted-foreground: 0 0% 60%;
+    --muted: 154 18% 14%;
+    --muted-foreground: 150 10% 62%;
 
-    --accent: 0 0% 12%;
-    --accent-foreground: 0 0% 95%;
+    --accent: 152 28% 16%;
+    --accent-foreground: 148 42% 68%;
 
-    --success: 158 58% 62%;
-    --success-foreground: 0 0% 6%;
+    --success: 150 52% 48%;
+    --success-foreground: 154 28% 7%;
 
-    --warning: 43 96% 56%;
-    --warning-foreground: 0 0% 6%;
+    --warning: 38 72% 54%;
+    --warning-foreground: 154 28% 7%;
 
-    --destructive: 0 87% 70%;
-    --destructive-foreground: 0 0% 6%;
+    --destructive: 0 72% 58%;
+    --destructive-foreground: 40 26% 93%;
 
-    --border: 0 0% 18%;
-    --input: 0 0% 18%;
-    --ring: 0 0% 95%;
+    --border: 154 16% 18%;
+    --input: 154 16% 19%;
+    --ring: 148 38% 46%;
 
-    --sidebar-background: 0 0% 6%;
-    --sidebar-foreground: 0 0% 95%;
-    --sidebar-primary: 0 0% 95%;
-    --sidebar-primary-foreground: 0 0% 9%;
-    --sidebar-accent: 0 0% 12%;
-    --sidebar-accent-foreground: 0 0% 95%;
-    --sidebar-border: 0 0% 18%;
-    --sidebar-ring: 0 0% 95%;
+    --sidebar-background: 154 30% 6%;
+    --sidebar-foreground: 40 26% 93%;
+    --sidebar-primary: 148 38% 46%;
+    --sidebar-primary-foreground: 154 28% 7%;
+    --sidebar-accent: 154 20% 13%;
+    --sidebar-accent-foreground: 40 26% 93%;
+    --sidebar-border: 154 16% 17%;
+    --sidebar-ring: 148 38% 46%;
   }
 }
 
 @layer base {
   * {
-    @apply border-border transition-colors duration-300;
+    @apply border-border;
+  }
+
+  html, body {
+    overflow-x: hidden;
+    max-width: 100%;
   }
 
   body {
-    @apply bg-background text-foreground antialiased transition-colors duration-300;
-    font-family: 'Inter', system-ui, sans-serif;
+    @apply bg-background text-foreground antialiased selection:bg-primary/15 selection:text-primary;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  h1, .font-display {
+    font-family: 'Fraunces', Georgia, serif;
+    letter-spacing: -0.02em;
+  }
+
+  .font-mono-tabular {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer utilities {
+  .editorial-grid-bg {
+    background-image:
+      linear-gradient(to right, hsl(var(--border) / 0.45) 1px, transparent 1px),
+      linear-gradient(to bottom, hsl(var(--border) / 0.45) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+
+  .editorial-rule-top {
+    border-top: 1px solid hsl(var(--border));
+  }
+
+  .editorial-rule-bottom {
+    border-bottom: 1px solid hsl(var(--border));
   }
 }
 

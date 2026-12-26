@@ -1,720 +1,668 @@
-import { useEffect, CSSProperties, useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  ArrowRight,
+  CheckCircle2,
+  XCircle,
+  Clock,
+  Sparkles,
+  FileText,
+  ShieldCheck,
+  Brain,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Layout } from '@/components/layout/Layout';
 import { useAuth } from '@/hooks/useAuth';
-import { useScrollReveal } from '@/hooks/useScrollReveal';
-import { 
-  BookOpen, 
-  Calendar, 
-  User, 
-  ArrowRight, 
-  BookMarked,
-  Brain,
-  FileText,
-  Target,
-  HelpCircle,
-  TrendingUp,
-  ShieldCheck,
-  GraduationCap,
-  Briefcase,
-  Coins,
-  Train,
-  Map,
-  FileSpreadsheet,
-  Check,
-  X
-} from 'lucide-react';
 import { blogPostsRegistry } from '@/data/blogPostsData';
 import { SEO } from '@/components/SEO';
 import { buildWebSite, buildSoftwareApplication, buildOrganization, buildFAQ } from '@/seo/schemaBuilder';
+import { runHeroChoreography } from '@/lib/motion';
+import {
+  TextIngestionIllustration,
+  ExamEngineIllustration,
+  SpacedRepetitionIllustration,
+  BotanicalSprig,
+} from '@/assets/illustrations/AtelierIllustrations';
 
-/* ─────────────────────────────────────────────
-   Animation helpers
-   ───────────────────────────────────────────── */
-const baseTransition = 'opacity 500ms ease-out, transform 500ms ease-out';
+const SPECIMEN_OPTIONS = [
+  "Belady's anomaly occurs in LRU page replacement.",
+  "Belady's anomaly can occur in FIFO page replacement.",
+  "Optimal page replacement suffers from Belady's anomaly.",
+  'Increasing frames always reduces page faults in FIFO.',
+];
 
-function revealStyle(visible: boolean, delayMs = 0): CSSProperties {
-  return {
-    opacity: visible ? 1 : 0,
-    transform: visible ? 'translateY(0)' : 'translateY(12px)',
-    transition: baseTransition,
-    transitionDelay: visible ? `${delayMs}ms` : '0ms',
-  };
-}
-
-/* ─────────────────────────────────────────────
-   Data Models
-   ───────────────────────────────────────────── */
-const chooseReasons = [
+const HERO_HIGHLIGHTS = [
   {
-    title: 'AI-Powered MCQ Generator',
-    desc: 'Convert syllabus topics or custom text into conceptual, high-fidelity MCQs instantly. Designed to test understanding, not just recall.',
-    icon: Brain,
-  },
-  {
-    title: 'Intelligent PDF Parser',
-    desc: 'Upload complex PDFs, lecture handouts, or notes. Our document processing engine extracts core concepts and creates targeted test sets.',
+    index: '01',
+    title: 'Text-First Study',
+    subtitle: 'No storage. Just knowledge.',
     icon: FileText,
   },
   {
-    title: 'Exam-Calibrated Difficulty',
-    desc: 'Practice questions specifically aligned with the style, structure, and depth of JEE, NEET, UPSC, and GATE exams.',
-    icon: Target,
-  },
-  {
-    title: 'Detailed AI Explanations',
-    desc: 'Learn why answers are correct or incorrect with comprehensive, step-by-step rationales that clarify fundamental concepts.',
-    icon: HelpCircle,
-  },
-  {
-    title: 'Performance Analytics',
-    desc: 'Track your test history, analyze accuracy trends, and identify knowledge gaps methodically to boost your scores.',
-    icon: TrendingUp,
-  },
-  {
-    title: 'Zero Friction Access',
-    desc: 'Start practicing for free. No credit card, no subscription, and no upfront cost—designed purely for student success.',
-    icon: ShieldCheck,
-  },
-];
-
-const howItWorksSteps = [
-  {
-    step: '01',
-    title: 'Select Source',
-    desc: 'Input a specific syllabus topic or upload a study material PDF.',
-    icon: FileText,
-  },
-  {
-    step: '02',
-    title: 'AI Analysis',
-    desc: 'Our model scans the content to identify key terms, concepts, and formulas.',
-    icon: Brain,
-  },
-  {
-    step: '03',
-    title: 'Calibrate Difficulty',
-    desc: 'The engine structures MCQs matching competitive exam patterns.',
-    icon: Target,
-  },
-  {
-    step: '04',
-    title: 'Take the Quiz',
-    desc: 'Practice inside a focused, interactive, and timed testing environment.',
-    icon: BookOpen,
-  },
-  {
-    step: '05',
-    title: 'Analyze Explanations',
-    desc: 'Get instant, comprehensive explanations for every response.',
-    icon: HelpCircle,
-  },
-  {
-    step: '06',
-    title: 'Track & Optimize',
-    desc: 'Review your performance metrics over time to guide your revision.',
-    icon: TrendingUp,
-  },
-];
-
-const supportedExams = [
-  {
-    name: 'JEE Mock Tests',
-    desc: 'Physics, Chemistry, and Math practice calibrated for JEE Main & Advanced.',
-    href: '/jee-quizzes',
-    icon: BookOpen,
-  },
-  {
-    name: 'NEET Prep',
-    desc: 'Biology, Chemistry, and Physics questions aligned with the latest NEET patterns.',
-    href: '/neet-quizzes',
-    icon: Brain,
-  },
-  {
-    name: 'UPSC General Studies',
-    desc: 'Civil Services GS Paper 1 and CSAT practice covering syllabus topics.',
-    href: '/upsc-quizzes',
-    icon: Target,
-  },
-  {
-    name: 'GATE Engineering',
-    desc: 'Technical subject tests designed for GATE Computer Science, Mech, and more.',
-    href: '/gate-quizzes',
+    index: '02',
+    title: 'Exam-Ready Content',
+    subtitle: 'Curated for real exams.',
     icon: ShieldCheck,
   },
   {
-    name: 'CUET Prep',
-    desc: 'Domain-specific, language, and general test practice for university entrance.',
-    href: '/topic-practice',
-    icon: GraduationCap,
-  },
-  {
-    name: 'CAT Aptitude',
-    desc: 'Quantitative, logical, and verbal preparation for MBA admissions.',
-    href: '/topic-practice',
-    icon: Briefcase,
-  },
-  {
-    name: 'SSC & Banking',
-    desc: 'Quantitative aptitude, English, and reasoning assessments for government exams.',
-    href: '/topic-practice',
-    icon: Coins,
-  },
-  {
-    name: 'Railway Exams',
-    desc: 'General studies and technical assessments for RRB recruitment.',
-    href: '/topic-practice',
-    icon: Train,
-  },
-  {
-    name: 'State PSC',
-    desc: 'State-specific administrative and civil services practice questions.',
-    href: '/topic-practice',
-    icon: Map,
-  },
-  {
-    name: 'College Semesters',
-    desc: 'Generate custom revision sets directly from your college lecture notes.',
-    href: '/topic-practice',
-    icon: FileSpreadsheet,
+    index: '03',
+    title: 'SM-2 Learning',
+    subtitle: 'Smarter revision. Better results.',
+    icon: Brain,
   },
 ];
 
-const comparisons = [
+const ARCHITECTURE_PILLARS = [
   {
-    metric: 'Question Preparation',
-    traditional: 'Spend hours scanning textbooks or searching online for relevant questions.',
-    quizforge: 'Instantly turn any topic, page, or document into high-fidelity MCQs.',
+    num: '01',
+    tag: 'BROWSER INGESTION',
+    title: 'Text-First Ingestion',
+    description:
+      'Client-side PDF extraction and clean text chunking keep your study notes fast and lightweight—without storage lockouts.',
+    Illustration: TextIngestionIllustration,
   },
   {
-    metric: 'Relevance & Calibration',
-    traditional: "Practice generic, outdated questions that don't match latest patterns.",
-    quizforge: 'Practice calibrated tests modeled on current exam syllabus and trends.',
+    num: '02',
+    tag: 'AUTHORITATIVE ENGINE',
+    title: 'Authoritative Exam Engine',
+    description:
+      'Timed exams run on server-enforced deadlines with autosaved answer revisions, zero answer-key leakage, and seamless mid-test resume.',
+    Illustration: ExamEngineIllustration,
   },
   {
-    metric: 'Learning Explanations',
-    traditional: 'Vague answer keys with no explanation or hard-to-find references.',
-    quizforge: 'Comprehensive, step-by-step explanations generated for every option.',
-  },
-  {
-    metric: 'Performance Tracking',
-    traditional: 'No easy way to pinpoint conceptual mistakes or track baseline growth.',
-    quizforge: 'Real-time analytics highlighting accuracy trends and key subject weaknesses.',
-  },
-  {
-    metric: 'Accessibility & Cost',
-    traditional: 'High cost of subscription bundles and printed test series.',
-    quizforge: 'Completely free to start, allowing unlimited practice at zero initial cost.',
-  },
-];
-
-const faqs = [
-  {
-    q: 'How does the AI quiz generator ensure quality?',
-    a: 'We utilize advanced AI models to programmatically generate highly accurate practice questions and mock tests. Our system is calibrated against official JEE, NEET, and UPSC syllabus guidelines, ensuring all generated questions meet competitive standards with detailed step-by-step explanations, rather than simple generic trivia.',
-  },
-  {
-    q: 'What document formats are supported by the PDF quiz generator?',
-    a: 'Currently, you can upload standard PDF documents containing textbooks, coaching institute notes, or structured syllabus handouts. Our PDF to quiz converter parses the text to instantly construct high-quality multiple-choice questions (MCQs) and mock tests based exclusively on your uploaded material, helping you revise target chapters effectively.',
-  },
-  {
-    q: 'Is the platform free?',
-    a: 'Yes, basic usage of our AI quiz maker is completely free for all students. You can generate chapter-wise practice tests and convert PDFs into MCQs at zero cost. We offer a free forever plan with no credit card required, allowing every competitive exam aspirant to access high-quality study resources.',
-  },
-  {
-    q: 'How do the AI quizzes align with the latest UPSC and GATE patterns?',
-    a: 'Our AI quiz generator is specifically calibrated against official UPSC General Studies (GS) Paper 1, CSAT, and GATE syllabus frameworks. The platform references actual exam trends to generate questions that match the real exam complexity, conceptual depth, and analytical rigor required to clear these top national-level competitive tests.',
-  },
-  {
-    q: 'Can I practice specific chapters for JEE and NEET?',
-    a: 'Yes, absolutely! You can generate highly specific topic-wise or chapter-wise practice tests. Simply enter any syllabus topic (e.g., Deadlock in OS or Kinematics) or upload your NCERT chapters and coaching notes in PDF format. QuizForge will instantly generate custom JEE or NEET level MCQs with answers for focused revision.',
-  },
-  {
-    q: 'Does QuizForge provide explanations for incorrect answers?',
-    a: 'Yes. Every practice quiz and mock test generated on our platform includes validated correct answers alongside in-depth, step-by-step AI explanations. This ensures you understand the underlying concepts, clarify doubts, and learn why specific options are correct or incorrect, which is critical for clearing competitive exams.',
-  },
-  {
-    q: 'Are previous year questions (PYQs) included in mock tests?',
-    a: 'Yes, our mock test maker references historical competitive exam question styles and NTA trends. For even better results, you can upload PDF files of previous year questions (PYQs) or solved question papers. The AI will parse them to generate highly similar mock variations for targeted practice and revision.',
+    num: '03',
+    tag: 'RETENTION LOOP',
+    title: 'SM-2 Review Loop',
+    description:
+      'Missed questions flow straight into your spaced repetition deck, scheduling recall sessions right before memory decay sets in.',
+    Illustration: SpacedRepetitionIllustration,
   },
 ];
 
-/* ─────────────────────────────────────────────
-   FAQ Accordion item
-   ───────────────────────────────────────────── */
-function FAQItem({ q, a }: { q: string; a: string }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="border-b border-border last:border-0">
-      <button
-        id={`faq-${q.slice(0, 20).replace(/\s+/g, '-').toLowerCase()}`}
-        className="w-full flex justify-between items-center py-5 text-left font-medium text-foreground hover:text-muted-foreground transition-colors"
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-      >
-        <span className="text-[15px]">{q}</span>
-        <span className="text-muted-foreground font-mono text-xl leading-none">
-          {open ? '−' : '+'}
-        </span>
-      </button>
-      <div
-        style={{
-          maxHeight: open ? '300px' : '0px',
-          overflow: 'hidden',
-          transition: 'max-height 300ms ease-out',
-        }}
-      >
-        <p className="pb-5 text-muted-foreground text-[15px] leading-relaxed pr-8">{a}</p>
-      </div>
-    </div>
-  );
-}
+const EXAM_TRACKS = [
+  {
+    code: '01 / GATE',
+    title: 'GATE CSE & Engineering',
+    focus: 'Numerical reasoning, OS/DBMS/Algorithms depth, and conceptual traps.',
+    to: '/gate-quizzes',
+  },
+  {
+    code: '02 / JEE',
+    title: 'JEE Main & Advanced',
+    focus: 'Formula-driven speed drills with close distractor calibration.',
+    to: '/jee-quizzes',
+  },
+  {
+    code: '03 / NEET',
+    title: 'NEET UG Medical',
+    focus: 'High-density NCERT terminology and assertion-reason recall.',
+    to: '/neet-quizzes',
+  },
+  {
+    code: '04 / UPSC',
+    title: 'UPSC CSE Prelims',
+    focus: 'Statement-based GS questions grounded in policy and current affairs.',
+    to: '/upsc-quizzes',
+  },
+];
 
-/* ═══════════════════════════════════════════
-   Page Component
-   ═══════════════════════════════════════════ */
+const FAQS = [
+  {
+    q: 'Does QuizForge store my raw PDF files?',
+    a: 'No. PDFs, Markdown, and text notes are parsed directly in your browser. Only cleaned, structured text chunks are saved securely—so you never hit bulky file storage limits.',
+  },
+  {
+    q: 'How is Timed Exam Mode secured?',
+    a: 'Exam attempts are created with an authoritative server deadline. Answer keys and explanations are never sent to the browser until you submit and the server grades your attempt.',
+  },
+  {
+    q: 'What happens when I get a question wrong?',
+    a: 'You can add missed questions to your Review Centre with one click, where our SM-2 spaced repetition scheduler brings them back right before you forget them.',
+  },
+  {
+    q: 'Can I generate quizzes without uploading a PDF?',
+    a: 'Yes. Use Topic Practice to enter any syllabus topic—QuizForge retrieves grounded web sources, chunks the evidence, and builds a calibrated quiz with citations.',
+  },
+];
+
 export default function Index() {
-  const { user, loading } = useAuth();
-  const navigate = useNavigate();
+  const { user } = useAuth();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [selectedOpt, setSelectedOpt] = useState<number | null>(null);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   useEffect(() => {
-    if (!loading && user) {
-      navigate('/dashboard');
-    }
-  }, [user, loading, navigate]);
+    return runHeroChoreography(rootRef.current);
+  }, []);
 
-  /* ── Scroll reveal refs ── */
-  const hero = useScrollReveal(0.05);
-  const valueSection = useScrollReveal(0.05);
-  const featuresSection = useScrollReveal(0.05);
-  const howSection = useScrollReveal(0.05);
-  const examSection = useScrollReveal(0.05);
-  const seoSection = useScrollReveal(0.05);
-  const faqSection = useScrollReveal(0.05);
-  const ctaSection = useScrollReveal(0.05);
+  const recentPosts = Object.values(blogPostsRegistry).slice(0, 3);
+  const leadPost = recentPosts[0];
+  const secondaryPosts = recentPosts.slice(1, 3);
+  const correctIdx = 1;
 
-  const homeSchemas = [
-    {
-      type: "WebSite",
-      data: buildWebSite()
-    },
-    {
-      type: "WebApplication",
-      data: buildSoftwareApplication()
-    },
-    {
-      type: "Organization",
-      data: buildOrganization()
-    },
-    {
-      type: "FAQPage",
-      data: buildFAQ(faqs.map(faq => ({ question: faq.q, answer: faq.a })))
-    }
+  const faqSchema = buildFAQ(FAQS.map((f) => ({ question: f.q, answer: f.a })));
+  const schemas = [
+    { type: 'WebSite', data: buildWebSite() },
+    { type: 'WebApplication', data: buildSoftwareApplication() },
+    { type: 'Organization', data: buildOrganization() },
+    ...(faqSchema ? [{ type: 'FAQPage', data: faqSchema }] : []),
   ];
 
   return (
     <Layout>
       <SEO
-        title="QuizForge - AI MCQ & Mock Test Generator for JEE, NEET, UPSC | Practice Tests from PDF"
-        description="Upload your syllabus, notes or PDF and instantly generate high-quality AI MCQs, mock tests and practice quizzes for JEE, NEET, UPSC, GATE with detailed explanations. Free plan available. Built for serious aspirants and coaching institutes in India."
+        title="QuizForge — Text-First AI Study & Exam Preparation Studio"
+        description="Turn PDFs, lecture notes, and syllabus topics into grounded quizzes, timed exams, and spaced-repetition flashcards for GATE, JEE, NEET, and UPSC."
         canonical="https://quizforge.in/"
-        ogImage="https://quizforge.in/quizforge-og.svg"
-        schemas={homeSchemas}
+        schemas={schemas}
       />
-      {/* ━━━ SECTION 1 — HERO ━━━ */}
-      <section
-        className="py-10 md:py-16"
-        ref={hero.ref}
-        aria-label="Hero section"
-      >
-        <div className="container mx-auto px-4 max-w-5xl text-center">
-            {/* Badge */}
-            <div style={revealStyle(hero.visible, 0)} className="mb-4 flex justify-center">
-              <span className="inline-flex items-center gap-2 px-3 py-1 text-[11px] font-mono tracking-wide uppercase bg-muted text-foreground">
-                AI-Powered Exam Preparation
-              </span>
-            </div>
 
-            {/* H1 */}
-            <h1
-              className="text-4xl md:text-6xl lg:text-7xl font-semibold tracking-tight text-foreground leading-[1.05]"
-              style={revealStyle(hero.visible, 50)}
-            >
-              AI-Powered MCQ & Mock Test Generator for JEE, NEET, UPSC & Competitive Exams
-            </h1>
-
-            {/* Subtext */}
-            <p
-              className="mt-4 md:mt-6 text-base md:text-lg text-muted-foreground leading-relaxed max-w-3xl mx-auto"
-              style={revealStyle(hero.visible, 100)}
-            >
-              QuizForge is a free AI MCQ generator and practice test platform built for serious JEE, NEET, UPSC, and GATE aspirants. Upload your syllabus, notes, or study PDFs to instantly generate high-quality mock tests and custom quizzes with detailed step-by-step explanations.
-            </p>
-
-            {/* CTA Buttons */}
-            <div
-              className="mt-8 md:mt-10 flex flex-col sm:flex-row items-center justify-center gap-4"
-              style={revealStyle(hero.visible, 150)}
-            >
-              <Link to="/topic-practice" id="hero-generate-quiz-btn" className="w-full sm:w-auto">
-                <Button
-                  size="lg"
-                  className="w-full sm:w-auto font-semibold px-8 hover:-translate-y-0.5 transition-all duration-200"
-                >
-                  Generate Your First AI Quiz Free
-                </Button>
-              </Link>
-              <Link to="/upload" id="hero-upload-pdf-btn" className="w-full sm:w-auto">
-                <Button
-                  variant="outline"
-                  size="lg"
-                  className="w-full sm:w-auto font-semibold px-8 hover:-translate-y-0.5 transition-all duration-200"
-                >
-                  Upload PDF
-                </Button>
-              </Link>
-            </div>
-            
-            <p 
-              className="mt-3 text-xs text-muted-foreground font-mono"
-              style={revealStyle(hero.visible, 180)}
-            >
-              Free to start. No credit card required.
-            </p>
-
-            {/* Trust Badges */}
-            <div 
-              className="mt-6 md:mt-8 flex flex-wrap justify-center items-center gap-x-6 gap-y-2 text-xs font-mono tracking-wider text-muted-foreground uppercase"
-              style={revealStyle(hero.visible, 210)}
-            >
-              <span>Free to Start</span>
-              <span className="hidden sm:inline text-muted-foreground/30">•</span>
-              <span>AI-Powered</span>
-              <span className="hidden sm:inline text-muted-foreground/30">•</span>
-              <span>Exam Calibrated</span>
-              <span className="hidden sm:inline text-muted-foreground/30">•</span>
-              <span>Trusted by Aspirants</span>
-            </div>
-        </div>
-      </section>
-
-      {/* ━━━ AI SEARCH COMPATIBILITY SUMMARY BLOCK ━━━ */}
-      <section className="pb-10 md:pb-12" ref={seoSection.ref}>
-        <div 
-          className="container mx-auto px-4 max-w-4xl border border-border bg-card p-6 md:p-8 rounded-xl grid grid-cols-1 md:grid-cols-2 gap-8 text-left"
-          style={revealStyle(seoSection.visible, 0)}
-        >
-          <div>
-            <h2 className="text-[13px] font-mono tracking-wider uppercase text-muted-foreground mb-2">Quick Summary</h2>
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              QuizForge is a free AI-powered quiz generator that transforms textbooks, notes, and study PDFs into interactive practice tests. Calibrated for JEE, NEET, UPSC, and GATE, it uses active recall and timed mocks to enhance retention and identify topic weaknesses.
-            </p>
-          </div>
-          <div className="border-t md:border-t-0 md:border-l border-border pt-6 md:pt-0 md:pl-8">
-            <h2 className="text-[13px] font-mono tracking-wider uppercase text-muted-foreground mb-2">What is an AI Quiz Generator?</h2>
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              An AI quiz generator is an educational application utilizing Large Language Models (LLMs) to parse text inputs, extract core formulas and definitions, and construct structured multiple-choice questions (MCQs) alongside step-by-step explanations.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* ━━━ SECTION 2 — WHY STUDENTS CHOOSE QUIZFORGE ━━━ */}
-      <section
-        id="why-choose-us"
-        className="py-10 md:py-16 border-t border-border"
-        ref={valueSection.ref}
-        aria-label="Core benefits"
-      >
-        <div className="container mx-auto px-4 max-w-6xl">
-          <div className="text-center mb-8 md:mb-10" style={revealStyle(valueSection.visible, 0)}>
-            <h2 className="text-xs font-mono tracking-widest text-muted-foreground uppercase mb-2">
-              Core Benefits
-            </h2>
-            <h3 className="text-3xl md:text-4xl font-semibold tracking-tight text-foreground">
-              Why Students Choose QuizForge
-            </h3>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-            {chooseReasons.map((item, i) => {
-              const Icon = item.icon;
-              return (
-                <div
-                  key={item.title}
-                  className="p-6 border border-border bg-card text-card-foreground hover:border-foreground/30 transition-all duration-300"
-                  style={revealStyle(valueSection.visible, 50 + i * 50)}
-                >
-                  <div className="w-10 h-10 flex items-center justify-center bg-muted text-foreground mb-6">
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <h4 className="text-lg font-medium text-foreground mb-3">{item.title}</h4>
-                  <p className="text-[15px] text-muted-foreground leading-relaxed">{item.desc}</p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ━━━ SECTION 3 — HOW IT WORKS ━━━ */}
-      <section
-        id="how-it-works"
-        className="py-10 md:py-16 border-t border-border"
-        ref={howSection.ref}
-        aria-label="Process timeline"
-      >
-        <div className="container mx-auto px-4 max-w-6xl">
-          <div className="text-center mb-8 md:mb-10" style={revealStyle(howSection.visible, 0)}>
-            <h2 className="text-xs font-mono tracking-widest text-muted-foreground uppercase mb-2">
-              Operational Workflow
-            </h2>
-            <h3 className="text-3xl md:text-4xl font-semibold tracking-tight text-foreground">
-              From Materials to Mastery in Seconds
-            </h3>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-            {howItWorksSteps.map((item, i) => {
-              const Icon = item.icon;
-              return (
-                <div
-                  key={item.step}
-                  className="border-t border-border pt-6 flex flex-col justify-between"
-                  style={revealStyle(howSection.visible, 50 + i * 50)}
-                >
-                  <div>
-                    <div className="flex justify-between items-center mb-4">
-                      <span className="text-xs font-mono text-muted-foreground">{item.step}</span>
-                      <Icon className="w-4 h-4 text-muted-foreground" />
-                    </div>
-                    <h3 className="text-base font-medium text-foreground mb-2">{item.title}</h3>
-                    <p className="text-[14px] text-muted-foreground leading-relaxed">{item.desc}</p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ━━━ SECTION 4 — SUPPORTED COMPETITIVE EXAMS ━━━ */}
-      <section
-        className="py-10 md:py-16 border-t border-border bg-muted/30"
-        ref={examSection.ref}
-        aria-label="Exam categories"
-      >
-        <div className="container mx-auto px-4 max-w-6xl">
-          <div className="mb-8 md:mb-10" style={revealStyle(examSection.visible, 0)}>
-            <h2 className="text-xs font-mono tracking-widest text-muted-foreground uppercase mb-2">
-              Supported Test Frameworks
-            </h2>
-            <p className="text-2xl md:text-3xl font-semibold tracking-tight text-foreground max-w-2xl">
-              Calibrated Mocks for National Entrance Exams
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            {supportedExams.map((card, i) => {
-              const Icon = card.icon;
-              return (
-                <Link
-                  key={card.name}
-                  to={card.href}
-                  className="p-5 border border-border bg-card text-card-foreground hover:bg-muted hover:border-foreground/30 transition-all duration-200 flex flex-col justify-between"
-                  style={revealStyle(examSection.visible, 50 + i * 30)}
-                >
-                  <div>
-                    <div className="w-8 h-8 flex items-center justify-center bg-muted text-foreground mb-4">
-                      <Icon className="w-4 h-4" />
-                    </div>
-                    <h3 className="text-sm font-medium text-foreground mb-1">{card.name}</h3>
-                    <p className="text-[12px] text-muted-foreground leading-relaxed mb-4">{card.desc}</p>
-                  </div>
-                  <div className="text-[12px] font-medium text-foreground flex items-center gap-1">
-                    Practice Now <ArrowRight className="w-3 h-3" />
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ━━━ SECTION 5 — COMPARISON TABLE ━━━ */}
-      <section
-        className="py-10 md:py-16 border-t border-border"
-        ref={featuresSection.ref}
-        aria-label="Platform comparison"
-      >
-        <div className="container mx-auto px-4 max-w-5xl">
-          <div className="text-center mb-8 md:mb-10" style={revealStyle(featuresSection.visible, 0)}>
-            <h2 className="text-xs font-mono tracking-widest text-muted-foreground uppercase mb-2">
-              Platform Comparison
-            </h2>
-            <h3 className="text-3xl md:text-4xl font-semibold tracking-tight text-foreground">
-              Traditional Study Methods vs. QuizForge AI
-            </h3>
-          </div>
-
-          <div className="overflow-x-auto border border-border" style={revealStyle(featuresSection.visible, 50)}>
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="bg-muted border-b border-border">
-                  <th className="p-4 md:p-6 text-sm font-semibold text-foreground uppercase tracking-wider">Features</th>
-                  <th className="p-4 md:p-6 text-sm font-semibold text-muted-foreground uppercase tracking-wider">Traditional Methods</th>
-                  <th className="p-4 md:p-6 text-sm font-semibold text-foreground uppercase tracking-wider bg-muted/50">QuizForge AI</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {comparisons.map((item, idx) => (
-                  <tr key={idx} className="hover:bg-muted/30">
-                    <td className="p-4 md:p-6 font-medium text-foreground text-[14px] md:text-[15px]">{item.metric}</td>
-                    <td className="p-4 md:p-6 text-muted-foreground text-[14px] leading-relaxed">
-                      <span className="flex items-start gap-2">
-                        <X className="w-4 h-4 text-muted-foreground/50 mt-0.5 flex-shrink-0" />
-                        <span>{item.traditional}</span>
-                      </span>
-                    </td>
-                    <td className="p-4 md:p-6 text-foreground text-[14px] leading-relaxed bg-muted/30">
-                      <span className="flex items-start gap-2">
-                        <Check className="w-4 h-4 text-foreground mt-0.5 flex-shrink-0" />
-                        <span className="font-medium">{item.quizforge}</span>
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      {/* ━━━ SECTION 6 — ABOUT & SEO CONTENT BLOCK ━━━ */}
-      <section
-        className="py-10 md:py-16 border-t border-border bg-muted/30"
-        ref={seoSection.ref}
-        aria-label="Platform details"
-      >
-        <div className="container mx-auto px-4 max-w-4xl">
-          <div style={revealStyle(seoSection.visible, 0)}>
-            <h2 className="text-2xl font-semibold tracking-tight text-foreground mb-6 md:mb-8 text-center">
-              About QuizForge: AI-Powered Exam Preparation
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 text-[15px] text-muted-foreground leading-relaxed">
-              <div>
-                <p className="mb-4">
-                  QuizForge is a state-of-the-art{' '}
-                  <Link to="/features" className="font-medium text-foreground underline-offset-2 hover:underline">AI-powered quiz generator</Link>{' '}
-                  built specifically for competitive exam aspirants.
-                  By leveraging advanced language modeling, our platform helps serious students preparing for exams like JEE, NEET, UPSC, and GATE convert any syllabus topic,
-                  coaching notes, or textbooks into structured practice MCQs with immediate, detailed explanations.
-                </p>
-                <p>
-                  Traditional learning often involves hours of passive reading. QuizForge shifts your preparation into active recall and spaced repetition.
-                  Simply input a concept or upload a PDF to generate a customized mock exam that targets specific chapters, equations, or case studies.
-                </p>
-              </div>
-              <div>
-                <p className="mb-4">
-                  Our <Link to="/features" className="font-medium text-foreground underline-offset-2 hover:underline">PDF to MCQ parsing engine</Link> is designed to handle complex formatting, scientific concepts,
-                  and historical data. It acts as your personalized AI tutor, grading your responses in real-time and providing step-by-step rationales
-                  to explain why options are correct or incorrect.
-                </p>
-                <p>
-                  Whether you need a{' '}
-                  <Link to="/jee-quizzes" className="font-medium text-foreground underline-offset-2 hover:underline">JEE mock test generator</Link>,
-                  a <Link to="/neet-quizzes" className="font-medium text-foreground underline-offset-2 hover:underline">NEET practice test creator</Link>,
-                  or a tool to master{' '}
-                  <Link to="/upsc-quizzes" className="font-medium text-foreground underline-offset-2 hover:underline">UPSC GS Paper MCQs</Link>,
-                  QuizForge delivers high-fidelity questions built to match standardised testing parameters.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ━━━ SECTION 7 — FAQ ━━━ */}
-      <section
-        className="py-10 md:py-16 border-t border-border"
-        ref={faqSection.ref}
-        aria-label="Frequently asked questions"
-      >
-        <div className="container mx-auto px-4 max-w-3xl">
-          <div className="mb-8 md:mb-10" style={revealStyle(faqSection.visible, 0)}>
-            <h2 className="text-2xl font-semibold tracking-tight text-foreground">
-              Technical & Preparation FAQs
-            </h2>
-          </div>
-
-          <div className="border-t border-border" style={revealStyle(faqSection.visible, 50)}>
-            {faqs.map((faq) => (
-              <FAQItem key={faq.q} q={faq.q} a={faq.a} />
-            ))}
-          </div>
-          <div className="mt-8 pt-6 border-t border-border" style={revealStyle(faqSection.visible, 100)}>
-            <p className="text-[13px] text-muted-foreground">
-              Dive deeper:{' '}
-              <Link to="/features" className="font-medium text-foreground hover:underline underline-offset-2">Explore Platform Features</Link>
-              {' · '}
-              <Link to="/jee-quizzes" className="font-medium text-foreground hover:underline underline-offset-2">Practice JEE Questions</Link>
-              {' · '}
-              <Link to="/blog" className="font-medium text-foreground hover:underline underline-offset-2">Read Study Guides</Link>
-              {' · '}
-              <a href="/about" className="font-medium text-foreground hover:underline underline-offset-2">About QuizForge</a>
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* ━━━ SECTION 8 — FINAL CTA ━━━ */}
-      <section
-        className="py-12 md:py-20 border-t border-border text-center"
-        ref={ctaSection.ref}
-        aria-label="Call to action"
-      >
-        <div className="container mx-auto px-4 max-w-3xl">
-          <h2
-            className="text-3xl md:text-5xl font-semibold tracking-tight text-foreground leading-tight mb-4 md:mb-6"
-            style={revealStyle(ctaSection.visible, 0)}
-          >
-            Ready to Practice Smarter?
-          </h2>
-
-          <p
-            className="text-[17px] text-muted-foreground mb-8 md:mb-10 max-w-2xl mx-auto"
-            style={revealStyle(ctaSection.visible, 50)}
-          >
-            Join thousands of aspirants who are mastering their syllabus, analyzing conceptual weaknesses, and scoring higher with QuizForge. Generate your first custom practice test today.
-          </p>
-
+      <div ref={rootRef}>
+        {/* 1. Botanical Editorial Hero — Warm Ivory Left + Deep Forest Study Environment Right */}
+        <section className="relative -mt-[60px] sm:-mt-[72px] pt-[76px] sm:pt-[96px] overflow-hidden bg-background">
+          {/* Desktop Right-Half Study Desk Environment + Organic S-Curve Sweep */}
           <div
-            className="flex flex-col sm:flex-row items-center justify-center gap-4"
-            style={revealStyle(ctaSection.visible, 100)}
+            data-hero-env
+            className="hidden lg:block absolute inset-y-0 right-0 w-[56%] overflow-hidden pointer-events-none"
           >
-            <Link to="/topic-practice" className="w-full sm:w-auto">
-              <Button
-                size="lg"
-                className="w-full sm:w-auto font-medium px-8 transition-colors"
-              >
-                Start Generating Free
-              </Button>
-            </Link>
-            <Link to="/upload" className="w-full sm:w-auto">
-              <Button
-                variant="outline"
-                size="lg"
-                className="w-full sm:w-auto font-medium px-8 transition-colors"
-                style={{ backgroundColor: 'transparent' }}
-              >
-                Upload PDF and Notes
-              </Button>
-            </Link>
+            <img
+              src="/images/hero-study-desk.jpg"
+              alt="Warm-lit wooden study desk with hardcover books and botanical greenery against a deep forest-green wall"
+              className="h-full w-full object-cover object-center"
+            />
+            {/* Deep forest-green atmospheric tint for crisp text legibility */}
+            <div className="absolute inset-0 bg-gradient-to-r from-[#12271D]/85 via-[#12271D]/45 to-[#0D1E16]/65" />
+            {/* Organic S-curve transition from Warm Ivory / Dark Background into the study scene */}
+            <svg
+              viewBox="0 0 220 900"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+              className="absolute inset-y-0 -left-1 h-full w-44 xl:w-56 text-background fill-current"
+            >
+              <path d="M0 0H170C85 240 210 520 55 900H0V0Z" />
+            </svg>
           </div>
-        </div>
-      </section>
+
+          <div className="container relative mx-auto px-4 sm:px-6 lg:px-8 pb-12 sm:pb-16 lg:pb-20">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+              {/* Left Column: Editorial Headline, Description, CTAs & Vertical Feature Timeline */}
+              <div className="lg:col-span-5 space-y-6 pt-4 sm:pt-6">
+                <div
+                  data-hero-eyebrow
+                  className="inline-flex items-center gap-2 font-mono-tabular text-[11px] uppercase tracking-[0.2em] text-primary font-semibold"
+                >
+                  <BotanicalSprig className="h-3.5 w-3.5" />
+                  <span>Text-First Study Atelier</span>
+                </div>
+
+                <h1 className="font-display text-[2.25rem] sm:text-5xl lg:text-[3.35rem] xl:text-[3.85rem] font-semibold leading-[1.06] tracking-[-0.02em] text-foreground">
+                  <span data-hero-line className="block">
+                    Learn today,
+                  </span>
+                  <span data-hero-line className="block">
+                    lead{' '}
+                    <span className="italic font-normal text-[#2D6A4F] dark:text-[#7CC49A]">
+                      tomorrow.
+                    </span>
+                  </span>
+                </h1>
+
+                <p
+                  data-hero-copy
+                  className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-md"
+                >
+                  Your personalised exam prep journey, powered by AI.
+                </p>
+
+                {/* Conditional Primary & Secondary Actions */}
+                <div className="flex flex-col sm:flex-row gap-3 pt-1">
+                  <Link
+                    to={user ? '/dashboard' : '/auth?mode=signup'}
+                    data-hero-cta
+                    className="w-full sm:w-auto"
+                  >
+                    <Button
+                      size="lg"
+                      className="w-full sm:w-auto h-11 px-6 rounded-full text-sm font-medium gap-2 shadow-sm"
+                    >
+                      {user ? 'Open Workspace' : 'Begin Free Session'}
+                      <ArrowRight className="h-4 w-4" />
+                    </Button>
+                  </Link>
+                  <Link
+                    to={user ? '/topic-practice' : '/gate-quizzes'}
+                    data-hero-cta
+                    className="w-full sm:w-auto"
+                  >
+                    <Button
+                      size="lg"
+                      variant="outline"
+                      className="w-full sm:w-auto h-11 px-5 rounded-full text-sm font-medium gap-2 border-border bg-background/80"
+                    >
+                      <Sparkles className="h-4 w-4 text-primary" />
+                      {user ? 'Topic Practice' : 'Browse Exam Tracks'}
+                    </Button>
+                  </Link>
+                </div>
+
+                {/* Three Feature Highlights with Vertical Connectors (No Cards/Boxes) */}
+                <div className="pt-4 space-y-0">
+                  {HERO_HIGHLIGHTS.map((item, idx) => {
+                    const Icon = item.icon;
+                    const isLast = idx === HERO_HIGHLIGHTS.length - 1;
+                    return (
+                      <div key={item.index} data-hero-feature className="flex gap-4">
+                        <div className="flex flex-col items-center">
+                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-primary/25 bg-primary/10 text-primary">
+                            <Icon className="h-3.5 w-3.5" />
+                          </div>
+                          {!isLast && (
+                            <div className="w-px flex-1 bg-border my-1.5 min-h-[18px]" />
+                          )}
+                        </div>
+                        <div className={!isLast ? 'pb-4' : ''}>
+                          <div className="flex items-baseline gap-2">
+                            <span className="font-mono-tabular text-[11px] font-semibold text-primary">
+                              {item.index}
+                            </span>
+                            <h2 className="text-sm font-semibold text-foreground">
+                              {item.title}
+                            </h2>
+                          </div>
+                          <p className="text-xs sm:text-[13px] text-muted-foreground mt-0.5">
+                            {item.subtitle}
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Right Column: Academic Study Environment + Translucent Dark-Green Question Interface */}
+              <div className="lg:col-span-7 relative">
+                {/* Mobile / Tablet Study Environment Framing */}
+                <div className="relative rounded-2xl overflow-hidden lg:overflow-visible lg:rounded-none">
+                  <div className="lg:hidden relative h-48 sm:h-60 w-full overflow-hidden">
+                    <img
+                      src="/images/hero-study-desk.jpg"
+                      alt="Warm-lit wooden study desk with hardcover books and botanical greenery"
+                      className="h-full w-full object-cover object-center"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#102319] via-[#102319]/40 to-transparent" />
+                  </div>
+
+                  {/* Translucent Dark-Green Interactive Exam Interface */}
+                  <div
+                    data-hero-specimen
+                    className="relative -mt-12 mx-3 mb-3 sm:mx-5 sm:mb-5 lg:m-0 lg:ml-8 xl:ml-14 rounded-2xl border border-[#FAF7F2]/20 bg-[#0F241A]/90 backdrop-blur-md text-[#FAF7F2] shadow-[0_24px_60px_-15px_rgba(8,20,14,0.65)]"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-3.5 border-b border-[#FAF7F2]/15">
+                      <div className="flex items-center gap-2.5">
+                        <span className="inline-flex h-6 px-2 items-center justify-center rounded-full bg-[#84C7A0]/20 font-mono-tabular text-[11px] font-semibold text-[#84C7A0]">
+                          Q1
+                        </span>
+                        <span className="font-mono-tabular text-[11px] uppercase tracking-[0.15em] text-[#FAF7F2]/80">
+                          SPECIMEN · GATE CSE
+                        </span>
+                      </div>
+                      <span className="inline-flex items-center gap-1.5 font-mono-tabular text-xs text-[#FAF7F2]/75">
+                        <Clock className="h-3.5 w-3.5 text-[#84C7A0]" />
+                        14:28
+                      </span>
+                    </div>
+
+                    <div className="p-4 sm:p-6 space-y-4">
+                      <div className="font-mono-tabular text-[11px] text-[#FAF7F2]/60">
+                        SOURCE: Operating_Systems.pdf · CHUNK #04 · P.12
+                      </div>
+
+                      <p className="font-display text-base sm:text-xl leading-snug text-[#FAF7F2]">
+                        Which statement accurately describes Belady&apos;s anomaly in virtual memory page replacement?
+                      </p>
+
+                      <div className="divide-y divide-[#FAF7F2]/15 border-y border-[#FAF7F2]/15">
+                        {SPECIMEN_OPTIONS.map((opt, idx) => {
+                          const isChosen = selectedOpt === idx;
+                          const isRight = idx === correctIdx;
+                          let rowCls = 'hover:bg-[#FAF7F2]/10 text-[#FAF7F2]/90';
+                          if (selectedOpt !== null) {
+                            if (isRight) {
+                              rowCls = 'bg-[#2D6A4F]/55 text-[#FAF7F2]';
+                            } else if (isChosen) {
+                              rowCls = 'bg-[#9E2A2B]/45 text-[#FAF7F2]';
+                            }
+                          }
+                          return (
+                            <button
+                              key={idx}
+                              type="button"
+                              onClick={() => setSelectedOpt(idx)}
+                              className={`w-full text-left min-h-[46px] py-3 px-2.5 text-xs sm:text-sm transition-colors flex items-center justify-between gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#84C7A0] ${rowCls}`}
+                            >
+                              <span className="flex items-baseline gap-3">
+                                <span className="font-mono-tabular text-xs font-semibold text-[#84C7A0] shrink-0">
+                                  {String.fromCharCode(65 + idx)}.
+                                </span>
+                                <span>{opt}</span>
+                              </span>
+                              {selectedOpt !== null && isRight && (
+                                <CheckCircle2 className="h-4 w-4 text-[#84C7A0] shrink-0" />
+                              )}
+                              {selectedOpt !== null && isChosen && !isRight && (
+                                <XCircle className="h-4 w-4 text-[#F28482] shrink-0" />
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {selectedOpt !== null ? (
+                        <div className="text-xs sm:text-[13px] text-[#FAF7F2]/90 leading-relaxed bg-[#FAF7F2]/10 px-3.5 py-3 border-l-2 border-[#84C7A0] rounded-r-md">
+                          <span className="font-semibold text-[#FAF7F2]">Verified Rationale:</span> FIFO is not a stack algorithm, so allocating more physical frames can increase page faults. LRU and Optimal satisfy the stack property.
+                        </div>
+                      ) : (
+                        <div className="font-mono-tabular text-[11px] text-[#FAF7F2]/60">
+                          Select an option (A–D) to test live Practice Mode feedback
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Flowing Organic Transition Curve into Architecture Section */}
+          <div className="relative h-8 sm:h-12 w-full overflow-hidden">
+            <svg
+              viewBox="0 0 1440 60"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+              className="absolute inset-0 h-full w-full fill-[#102319]"
+            >
+              <path d="M0 32C320 64 720 0 1440 38V60H0V32Z" />
+            </svg>
+          </div>
+        </section>
+
+        {/* 2. System Architecture Manifesto — Editorial Storytelling & Custom Illustrations */}
+        <section className="bg-[#102319] text-[#FAF7F2] py-12 sm:py-18 lg:py-22">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pb-8 sm:pb-10">
+              <div className="lg:col-span-4 space-y-2">
+                <div className="font-mono-tabular text-[11px] uppercase tracking-[0.2em] text-[#84C7A0] font-semibold">
+                  01 / SYSTEM ARCHITECTURE
+                </div>
+                <h2 className="font-display text-2xl sm:text-3xl font-semibold leading-tight text-[#FAF7F2]">
+                  Built for deep retention.
+                </h2>
+              </div>
+              <div className="lg:col-span-8">
+                <p className="font-display text-lg sm:text-2xl font-normal leading-snug text-[#FAF7F2]/90 max-w-2xl">
+                  Engineered for serious exam preparation, not surface-level quizzes—from in-browser parsing to server-enforced timing and SM-2 recall.
+                </p>
+              </div>
+            </div>
+
+            <div data-arch-rule className="h-px w-full bg-[#FAF7F2]/15" />
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-[#FAF7F2]/15">
+              {ARCHITECTURE_PILLARS.map((pillar) => {
+                const Illustration = pillar.Illustration;
+                return (
+                  <div
+                    key={pillar.num}
+                    data-arch-item
+                    className="py-7 lg:py-9 lg:px-8 first:lg:pl-0 last:lg:pr-0 space-y-4"
+                  >
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span className="font-display italic text-3xl text-[#84C7A0] leading-none">
+                        {pillar.num}
+                      </span>
+                      <span className="font-mono-tabular text-[10px] uppercase tracking-[0.18em] text-[#FAF7F2]/60">
+                        {pillar.tag}
+                      </span>
+                    </div>
+
+                    <div className="py-1 text-[#FAF7F2]">
+                      <Illustration className="w-full h-28 sm:h-32 text-[#FAF7F2]" />
+                    </div>
+
+                    <h3 className="text-lg font-semibold text-[#FAF7F2]">{pillar.title}</h3>
+                    <p className="text-sm text-[#FAF7F2]/75 leading-relaxed">
+                      {pillar.description}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* 3. Calibrated Exam Tracks — Editorial Directory with Academic Still-Life */}
+        <section className="py-14 sm:py-20 lg:py-24 border-b border-border bg-background">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+              {/* Left Editorial Column + Still-Life Image */}
+              <div className="lg:col-span-4 space-y-5">
+                <div className="space-y-2">
+                  <div className="font-mono-tabular text-[11px] uppercase tracking-[0.2em] text-primary font-semibold">
+                    02 / CALIBRATED TRACKS
+                  </div>
+                  <h2 className="font-display text-2xl sm:text-4xl font-semibold text-foreground leading-tight">
+                    Built for national entrance exams
+                  </h2>
+                </div>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  Dedicated tracks calibrated for competitive Indian entrance syllabi—or launch Topic Practice on any subject.
+                </p>
+                <div className="overflow-hidden rounded-xl border border-border/70">
+                  <img
+                    data-parallax-img
+                    src="/images/exam-tracks-atelier.jpg"
+                    alt="Four clothbound exam preparation volumes with a brass pen and botanical leaf on an oak desk"
+                    className="w-full h-48 sm:h-56 object-cover"
+                    loading="lazy"
+                  />
+                </div>
+                <div>
+                  <Link
+                    to="/topic-practice"
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+                  >
+                    Launch Topic Practice
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </div>
+              </div>
+
+              {/* Right Ruled Interactive Track Directory */}
+              <div className="lg:col-span-8 divide-y divide-border border-y border-border">
+                {EXAM_TRACKS.map((track) => (
+                  <Link
+                    key={track.code}
+                    to={track.to}
+                    data-track-row
+                    className="group py-5 sm:py-6 px-2 sm:px-4 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-5 items-start sm:items-center hover:bg-muted/45 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <span className="sm:col-span-3 font-mono-tabular text-xs font-semibold text-primary">
+                      {track.code}
+                    </span>
+                    <div className="sm:col-span-8 space-y-1">
+                      <h3 className="font-display text-xl sm:text-2xl font-medium text-foreground group-hover:text-primary transition-colors">
+                        {track.title}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                        {track.focus}
+                      </p>
+                    </div>
+                    <div className="hidden sm:flex sm:col-span-1 justify-end">
+                      <ArrowRight className="h-4 w-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all" />
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 4. Editorial Journal — Magazine Publication Layout */}
+        {recentPosts.length > 0 && (
+          <section className="py-14 sm:py-20 border-b border-border bg-card/40">
+            <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="flex items-end justify-between gap-4 pb-6 border-b border-border mb-8">
+                <div className="space-y-2">
+                  <div className="font-mono-tabular text-[11px] uppercase tracking-[0.2em] text-primary font-semibold">
+                    03 / JOURNAL
+                  </div>
+                  <h2 className="font-display text-2xl sm:text-3xl font-semibold text-foreground">
+                    Preparation Guides
+                  </h2>
+                </div>
+                <Link
+                  to="/blog"
+                  className="text-sm font-medium text-primary hover:underline inline-flex items-center gap-1 shrink-0"
+                >
+                  All articles
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                {/* Featured Lead Article with Editorial Masthead Visual */}
+                {leadPost && (
+                  <Link
+                    to={`/blog/${leadPost.slug}`}
+                    data-journal-item
+                    className="group lg:col-span-6 lg:border-r lg:border-border lg:pr-8 flex flex-col gap-5 pb-6 lg:pb-0 border-b lg:border-b-0 border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <div className="overflow-hidden rounded-xl border border-border/60">
+                      <img
+                        data-parallax-img
+                        src="/images/journal-editorial.jpg"
+                        alt="Open archival notebooks, fountain pen, and morning light filtering through leaves"
+                        className="w-full h-48 sm:h-56 object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                        loading="lazy"
+                      />
+                    </div>
+                    <div className="space-y-2.5">
+                      <div className="flex items-center gap-3 font-mono-tabular text-[11px] uppercase tracking-wider">
+                        <span className="text-primary font-semibold">{leadPost.category}</span>
+                        {leadPost.readingTime && (
+                          <span className="text-muted-foreground">· {leadPost.readingTime}</span>
+                        )}
+                      </div>
+                      <h3 className="font-display text-2xl sm:text-3xl font-medium text-foreground group-hover:text-primary transition-colors leading-snug">
+                        {leadPost.title}
+                      </h3>
+                      <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed">
+                        {leadPost.metaDescription}
+                      </p>
+                    </div>
+                    <span className="text-xs font-semibold uppercase tracking-wider font-mono-tabular text-foreground group-hover:text-primary transition-colors inline-flex items-center gap-1.5">
+                      Read essay
+                      <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
+                    </span>
+                  </Link>
+                )}
+
+                {/* Secondary Stacked Articles */}
+                <div className="lg:col-span-6 divide-y divide-border">
+                  {secondaryPosts.map((post, idx) => (
+                    <Link
+                      key={post.slug}
+                      to={`/blog/${post.slug}`}
+                      data-journal-item
+                      className={`group flex flex-col justify-between gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                        idx === 0 ? 'pb-6' : 'pt-6'
+                      }`}
+                    >
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-3 font-mono-tabular text-[11px] uppercase tracking-wider">
+                          <span className="text-primary font-semibold">{post.category}</span>
+                          {post.readingTime && (
+                            <span className="text-muted-foreground">· {post.readingTime}</span>
+                          )}
+                        </div>
+                        <h3 className="font-display text-lg sm:text-xl font-medium text-foreground group-hover:text-primary transition-colors line-clamp-2 leading-snug">
+                          {post.title}
+                        </h3>
+                        <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2 leading-relaxed">
+                          {post.metaDescription}
+                        </p>
+                      </div>
+                      <span className="text-xs font-semibold uppercase tracking-wider font-mono-tabular text-foreground group-hover:text-primary transition-colors inline-flex items-center gap-1.5">
+                        Read essay
+                        <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* 5. Clarifications / FAQ */}
+        <section data-faq-band className="py-14 sm:py-20 bg-background">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+              <div className="lg:col-span-4 space-y-3">
+                <div className="font-mono-tabular text-[11px] uppercase tracking-[0.2em] text-primary font-semibold">
+                  04 / CLARIFICATIONS
+                </div>
+                <h2 className="font-display text-2xl sm:text-3xl font-semibold text-foreground leading-tight">
+                  Frequently Asked Questions
+                </h2>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  How QuizForge handles PDFs, server-timed exams, and spaced repetition.
+                </p>
+                <div className="pt-1">
+                  <Link
+                    to="/support"
+                    className="text-xs font-mono-tabular uppercase tracking-wider text-primary hover:underline inline-flex items-center gap-1.5"
+                  >
+                    Contact Support
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              </div>
+
+              <div className="lg:col-span-8 divide-y divide-border border-y border-border">
+                {FAQS.map((item, idx) => {
+                  const isOpen = openFaq === idx;
+                  const panelId = `faq-panel-${idx}`;
+                  return (
+                    <div key={idx} className="py-4 sm:py-5">
+                      <button
+                        type="button"
+                        aria-expanded={isOpen}
+                        aria-controls={panelId}
+                        onClick={() => setOpenFaq(isOpen ? null : idx)}
+                        className="w-full min-h-[44px] flex items-center justify-between text-left font-medium text-sm sm:text-base text-foreground gap-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+                      >
+                        <span>{item.q}</span>
+                        <span className="font-mono-tabular text-primary text-lg leading-none shrink-0">
+                          {isOpen ? '−' : '+'}
+                        </span>
+                      </button>
+                      {isOpen && (
+                        <p
+                          id={panelId}
+                          className="mt-2.5 text-sm text-muted-foreground leading-relaxed pr-6 max-w-2xl"
+                        >
+                          {item.a}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
     </Layout>
   );
 }

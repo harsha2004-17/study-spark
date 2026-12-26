@@ -5,7 +5,7 @@ export type FeedbackCategory =
   | "Practice"
   | "Dashboard"
   | "PDF Upload"
-  | "AI Chatbot"
+  | "Analytics & Sharing"
   | "Other";
 
 export interface FeedbackSubmission {

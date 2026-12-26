@@ -28,6 +28,7 @@ const createResponse = (
 const sanitizeInput = (val: string): string => {
   if (typeof val !== "string") return "";
   // Remove control characters except newline (\n) and carriage return (\r)
+  // eslint-disable-next-line no-control-regex
   const noControlChars = val.replace(/[\x00-\x08\x0B-\x0C\x0E-\x1F\x7F-\x9F]/g, "");
   // Collapse multiple spaces/tabs into a single space
   const collapsedSpaces = noControlChars.replace(/[ \t]+/g, " ");
@@ -80,10 +81,14 @@ export const handler = async (event: NetlifyEvent) => {
     });
   }
 
-  // 3. Validate Environment Variables exist
+  // 3. Check SMTP configuration (optional if Supabase DB persistence is configured)
   const requiredEnv = ["SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS", "SMTP_FROM", "SMTP_TO"];
-  const missingEnv = requiredEnv.filter((name) => !process.env[name]);
-  if (missingEnv.length > 0) {
+  const smtpConfigured = requiredEnv.every((name) => Boolean(process.env[name]));
+  const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || "";
+  const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+
+  if (!smtpConfigured && (!supabaseUrl || !supabaseServiceKey)) {
+    const missingEnv = requiredEnv.filter((name) => !process.env[name]);
     console.error(
       `[${new Date().toISOString()}] Server Configuration Error: Missing environment variables: ${missingEnv.join(
         ", "
@@ -296,25 +301,59 @@ ${timestamp}`;
 </body>
 </html>`;
 
+  let persistedToDb = false;
+  if (supabaseUrl && supabaseServiceKey) {
+    try {
+      const dbRes = await fetch(`${supabaseUrl.replace(/\/$/, "")}/rest/v1/user_feedback`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": supabaseServiceKey,
+          "Authorization": `Bearer ${supabaseServiceKey}`,
+          "Prefer": "return=minimal",
+        },
+        body: JSON.stringify({
+          feedback_type: sanitizedFeature || "general",
+          comment: `[${sanitizedName} <${sanitizedEmail}>] ${sanitizedFeedback}`,
+          route: typeof payload?.route === "string" ? payload.route.slice(0, 200) : null,
+        }),
+      });
+      persistedToDb = dbRes.ok;
+      if (!dbRes.ok) {
+        console.error("Failed to persist feedback to user_feedback:", dbRes.status);
+      }
+    } catch (dbErr) {
+      console.error("Error persisting feedback to user_feedback:", dbErr);
+    }
+  }
+
   try {
-    await transporter.sendMail({
-      from: process.env.SMTP_FROM || "",
-      to: process.env.SMTP_TO || "",
-      subject: "New QuizForge Feedback Received",
-      text: textFallback,
-      html: htmlContent,
-    });
+    if (smtpConfigured) {
+      await transporter.sendMail({
+        from: process.env.SMTP_FROM || "",
+        to: process.env.SMTP_TO || "",
+        subject: "New QuizForge Feedback Received",
+        text: textFallback,
+        html: htmlContent,
+      });
+    }
 
     return createResponse(200, {
       success: true,
       message: "Feedback submitted successfully.",
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     const errorTimestamp = new Date().toISOString();
     const errorMsg = error instanceof Error ? error.message : String(error);
     const stackTrace = error instanceof Error ? error.stack : "";
-    // Safe error logging: stack trace logs cleanly without logging body payloads or credentials
     console.error(`[${errorTimestamp}] Unexpected Error sending mail proxy: ${errorMsg}\nStack: ${stackTrace}`);
+
+    if (persistedToDb) {
+      return createResponse(200, {
+        success: true,
+        message: "Feedback saved successfully.",
+      });
+    }
 
     return createResponse(500, {
       success: false,

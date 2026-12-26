@@ -1,12 +1,15 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Loader2, Sparkles, BookOpen, AlertTriangle } from 'lucide-react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Loader2, Sparkles, BookOpen, AlertTriangle, FileUp, ArrowRight, Globe, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Layout } from '@/components/layout/Layout';
 import { SEO } from '@/components/SEO';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { invokeEdgeFunction } from '@/lib/edgeClient';
+import { normalizeError } from '@/lib/errorNormalizer';
+import { notify } from '@/lib/notify';
 import { FullScreenLoader } from '@/components/layout/FullScreenLoader';
 import { trackTopicPracticeStarted, trackTopicScrapingStarted, trackTopicScrapingCompleted, trackTopicQuizGenerated, trackTopicScrapingFailed, trackSearch, trackTiming, trackError } from '@/lib/analytics';
 
@@ -16,21 +19,57 @@ type QuestionCountOption = 5 | 10 | 15;
 export default function TopicPractice() {
     const { user, loading: authLoading } = useAuth();
     const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
     const { toast } = useToast();
 
-    const [topic, setTopic] = useState('');
+    const [topic, setTopic] = useState(() => searchParams.get('topic') || '');
     const [difficulty, setDifficulty] = useState<Difficulty>('medium');
     const [questionCount, setQuestionCount] = useState<QuestionCountOption>(10);
     const [quizMode, setQuizMode] = useState<'exam' | 'practice'>('practice');
     const [timeLimit, setTimeLimit] = useState(15);
     const [generating, setGenerating] = useState(false);
     const [isSuccess, setIsSuccess] = useState(false);
+    const [checkingStatus, setCheckingStatus] = useState(() => import.meta.env.VITE_TOPIC_PRACTICE_ENABLED !== 'true');
+    const [topicPracticeEnabled, setTopicPracticeEnabled] = useState(() => import.meta.env.VITE_TOPIC_PRACTICE_ENABLED === 'true');
 
     useEffect(() => {
         if (!authLoading && !user) {
             navigate('/auth');
         }
     }, [user, authLoading, navigate]);
+
+    useEffect(() => {
+        if (import.meta.env.VITE_TOPIC_PRACTICE_ENABLED === 'true') {
+            setTopicPracticeEnabled(true);
+            setCheckingStatus(false);
+            return;
+        }
+
+        let cancelled = false;
+        const checkConfig = async () => {
+            try {
+                const { data, error } = await supabase.functions.invoke('generate-topic-quiz', {
+                    body: { action: 'status' },
+                });
+                if (!cancelled) {
+                    setTopicPracticeEnabled(!error && Boolean(data?.configured));
+                }
+            } catch {
+                if (!cancelled) {
+                    setTopicPracticeEnabled(false);
+                }
+            } finally {
+                if (!cancelled) {
+                    setCheckingStatus(false);
+                }
+            }
+        };
+
+        void checkConfig();
+        return () => {
+            cancelled = true;
+        };
+    }, []);
 
     const handleGenerate = async () => {
         if (!user) return;
@@ -52,51 +91,30 @@ export default function TopicPractice() {
         const startTime = performance.now();
 
         try {
-            const { data: { session } } = await supabase.auth.getSession();
-            const accessToken = session?.access_token;
-
-            if (!accessToken) {
-                throw new Error('Not authenticated');
-            }
-
-            const { data, error } = await supabase.functions.invoke(
+            const data = await invokeEdgeFunction<{ quizId?: string; sources?: unknown[] }>(
                 'generate-topic-quiz',
                 {
-                    body: {
-                        topic: topic.trim(),
-                        difficulty,
-                        questionCount,
-                        mode: quizMode,
-                        timeLimitMinutes: quizMode === 'exam' ? timeLimit : null,
-                    },
-                    headers: {
-                        Authorization: `Bearer ${accessToken}`,
-                    },
-                }
+                    topic: topic.trim(),
+                    difficulty,
+                    questionCount,
+                    mode: quizMode,
+                    timeLimitMinutes: quizMode === 'exam' ? timeLimit : null,
+                },
+                { hint: 'generation' }
             );
 
-
-            if (error) throw error;
-
-            console.log('Topic quiz generation response:', data);
-
             if (!data?.quizId) {
-                throw new Error('Quiz was generated but no quiz ID was returned.');
+                throw new Error('We could not open your generated quiz. Please try again.');
             }
 
             trackTopicScrapingCompleted(topic.trim());
             trackTopicQuizGenerated(data.quizId);
-            
+
             const duration = performance.now() - startTime;
             trackTiming('Topic Scraping Time', duration, 'topic_practice');
-            trackTiming('API Response Time', duration, 'api_performance');
 
-            toast({
-                title: 'Quiz generated!',
-                description: `Your ${questionCount}-question quiz on "${topic.trim()}" is ready.`,
-            });
+            notify.success('Quiz ready!', `Your ${questionCount}-question quiz on "${topic.trim()}" is ready.`);
 
-            // Persist source attribution so QuizTaking can display it
             if (data.sources && data.sources.length > 0) {
                 sessionStorage.setItem(
                     `quiz_sources_${data.quizId}`,
@@ -105,57 +123,90 @@ export default function TopicPractice() {
             }
 
             setIsSuccess(true);
-
-            // Add slight delay for animation transition
             setTimeout(() => {
                 navigate(`/quiz/${data.quizId}`);
             }, 800);
         } catch (error: unknown) {
-            console.error('Topic quiz error:', error);
             trackTopicScrapingFailed(topic.trim());
-
-            // Extract the actual error from the edge function response body
-            let errorMessage = 'Please try again later.';
-            try {
-                // FunctionsHttpError has a .context property with the Response object
-                const errObj = error as { context?: { json?: () => Promise<{ error?: string }> }; message?: string };
-                if (errObj?.context?.json) {
-                    const body = await errObj.context.json();
-                    console.error('Edge function response body:', body);
-                    if (body?.error) errorMessage = body.error;
-                } else if (errObj?.message) {
-                    errorMessage = errObj.message;
-                }
-            } catch (parseErr) {
-                console.error('Could not parse error body:', parseErr);
-                if (error instanceof Error) errorMessage = error.message;
-            }
-
-            let errorType = 'topic_scraping_failed';
-            const errorMsg = errorMessage.toLowerCase();
-            if (errorMsg.includes('firecrawl')) {
-                errorType = 'firecrawl_error';
-            } else if (errorMsg.includes('serpapi')) {
-                errorType = 'serpapi_error';
-            } else if (errorMsg.includes('llm') || errorMsg.includes('ai') || errorMsg.includes('model')) {
-                errorType = 'llm_error';
-            }
-            trackError(errorType, window.location.pathname, 'topic_practice', errorMessage);
-
-            toast({
-                variant: 'destructive',
-                title: 'Quiz generation failed',
-                description: errorMessage,
-            });
+            const normalized = normalizeError(error, 'generation');
+            trackError(normalized.safeCode, window.location.pathname, 'topic_practice', normalized.userMessage);
+            notify.error('Could not generate quiz', error, 'generation', 'TopicPractice');
             setGenerating(false);
         }
     };
 
-    if (authLoading) {
+    if (authLoading || checkingStatus) {
         return (
             <Layout>
                 <div className="flex items-center justify-center min-h-[60vh]">
                     <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                </div>
+            </Layout>
+        );
+    }
+
+    if (!topicPracticeEnabled) {
+        return (
+            <Layout>
+                <SEO
+                    title="Smart Topic Practice (Coming Soon) | QuizForge"
+                    description="Enter any topic and get an AI-generated quiz from trusted educational sources — coming soon to QuizForge."
+                    robots="noindex, nofollow"
+                />
+                <div className="w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 max-w-4xl">
+                    <div className="border-b pb-6 space-y-3">
+                        <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-mono-tabular uppercase tracking-wider text-primary font-semibold">
+                            <Sparkles className="h-3.5 w-3.5" />
+                            Coming Soon
+                        </div>
+                        <h1 className="font-display text-3xl sm:text-4xl font-semibold text-foreground">
+                            Smart Topic Practice
+                        </h1>
+                        <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+                            Live web-search-grounded topic quizzes from trusted educational sources are coming soon. Once live search indexing is enabled, you will be able to enter any topic and generate source-cited quizzes instantly.
+                        </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div className="rounded-xl border bg-card p-5 space-y-2">
+                            <Globe className="h-5 w-5 text-primary" />
+                            <h2 className="font-semibold text-foreground text-sm">Trusted Web Retrieval</h2>
+                            <p className="text-xs text-muted-foreground leading-relaxed">
+                                Searches curated educational sources, extracts clean study passages, and builds grounded MCQs with citations.
+                            </p>
+                        </div>
+                        <div className="rounded-xl border bg-card p-5 space-y-2">
+                            <Search className="h-5 w-5 text-primary" />
+                            <h2 className="font-semibold text-foreground text-sm">Source-Linked Questions</h2>
+                            <p className="text-xs text-muted-foreground leading-relaxed">
+                                Every generated question traces back to its retrieved source passage so you can verify concepts anytime.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div className="rounded-xl border bg-muted/30 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div className="space-y-1">
+                            <div className="font-semibold text-foreground text-sm">
+                                Document Upload &amp; Custom Quiz Generation are fully active
+                            </div>
+                            <p className="text-xs text-muted-foreground">
+                                Import PDF, DOCX, PPTX, XLSX, TXT, or paste your own notes to generate practice quizzes and proctored exams right now.
+                            </p>
+                        </div>
+                        <div className="flex flex-wrap gap-2 shrink-0">
+                            <Link to="/upload">
+                                <Button size="sm" className="gap-1.5">
+                                    <FileUp className="h-4 w-4" />
+                                    Import Material
+                                </Button>
+                            </Link>
+                            <Link to="/dashboard">
+                                <Button size="sm" variant="outline" className="gap-1.5">
+                                    Dashboard <ArrowRight className="h-3.5 w-3.5" />
+                                </Button>
+                            </Link>
+                        </div>
+                    </div>
                 </div>
             </Layout>
         );
@@ -169,7 +220,7 @@ export default function TopicPractice() {
                 robots="noindex, nofollow"
             />
             <FullScreenLoader isGenerating={generating} isSuccess={isSuccess} mode="topic" />
-            <div className="container mx-auto px-4 py-12 max-w-2xl">
+            <div className="w-full px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
                 {/* Header */}
                 <div className="mb-8 animate-fade-in">
                     <div className="flex items-center gap-3 mb-2">

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import { Star, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -11,7 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
-import { useToast } from "@/hooks/use-toast";
+import { notify } from "@/lib/notify";
 import { feedbackApi } from "../services/feedback.service";
 import { trackEvent } from "@/lib/analytics";
 
@@ -49,8 +50,6 @@ export function FeedbackForm({ onSuccess, onCancel, showSuccessMessageInline = f
   const [errors, setErrors] = useState<ValidationErrors>({});
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [submittedSuccessfully, setSubmittedSuccessfully] = useState<boolean>(false);
-
-  const { toast } = useToast();
 
   const handleSelectRating = (value: number) => {
     setSelectedRating(value);
@@ -119,10 +118,7 @@ export function FeedbackForm({ onSuccess, onCancel, showSuccessMessageInline = f
       });
 
       if (response.success) {
-        toast({
-          title: "Success",
-          description: "Thank you! Your feedback has been submitted.",
-        });
+        notify.success("Feedback submitted", "Thank you! Your feedback has been received.");
         trackEvent('feedback_submitted', { rating: selectedRating, feature: selectedFeature });
         handleCancel();
         setSubmittedSuccessfully(true);
@@ -130,19 +126,10 @@ export function FeedbackForm({ onSuccess, onCancel, showSuccessMessageInline = f
           onSuccess();
         }
       } else {
-        toast({
-          variant: "destructive",
-          title: "Error",
-          description: response.message || "Failed to submit feedback. Please try again.",
-        });
+        notify.error("Could not submit feedback", response.message || "Please try again.", "feedback", "FeedbackForm");
       }
     } catch (error) {
-      console.error("Feedback submit error:", error);
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Failed to submit feedback. Please try again.",
-      });
+      notify.error("Could not submit feedback", error, "feedback", "FeedbackForm");
     } finally {
       setIsSubmitting(false);
     }
@@ -163,9 +150,11 @@ export function FeedbackForm({ onSuccess, onCancel, showSuccessMessageInline = f
           Your feedback has been received. Our team reviews every submission to enhance the platform experience.
         </p>
         <div className="pt-4">
-          <Button onClick={() => window.location.href = "/"} variant="outline" className="w-full sm:w-auto">
-            Return to Home
-          </Button>
+          <Link to="/">
+            <Button variant="outline" className="w-full sm:w-auto">
+              Return to Home
+            </Button>
+          </Link>
         </div>
       </div>
     );
@@ -250,7 +239,7 @@ export function FeedbackForm({ onSuccess, onCancel, showSuccessMessageInline = f
               <SelectItem value="Quiz Generation">Quiz Generation</SelectItem>
               <SelectItem value="Practice Mode">Practice Mode</SelectItem>
               <SelectItem value="Upload">Upload</SelectItem>
-              <SelectItem value="AI Chatbot">AI Chatbot</SelectItem>
+              <SelectItem value="Analytics & Sharing">Analytics &amp; Sharing</SelectItem>
               <SelectItem value="Authentication">Authentication</SelectItem>
               <SelectItem value="Performance">Performance</SelectItem>
               <SelectItem value="UI / Design">UI / Design</SelectItem>

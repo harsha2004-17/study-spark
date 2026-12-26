@@ -9,6 +9,12 @@
   publish = "dist"
 
 
+# Same-origin proxy for admin API so HttpOnly SameSite=Lax cookies work natively
+[[redirects]]
+  from = "/api/admin/*"
+  to = "/.netlify/functions/admin-proxy/:splat"
+  status = 200
+
 # React Router (SPA) fallback
 [[redirects]]
   from = "/sitemaps.xml"
@@ -29,3 +35,22 @@
   from = "/*"
   to = "/index.html"
   status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"
+
+[[headers]]
+  for = "/share/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"

@@ -10,26 +10,7 @@ import {
 } from "./extractor.ts";
 
 
-const allowedOrigins = new Set([
-  "https://quizforge.in",
-  "http://localhost:5173",
-  "http://localhost:4173",
-  "http://localhost:8080",
-]);
-
-function buildCorsHeaders(req: Request) {
-  const origin = req.headers.get("Origin") || "";
-  const allowOrigin = allowedOrigins.has(origin) ? origin : "*";
-
-  return {
-    "Access-Control-Allow-Origin": allowOrigin,
-    "Vary": "Origin",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Access-Control-Allow-Headers":
-      "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-    "Access-Control-Max-Age": "86400",
-  };
-}
+import { buildCorsHeaders } from "../_shared/cors.ts";
 
 function getChatCompletionsUrl() {
   const base = Deno.env.get("AI_BASE_URL") || Deno.env.get("AI_GATEWAY_URL") || "";
@@ -539,7 +520,7 @@ Return ONLY valid JSON, no markdown or explanations.`;
 
     return new Response(
       JSON.stringify({ error: error instanceof Error ? error.message : "Processing failed" }),
-      { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
 });

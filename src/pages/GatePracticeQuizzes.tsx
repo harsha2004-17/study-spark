@@ -222,7 +222,7 @@ export default function GatePracticeQuizzes() {
 
                                 <p className="text-[14px] text-muted-foreground pt-2">
                                     Explore the full range of{' '}
-                                    <Link to="/features" className="font-medium text-foreground hover:underline underline-offset-2">QuizForge platform features</Link>
+                                    <Link to="/#features" className="font-medium text-foreground hover:underline underline-offset-2">QuizForge platform features</Link>
                                     {' '}including PDF parsing, performance analytics, and difficulty calibration.
                                 </p>
                             </div>

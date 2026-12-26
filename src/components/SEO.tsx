@@ -5,7 +5,7 @@ import { normalizeUrl } from "@/seo/urlUtils";
 
 interface SchemaData {
   type: string;
-  data: any;
+  data: Record<string, unknown>;
 }
 
 interface SEOProps {

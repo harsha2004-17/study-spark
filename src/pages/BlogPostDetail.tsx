@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
 import { Button } from "@/components/ui/button";
+import { notify } from "@/lib/notify";
 import { blogPostsRegistry } from "@/data/blogPostsData";
 import { BlogSEO } from "@/components/BlogSEO";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
@@ -163,10 +164,41 @@ export default function BlogPostDetail() {
                   <p className="text-xs text-muted-foreground leading-relaxed">
                     Get weekly high-yield study updates, solved exam previous papers, cheat sheets, and syllabus guides delivered directly to your inbox.
                   </p>
-                  <form className="flex gap-2" onSubmit={(e) => e.preventDefault()}>
-                    <input 
-                      type="email" 
-                      placeholder="Enter your email" 
+                  <form
+                    className="flex gap-2"
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      const form = e.currentTarget;
+                      const input = form.querySelector('input[type="email"]') as HTMLInputElement | null;
+                      const submitBtn = form.querySelector('button[type="submit"]') as HTMLButtonElement | null;
+                      const emailVal = input?.value.trim().toLowerCase() || '';
+                      if (!emailVal) return;
+                      if (submitBtn) submitBtn.disabled = true;
+                      try {
+                        const { supabase } = await import('@/integrations/supabase/client');
+                        const { error } = await (supabase as unknown as {
+                          from: (t: string) => { insert: (row: Record<string, unknown>) => Promise<{ error: { code?: string } | null }> };
+                        }).from('newsletter_subscribers').insert({ email: emailVal, source: 'blog_post' });
+                        if (!error || error.code === '23505') {
+                          if (input) input.value = '';
+                          if (submitBtn) submitBtn.textContent = 'Subscribed ✓';
+                          notify.success('Subscribed', 'You are subscribed to study updates.');
+                        } else {
+                          notify.error('Subscription failed', error, 'newsletter', 'BlogPostDetail');
+                        }
+                      } catch (err) {
+                        notify.error('Subscription failed', err, 'newsletter', 'BlogPostDetail');
+                      } finally {
+                        if (submitBtn && submitBtn.textContent !== 'Subscribed ✓') {
+                          submitBtn.disabled = false;
+                        }
+                      }
+                    }}
+                  >
+                    <input
+                      type="email"
+                      required
+                      placeholder="Enter your email"
                       className="bg-background border border-border text-sm px-4 py-2 rounded-xl flex-grow focus:outline-none focus:border-primary"
                     />
                     <Button type="submit" className="bg-primary hover:bg-primary/90 text-primary-foreground">Subscribe</Button>

@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
 import { Button } from "@/components/ui/button";
+import { notify } from "@/lib/notify";
 import { blogPostsRegistry, blogCategories } from "@/data/blogPostsData";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 import { Search, BookMarked, Calendar, User, ArrowRight, HelpCircle, Mail, Tag, BookOpen } from "lucide-react";
@@ -399,11 +400,27 @@ export default function BlogIndex() {
                         ✓ Subscribed successfully!
                       </div>
                     ) : (
-                      <form 
-                        className="space-y-2" 
-                        onSubmit={(e) => {
+                      <form
+                        className="space-y-2"
+                        onSubmit={async (e) => {
                           e.preventDefault();
-                          setNewsletterSubscribed(true);
+                          const form = e.currentTarget;
+                          const input = form.querySelector('input[type="email"]') as HTMLInputElement | null;
+                          const emailVal = input?.value.trim().toLowerCase() || '';
+                          if (!emailVal) return;
+                          try {
+                            const { supabase } = await import('@/integrations/supabase/client');
+                            const { error } = await (supabase as unknown as {
+                              from: (t: string) => { insert: (row: Record<string, unknown>) => Promise<{ error: { code?: string; message?: string } | null }> };
+                            }).from('newsletter_subscribers').insert({ email: emailVal, source: 'blog_index' });
+                            if (error && error.code !== '23505') {
+                              throw error;
+                            }
+                            setNewsletterSubscribed(true);
+                            notify.success('Subscribed', 'You are subscribed to study updates.');
+                          } catch (err) {
+                            notify.error('Subscription failed', err, 'newsletter', 'BlogIndex');
+                          }
                         }}
                       >
                         <input 

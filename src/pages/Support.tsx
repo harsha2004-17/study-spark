@@ -73,11 +73,23 @@ export default function Support() {
     setSubmitting(true);
 
     try {
-      const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/contact-support`, {
+      const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL || '').trim();
+      const supabaseKey = (
+        import.meta.env.VITE_SUPABASE_ANON_KEY ||
+        import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+        ''
+      ).trim();
+
+      if (!supabaseUrl || !supabaseKey) {
+        setSubmitError('Support service is not configured. Please try again later.');
+        return;
+      }
+
+      const response = await fetch(`${supabaseUrl}/functions/v1/contact-support`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          apikey: import.meta.env.VITE_SUPABASE_ANON_KEY || import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+          apikey: supabaseKey,
         },
         body: JSON.stringify({
           fullName: values.fullName,
@@ -88,9 +100,7 @@ export default function Support() {
       });
 
       if (!response.ok) {
-        const data = await response.json().catch(() => ({}));
-        const msg = typeof data?.error === 'string' ? data.error : 'Something went wrong. Please try again.';
-        setSubmitError(msg);
+        setSubmitError('We could not send your support message right now. Please try again.');
         return;
       }
 
@@ -214,7 +224,7 @@ export default function Support() {
 
           <p className="mt-6 text-sm text-muted-foreground">
             Looking for quick answers? Browse our{' '}
-            <a href="/faq" className="font-medium text-foreground hover:underline underline-offset-2">Frequently Asked Questions</a>
+            <Link to="/#faq" className="font-medium text-foreground hover:underline underline-offset-2">Frequently Asked Questions</Link>
             {' '}or explore{' '}
             <Link to="/blog" className="font-medium text-foreground hover:underline underline-offset-2">study guides and exam resources</Link>
             {' '}on the QuizForge blog.

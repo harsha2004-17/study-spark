@@ -16,7 +16,7 @@ export function normalizeUrl(input?: string): string {
         const parsed = new URL(input);
         path = parsed.pathname;
       } catch {
-        path = input.replace(/^https?:\/\/[^\/]+/, "");
+        path = input.replace(/^https?:\/\/[^/]+/, "");
       }
     } else {
       path = input;

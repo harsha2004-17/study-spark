@@ -16,6 +16,11 @@ export default defineConfig(({ mode }) => ({
         target: "http://localhost:8888",
         changeOrigin: true,
       },
+      "/api/admin": {
+        target: "https://lrkpfyzzvuwesismnmgw.supabase.co/functions/v1/admin-api",
+        changeOrigin: true,
+        rewrite: (p) => p.replace(/^\/api\/admin/, ""),
+      },
     },
   },
   plugins: [react()],

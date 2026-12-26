@@ -1,36 +1,84 @@
-import { useEffect, useState } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
-import { Loader2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
+import { Loader2, Download, Pencil, Check, X, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Layout } from '@/components/layout/Layout';
 import { SEO } from '@/components/SEO';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import type { Document, KnowledgeUnit, Quiz, ExamType } from '@/types/database';
+import type { Document, DocumentChunk, KnowledgeUnit, Quiz, ExamType, Question } from '@/types/database';
 import { EXAM_CONFIG } from '@/types/database';
-import { FullScreenLoader } from '@/components/layout/FullScreenLoader';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { GenerationLogPanel, type GenerationLogEntry } from '@/components/quiz/GenerationLogPanel';
+import { EngagingLoader } from '@/components/quiz/EngagingLoader';
+import { QuizShareModal } from '@/components/quiz/QuizShareModal';
 import { trackQuizGenerationStarted, trackQuizGenerated, trackQuizGenerationFailed, trackTiming, trackError } from '@/lib/analytics';
+import { invokeEdgeFunction } from '@/lib/edgeClient';
+import { normalizeError } from '@/lib/errorNormalizer';
+import { notify } from '@/lib/notify';
 
 export default function DocumentDetail() {
   const { id } = useParams<{ id: string }>();
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const { toast } = useToast();
 
   const [document, setDocument] = useState<Document | null>(null);
+  const [chunks, setChunks] = useState<DocumentChunk[]>([]);
+  const [chunkSearch, setChunkSearch] = useState('');
   const [knowledgeUnits, setKnowledgeUnits] = useState<KnowledgeUnit[]>([]);
   const [quizzes, setQuizzes] = useState<Quiz[]>([]);
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [reprocessing, setReprocessing] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const genLogsFocusRef = useRef<HTMLDivElement | null>(null);
 
   // Quiz generation state
   const [preparationType, setPreparationType] = useState<'general' | 'competitive'>('general');
   const [examType, setExamType] = useState<ExamType>('general');
   const [quizMode, setQuizMode] = useState<'exam' | 'practice'>('practice');
   const [timeLimit, setTimeLimit] = useState(15);
+  const [questionCount, setQuestionCount] = useState(10);
+  const [questionTypes, setQuestionTypes] = useState<'mixed' | 'mcq' | 'true_false' | 'fill_blank'>('mixed');
+  const [difficulty, setDifficulty] = useState<'mixed' | 'easy' | 'medium' | 'hard'>('mixed');
+  const [selectedChunkIds, setSelectedChunkIds] = useState<string[]>([]);
+  const [subject, setSubject] = useState('');
+  const [topicFilter, setTopicFilter] = useState('');
+  const [language, setLanguage] = useState('English');
+  const [marks, setMarks] = useState(1);
+  const [negativeMarks, setNegativeMarks] = useState(0);
+  const [additionalInstructions, setAdditionalInstructions] = useState(() => {
+    const navPrompt = (location.state as { customPrompt?: string } | null)?.customPrompt;
+    if (navPrompt) return navPrompt;
+    try {
+      return id ? sessionStorage.getItem(`doc_prompt_${id}`) || '' : '';
+    } catch {
+      return '';
+    }
+  });
+  const [generationNotice, setGenerationNotice] = useState<string | null>(null);
+  const [genLogs, setGenLogs] = useState<GenerationLogEntry[]>([]);
+
+  // Generated quiz preview / inline question editor
+  const [inspectingQuizId, setInspectingQuizId] = useState<string | null>(null);
+  const [inspectedQuestions, setInspectedQuestions] = useState<Question[]>([]);
+  const [loadingQuestions, setLoadingQuestions] = useState(false);
+  const [editingQuestionId, setEditingQuestionId] = useState<string | null>(null);
+  const [editDraft, setEditDraft] = useState<{
+    question_text: string;
+    correct_answer: string;
+    explanation: string;
+    difficulty: 'easy' | 'medium' | 'hard';
+  } | null>(null);
+  const [savingQuestion, setSavingQuestion] = useState(false);
+  const [shareTarget, setShareTarget] = useState<{ id: string; title: string } | null>(null);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -46,7 +94,7 @@ export default function DocumentDetail() {
 
   const fetchDocument = async () => {
     try {
-      const [docRes, kuRes, quizRes] = await Promise.all([
+      const [docRes, kuRes, quizRes, chunksRes] = await Promise.all([
         supabase
           .from('documents')
           .select('*')
@@ -61,11 +109,17 @@ export default function DocumentDetail() {
           .select('*')
           .eq('document_id', id)
           .order('created_at', { ascending: false }),
+        supabase
+          .from('document_chunks')
+          .select('id, document_id, user_id, chunk_index, content, char_count, token_estimate, page_start, page_end, chunker_version, created_at')
+          .eq('document_id', id)
+          .order('chunk_index', { ascending: true }),
       ]);
 
       if (docRes.error) throw docRes.error;
 
       setDocument(docRes.data as Document);
+      if (chunksRes?.data) setChunks(chunksRes.data as DocumentChunk[]);
       if (kuRes.data) {
         setKnowledgeUnits(kuRes.data.map(ku => ({
           ...ku,
@@ -76,12 +130,7 @@ export default function DocumentDetail() {
       }
       if (quizRes.data) setQuizzes(quizRes.data as Quiz[]);
     } catch (error) {
-      console.error('Error fetching document:', error);
-      toast({
-        variant: 'destructive',
-        title: 'Error loading document',
-        description: 'Please try again.',
-      });
+      notify.error('Could not load document', error, 'document', 'DocumentDetail');
     } finally {
       setLoading(false);
     }
@@ -92,151 +141,43 @@ export default function DocumentDetail() {
 
     setReprocessing(true);
     try {
-      const { data: { session } } = await supabase.auth.getSession();
-      const accessToken = session?.access_token;
-      if (!accessToken) {
-        throw new Error('Not authenticated');
+      const fnName = chunks.length > 0 ? 'analyse-document' : 'process-document';
+      try {
+        await invokeEdgeFunction(fnName, { documentId: document.id }, { hint: 'document' });
+        notify.success('Analysis complete', 'Key concepts and summary have been updated.');
+      } catch (err) {
+        notify.error('Could not analyze document', err, 'document', 'DocumentDetail');
       }
 
-      const { error } = await supabase.functions.invoke('process-document', {
-        body: { documentId: document.id },
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
-      });
-
-      if (error) {
-        // Edge function returned 500 (AI not configured or bug in deployed version).
-        // Fallback: insert placeholder knowledge unit directly so the document becomes usable.
-        console.warn('process-document failed, using frontend fallback:', error);
-
-        // Insert a placeholder knowledge unit so generate-quiz can run
-        const { error: kuError } = await supabase.from('knowledge_units').insert({
-          document_id: document.id,
-          topic: document.filename.replace(/\.pdf$/i, ''),
-          concepts: ['Key Concept 1', 'Key Concept 2', 'Key Concept 3'],
-          definitions: [
-            { term: 'Term 1', definition: 'Definition of the first key term from the document' },
-            { term: 'Term 2', definition: 'Definition of the second key term from the document' },
-          ],
-          facts: [
-            'Important fact from the document',
-            'Another significant piece of information',
-            'Third notable fact from the content',
-          ],
-          difficulty: 'medium',
-        });
-
-        // Mark document as ready regardless
-        await supabase
-          .from('documents')
-          .update({ status: 'ready' })
-          .eq('id', document.id);
-
-        if (kuError) {
-          console.error('Knowledge unit insert error:', kuError);
-        }
-
-        toast({
-          title: 'Document ready',
-          description: 'Document processed with basic knowledge units. You can now generate a quiz.',
-        });
-      } else {
-        toast({
-          title: 'Processing started',
-          description: 'Your document is being analyzed.',
-        });
-      }
-
-      setTimeout(fetchDocument, 2000);
+      await fetchDocument();
     } catch (error) {
-      console.error('Reprocess error:', error);
-      toast({
-        variant: 'destructive',
-        title: 'Processing failed',
-        description: 'Please try again later.',
-      });
+      notify.error('Processing failed', error, 'document', 'DocumentDetail');
     } finally {
       setReprocessing(false);
     }
   };
 
-
-  // Frontend fallback: generate quiz directly from knowledge units (no edge function needed)
-  const generateQuizFromKnowledgeUnits = async (finalExamType: string): Promise<string | null> => {
-    if (!document || !user) return null;
-
-    const questions: { type: string; question: string; options?: string[]; correct_answer: string; explanation: string; difficulty: string; ku_id: string }[] = [];
-
-    for (const ku of knowledgeUnits) {
-      const allConcepts = knowledgeUnits.flatMap(k => k.concepts || []);
-
-      // Fill-blank from definitions
-      for (const def of (ku.definitions || []).slice(0, 2)) {
-        if (questions.length >= 10) break;
-        questions.push({ type: 'fill_blank', question: `What is "${def.term}"?`, correct_answer: def.definition, explanation: `${def.term}: ${def.definition}`, difficulty: ku.difficulty || 'medium', ku_id: ku.id });
-      }
-
-      // MCQ from concepts
-      for (const concept of (ku.concepts || []).slice(0, 2)) {
-        if (questions.length >= 10) break;
-        const distractors = allConcepts.filter(c => c !== concept).slice(0, 3);
-        if (distractors.length < 3) continue;
-        const opts = [concept, ...distractors].sort(() => Math.random() - 0.5);
-        questions.push({ type: 'mcq', question: `Which is a key concept in "${ku.topic}"?`, options: opts, correct_answer: concept, explanation: `"${concept}" is a core concept of ${ku.topic}.`, difficulty: ku.difficulty || 'medium', ku_id: ku.id });
-      }
-
-      // True/false from facts
-      for (const fact of (ku.facts || []).slice(0, 1)) {
-        if (questions.length >= 10) break;
-        questions.push({ type: 'true_false', question: fact, options: ['True', 'False'], correct_answer: 'True', explanation: `Fact: ${fact}`, difficulty: 'easy', ku_id: ku.id });
-      }
+  const handleDeleteDocument = async () => {
+    if (!document) return;
+    if (!window.confirm(`Delete "${document.title || document.filename}" and all its extracted chunks?`)) return;
+    setDeleting(true);
+    try {
+      const { error } = await supabase.from('documents').delete().eq('id', document.id);
+      if (error) throw error;
+      notify.success('Document deleted');
+      navigate('/dashboard');
+    } catch (err) {
+      notify.error('Could not delete document', err, 'document', 'DocumentDetail');
+      setDeleting(false);
     }
-
-    if (questions.length === 0) return null;
-
-    // Create quiz record
-    const { data: quiz, error: quizErr } = await supabase.from('quizzes').insert({
-      user_id: user.id,
-      document_id: document.id,
-      title: `Quiz: ${document.filename}`,
-      question_count: questions.length,
-      mode: quizMode,
-      time_limit_minutes: quizMode === 'exam' ? timeLimit : null,
-      exam_type: finalExamType as ExamType,
-    }).select().single();
-
-    if (quizErr || !quiz) { console.error('Quiz insert error:', quizErr); return null; }
-
-    // Insert questions and link them
-    let order = 0;
-    for (const q of questions) {
-      const { data: qRow, error: qErr } = await supabase.from('questions').insert({
-        knowledge_unit_id: q.ku_id,
-        question_type: q.type as 'mcq' | 'true_false' | 'fill_blank',
-        question_text: q.question,
-        options: q.options || null,
-        correct_answer: q.correct_answer,
-        explanation: q.explanation,
-        difficulty: q.difficulty as 'easy' | 'medium' | 'hard',
-      }).select().single();
-
-      if (qErr || !qRow) { console.error('Question insert error:', qErr); continue; }
-
-      await supabase.from('quiz_questions').insert({ quiz_id: quiz.id, question_id: qRow.id, order_index: order++ });
-    }
-
-    // Update question count
-    await supabase.from('quizzes').update({ question_count: order }).eq('id', quiz.id);
-    return quiz.id;
   };
 
   const handleGenerateQuiz = async () => {
-    if (!document || knowledgeUnits.length === 0) {
+    if (!document || (knowledgeUnits.length === 0 && chunks.length === 0)) {
       toast({
         variant: 'destructive',
         title: 'Cannot generate quiz',
-        description: 'Document needs to be processed first.',
+        description: 'Document has no extracted text or knowledge units yet.',
       });
       return;
     }
@@ -245,69 +186,111 @@ export default function DocumentDetail() {
 
     setGenerating(true);
     setIsSuccess(false);
-    
-    trackQuizGenerationStarted(document.filename);
+    setGenLogs([]);
+    setTimeout(() => {
+      genLogsFocusRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 80);
+
+    const appendLog = (level: GenerationLogEntry['level'], message: string) => {
+      const now = new Date();
+      const time = `${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+      setGenLogs((prev) => [...prev, { id: `${Date.now()}-${Math.random()}`, time, level, message }]);
+    };
+
+    trackQuizGenerationStarted(document.title || document.filename);
     const startTime = performance.now();
 
+    appendLog('info', `Preparing "${document.title || document.filename}" (${selectedChunkIds.length > 0 ? `${selectedChunkIds.length} selected chunks` : `${chunks.length} chunks`})...`);
+    appendLog('info', `Settings: ${questionCount} ${questionTypes} questions · ${difficulty} difficulty · ${language} · ${quizMode} mode.`);
+    if (additionalInstructions.trim()) {
+      appendLog('info', `Custom prompt: "${additionalInstructions.trim().slice(0, 90)}${additionalInstructions.trim().length > 90 ? '...' : ''}"`);
+    }
+
+    const t1 = setTimeout(() => appendLog('info', 'Analyzing key concepts and building questions...'), 900);
+    const t2 = setTimeout(() => appendLog('info', 'Reviewing answer choices and checking duplicates...'), 2800);
+    const t3 = setTimeout(() => appendLog('info', 'Still working — finalizing your question bank...'), 5500);
+
     try {
-      const { data: { session } } = await supabase.auth.getSession();
-      const accessToken = session?.access_token;
-
-      let quizId: string | null = null;
-
-      const { data, error } = await supabase.functions.invoke('generate-quiz', {
-        body: {
+      setGenerationNotice('Preparing your study material and crafting questions...');
+      const data = await invokeEdgeFunction<{
+        quizId?: string;
+        questionCount?: number;
+        partial?: boolean;
+        skippedCount?: number;
+        fallbackMeta?: { fallbackUsed?: boolean };
+      }>(
+        'generate-quiz',
+        {
           documentId: document.id,
-          title: `Quiz: ${document.filename}`,
-          questionCount: 10,
+          title: `Quiz: ${document.title || document.filename}`,
+          questionCount,
+          questionTypes,
+          difficulty,
+          selectedChunkIds: selectedChunkIds.length > 0 ? selectedChunkIds : undefined,
+          subject: subject.trim() || undefined,
+          topic: topicFilter.trim() || undefined,
+          language,
+          marks,
+          negativeMarks,
+          additionalInstructions: additionalInstructions.trim() || undefined,
           mode: quizMode,
           timeLimitMinutes: quizMode === 'exam' ? timeLimit : null,
           examType: finalExamType,
         },
-        headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined,
+        { hint: 'generation' }
+      ).catch((err) => {
+        const cleanMsg = normalizeError(err, 'generation').userMessage;
+        appendLog('error', cleanMsg);
+        trackError('quiz_generation_edge_failed', window.location.pathname, 'quiz_generation', err);
+        throw err;
       });
 
-      if (error || data?.error) {
-        // Edge function failed — fall back to client-side generation
-        console.warn('Edge function failed, using frontend fallback. Error:', error || data?.error);
-        
-        // Track fallback invocation or partial failure
-        if (error || data?.error) {
-          trackError('quiz_generation_edge_failed', window.location.pathname, 'quiz_generation', error || data?.error);
-        }
+      clearTimeout(t1);
+      clearTimeout(t2);
+      clearTimeout(t3);
 
-        quizId = await generateQuizFromKnowledgeUnits(finalExamType);
-        if (!quizId) throw new Error('Failed to generate quiz questions from document knowledge.');
+      const quizId: string | null = data?.quizId || null;
+      const fallbackUsed = Boolean(data?.fallbackMeta?.fallbackUsed);
+      const savedCount = data?.questionCount ?? questionCount;
+      const partialNote = data?.partial
+        ? ` Saved ${savedCount} of ${questionCount} requested questions.`
+        : '';
+
+      if (fallbackUsed) {
+        appendLog('info', 'Processing took a little longer, but your quiz is complete.');
+        setGenerationNotice(`Your quiz is ready.${partialNote}`);
+      } else if (data?.partial) {
+        setGenerationNotice(`Partial generation completed:${partialNote}`);
       } else {
-        quizId = data?.quizId || null;
+        setGenerationNotice(null);
       }
 
+      appendLog('success', `Prepared ${savedCount} questions. Opening your quiz...`);
+
       const examLabel = finalExamType !== 'general' ? ` (${EXAM_CONFIG[finalExamType].name})` : '';
-      toast({
-        title: 'Quiz generated',
-        description: `Your ${quizMode === 'exam' ? 'timed exam' : 'practice quiz'}${examLabel} is ready.`,
-      });
+      notify.success(
+        'Quiz generated',
+        `Your ${quizMode === 'exam' ? 'timed exam' : 'practice quiz'}${examLabel} (${savedCount} questions) is ready.`
+      );
 
       if (quizId) {
         trackQuizGenerated(quizId);
         const duration = performance.now() - startTime;
         trackTiming('Quiz Generation Time', duration, 'quiz_generation');
         setIsSuccess(true);
-        setTimeout(() => { navigate(`/quiz/${quizId}`); }, 800);
+        setTimeout(() => { navigate(`/quiz/${quizId}`); }, 750);
       } else {
         trackQuizGenerationFailed('No quiz ID returned');
         setGenerating(false);
         fetchDocument();
       }
     } catch (error) {
-      console.error('Generate quiz error:', error);
-      trackQuizGenerationFailed(error instanceof Error ? error.message : 'Unknown error');
+      clearTimeout(t1);
+      clearTimeout(t2);
+      clearTimeout(t3);
+      trackQuizGenerationFailed(normalizeError(error, 'generation').safeCode);
       trackError('quiz_generation_failed', window.location.pathname, 'quiz_generation', error);
-      toast({
-        variant: 'destructive',
-        title: 'Quiz generation failed',
-        description: error instanceof Error ? error.message : 'Please try again later.',
-      });
+      notify.error('Could not generate quiz', error, 'generation', 'DocumentDetail');
       setGenerating(false);
     }
   };
@@ -349,42 +332,63 @@ export default function DocumentDetail() {
         description="View processed document details and generate custom quizzes."
         robots="noindex, nofollow"
       />
-      <FullScreenLoader isGenerating={generating} isSuccess={isSuccess} mode="pdf" />
-      <div className="container mx-auto px-4 py-12 max-w-4xl">
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
         {/* Header */}
         <div className="mb-8">
           <Link to="/dashboard" className="text-sm text-muted-foreground hover:text-foreground mb-4 inline-block">
             ← Back to Dashboard
           </Link>
 
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <h1 className="text-2xl font-semibold text-foreground">
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+            <div className="min-w-0">
+              <h1 className="text-xl sm:text-2xl font-semibold text-foreground break-words">
                 {document.filename}
               </h1>
-              <p className="mt-1 text-muted-foreground">
+              <p className="mt-1 text-sm text-muted-foreground">
                 Uploaded {new Date(document.created_at).toLocaleDateString()}
                 {document.page_count && ` · ${document.page_count} pages`}
               </p>
             </div>
 
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleReprocess}
-              disabled={reprocessing}
-            >
-              {reprocessing ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                'Reprocess'
-              )}
-            </Button>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleReprocess}
+                disabled={reprocessing}
+              >
+                {reprocessing ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  'Re-analyse'
+                )}
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleDeleteDocument}
+                disabled={deleting}
+                className="text-destructive hover:text-destructive"
+              >
+                {deleting ? 'Deleting...' : 'Delete'}
+              </Button>
+            </div>
           </div>
         </div>
 
+        {/* Engaging Loader when analysing document */}
+        {(reprocessing || document.status === 'processing') && (
+          <div className="mb-8">
+            <EngagingLoader
+              mode="doc"
+              title="Analyzing your document..."
+              subtitle="Extracting key concepts, definitions, and structured knowledge units."
+            />
+          </div>
+        )}
+
         {/* Status Banner */}
-        {document.status !== 'ready' && (
+        {document.status === 'failed' && (
           <div className={`p-4 rounded-lg mb-8 ${document.status === 'processing' ? 'bg-warning/10 border border-warning/20' :
             document.status === 'failed' ? 'bg-destructive/10 border border-destructive/20' :
               'bg-muted'
@@ -539,6 +543,7 @@ export default function DocumentDetail() {
                 {[10, 15, 20, 30, 45, 60].map((mins) => (
                   <button
                     key={mins}
+                    type="button"
                     onClick={() => setTimeLimit(mins)}
                     className={`px-4 py-2 rounded text-sm transition-colors ${timeLimit === mins
                       ? 'bg-foreground text-background'
@@ -552,9 +557,200 @@ export default function DocumentDetail() {
             </div>
           )}
 
+          {/* Generation Parameters Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6 p-4 rounded-xl border bg-card">
+            <div className="space-y-1.5">
+              <Label htmlFor="gen-count">Number of Questions</Label>
+              <select
+                id="gen-count"
+                value={questionCount}
+                onChange={(e) => setQuestionCount(Number(e.target.value))}
+                className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm"
+              >
+                {[5, 10, 15, 20, 25, 30].map((n) => (
+                  <option key={n} value={n}>{n} questions</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="gen-types">Question Type</Label>
+              <select
+                id="gen-types"
+                value={questionTypes}
+                onChange={(e) => setQuestionTypes(e.target.value as typeof questionTypes)}
+                className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm"
+              >
+                <option value="mixed">Mixed (MCQ, True/False, Fill-in)</option>
+                <option value="mcq">Multiple Choice (MCQ Only)</option>
+                <option value="true_false">True / False Only</option>
+                <option value="fill_blank">Fill in the Blank Only</option>
+              </select>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="gen-difficulty">Difficulty</Label>
+              <select
+                id="gen-difficulty"
+                value={difficulty}
+                onChange={(e) => setDifficulty(e.target.value as typeof difficulty)}
+                className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm"
+              >
+                <option value="mixed">Mixed</option>
+                <option value="easy">Easy</option>
+                <option value="medium">Medium</option>
+                <option value="hard">Hard</option>
+              </select>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="gen-subject">Subject (Optional)</Label>
+              <Input
+                id="gen-subject"
+                placeholder="e.g., Computer Networks"
+                value={subject}
+                onChange={(e) => setSubject(e.target.value)}
+                className="h-9"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="gen-topic">Focus Topic (Optional)</Label>
+              <Input
+                id="gen-topic"
+                placeholder="e.g., TCP Congestion Control"
+                value={topicFilter}
+                onChange={(e) => setTopicFilter(e.target.value)}
+                className="h-9"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="gen-language">Language</Label>
+              <select
+                id="gen-language"
+                value={language}
+                onChange={(e) => setLanguage(e.target.value)}
+                className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm"
+              >
+                <option value="English">English</option>
+                <option value="Hindi">Hindi</option>
+                <option value="Spanish">Spanish</option>
+                <option value="French">French</option>
+                <option value="German">German</option>
+              </select>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="gen-marks">Marks per Question</Label>
+              <Input
+                id="gen-marks"
+                type="number"
+                min={0.5}
+                max={20}
+                step={0.5}
+                value={marks}
+                onChange={(e) => setMarks(Math.max(0.5, Number(e.target.value) || 1))}
+                className="h-9"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="gen-neg-marks">Negative Marks</Label>
+              <Input
+                id="gen-neg-marks"
+                type="number"
+                min={0}
+                max={10}
+                step={0.25}
+                value={negativeMarks}
+                onChange={(e) => setNegativeMarks(Math.max(0, Number(e.target.value) || 0))}
+                className="h-9"
+              />
+            </div>
+
+            <div className="space-y-1.5 sm:col-span-2 lg:col-span-3">
+              <Label htmlFor="gen-instructions">Additional Instructions (Optional)</Label>
+              <Textarea
+                id="gen-instructions"
+                rows={2}
+                placeholder="e.g., Focus on numerical problems and edge-case conceptual traps..."
+                value={additionalInstructions}
+                onChange={(e) => setAdditionalInstructions(e.target.value)}
+              />
+            </div>
+
+            {chunks.length > 1 && (
+              <div className="space-y-2 sm:col-span-2 lg:col-span-3 border-t pt-3">
+                <div className="flex items-center justify-between">
+                  <Label>Sections / Chunks ({selectedChunkIds.length === 0 ? 'Full Document' : `${selectedChunkIds.length} selected`})</Label>
+                  {selectedChunkIds.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setSelectedChunkIds([])}
+                      className="text-xs text-primary hover:underline"
+                    >
+                      Reset to Full Document
+                    </button>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto">
+                  {chunks.map((c) => {
+                    const active = selectedChunkIds.includes(c.id);
+                    return (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={() =>
+                          setSelectedChunkIds((prev) =>
+                            prev.includes(c.id) ? prev.filter((x) => x !== c.id) : [...prev, c.id]
+                          )
+                        }
+                        className={`text-xs px-2.5 py-1 rounded border transition-colors ${
+                          active
+                            ? 'bg-primary text-primary-foreground border-primary'
+                            : 'bg-background text-muted-foreground hover:text-foreground'
+                        }`}
+                      >
+                        Chunk {c.chunk_index + 1}{c.page_start ? ` (p.${c.page_start})` : ''}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {generationNotice && (
+            <div className="mb-4 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-300">
+              {generationNotice}
+            </div>
+          )}
+
+          {generating && !isSuccess && (
+            <div className="mb-5">
+              <EngagingLoader
+                mode="quiz"
+                title="Creating your quiz..."
+                subtitle="Generating and validating questions from your study material."
+              />
+            </div>
+          )}
+
+          {genLogs.length > 0 && (
+            <div ref={genLogsFocusRef} className="mb-5 scroll-mt-16">
+              <GenerationLogPanel
+                logs={genLogs}
+                isRunning={generating && !isSuccess}
+                isComplete={isSuccess}
+                hasError={!generating && !isSuccess && genLogs.some((l) => l.level === 'error')}
+              />
+            </div>
+          )}
+
           <Button
             onClick={handleGenerateQuiz}
-            disabled={generating || knowledgeUnits.length === 0 || (preparationType === 'competitive' && examType === 'general')}
+            disabled={generating || (knowledgeUnits.length === 0 && chunks.length === 0) || (preparationType === 'competitive' && examType === 'general')}
             className="w-full sm:w-auto"
           >
             {generating ? (
@@ -571,18 +767,35 @@ export default function DocumentDetail() {
         {/* Divider */}
         <div className="border-t mb-8" />
 
-        {/* Extracted Knowledge */}
-        <div className="mb-12">
-          <h2 className="font-semibold text-foreground mb-4">
-            Extracted Knowledge ({knowledgeUnits.length})
-          </h2>
+        {document.summary && (
+          <div className="mb-8 rounded-xl border bg-muted/30 p-4">
+            <h2 className="text-sm font-semibold text-foreground mb-1">Executive Summary</h2>
+            <p className="text-sm text-muted-foreground leading-relaxed">{document.summary}</p>
+          </div>
+        )}
 
+        <Tabs defaultValue="knowledge" className="mb-12">
+          <TabsList className="mb-4 w-full sm:w-auto grid grid-cols-3 sm:inline-flex h-auto">
+            <TabsTrigger value="knowledge" className="text-xs sm:text-sm px-2 sm:px-3 py-2 truncate">
+              Knowledge ({knowledgeUnits.length})
+            </TabsTrigger>
+            <TabsTrigger value="chunks" className="text-xs sm:text-sm px-2 sm:px-3 py-2 truncate">
+              Chunks ({chunks.length})
+            </TabsTrigger>
+            <TabsTrigger value="quizzes" className="text-xs sm:text-sm px-2 sm:px-3 py-2 truncate">
+              Quizzes ({quizzes.length})
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="knowledge">
           {knowledgeUnits.length === 0 ? (
             <div className="text-center py-12 border rounded-lg">
               <p className="text-muted-foreground">
                 {document.status === 'processing'
-                  ? 'Processing your document...'
-                  : 'No knowledge extracted yet. Try reprocessing.'}
+                  ? 'Analysing your document...'
+                  : chunks.length > 0
+                    ? 'No knowledge units extracted yet. Click Re-analyse or generate a quiz directly from your stored text chunks.'
+                    : 'No knowledge extracted yet. Try re-analysing.'}
               </p>
             </div>
           ) : (
@@ -631,51 +844,258 @@ export default function DocumentDetail() {
               ))}
             </div>
           )}
-        </div>
+          </TabsContent>
 
-        {/* Previous Quizzes */}
-        {quizzes.length > 0 && (
-          <>
-            <div className="border-t mb-8" />
-            <div>
-              <h2 className="font-semibold text-foreground mb-4">
-                Previous Quizzes ({quizzes.length})
-              </h2>
-              <div className="divide-y border rounded-lg">
-                {quizzes.map((quiz) => (
-                  <Link
-                    key={quiz.id}
-                    to={`/quiz/${quiz.id}`}
-                    className="flex items-center justify-between p-4 hover:bg-muted/50 transition-colors"
-                  >
-                    <div>
-                      <div className="font-medium text-foreground">
-                        {quiz.title}
+          <TabsContent value="chunks">
+            <div className="mb-4">
+              <Input
+                placeholder="Search extracted text chunks..."
+                value={chunkSearch}
+                onChange={(e) => setChunkSearch(e.target.value)}
+              />
+            </div>
+            {chunks.length === 0 ? (
+              <div className="text-center py-12 border rounded-lg text-muted-foreground">
+                No text chunks stored for this legacy document.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {chunks
+                  .filter((c) => !chunkSearch.trim() || c.content.toLowerCase().includes(chunkSearch.toLowerCase()))
+                  .map((c) => (
+                    <div key={c.id} className="border rounded-lg p-4 bg-card">
+                      <div className="flex items-center justify-between text-xs text-muted-foreground mb-2">
+                        <span>Chunk #{c.chunk_index + 1}{c.page_start ? ` · Page ${c.page_start}${c.page_end && c.page_end !== c.page_start ? `-${c.page_end}` : ''}` : ''}</span>
+                        <span>{c.char_count} chars (~{c.token_estimate} tokens)</span>
                       </div>
-                      <div className="text-sm text-muted-foreground">
-                        {quiz.question_count} questions
-                        {quiz.exam_type && quiz.exam_type !== 'general' && (
-                          <span className="ml-2">· {EXAM_CONFIG[quiz.exam_type]?.name || quiz.exam_type}</span>
-                        )}
-                      </div>
+                      <p className="text-sm text-foreground whitespace-pre-wrap leading-relaxed">{c.content}</p>
                     </div>
-                    <div className="text-right">
-                      <div className="text-xs text-muted-foreground">
-                        {quiz.mode === 'exam' ? 'Timed' : 'Practice'}
+                  ))}
+              </div>
+            )}
+          </TabsContent>
+
+          <TabsContent value="quizzes">
+            {quizzes.length === 0 ? (
+              <div className="text-center py-12 border rounded-lg text-muted-foreground">
+                No quizzes generated from this document yet.
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <div className="divide-y border rounded-lg">
+                  {quizzes.map((quiz) => (
+                    <div key={quiz.id} className="p-4 space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <Link to={`/quiz/${quiz.id}`} className="hover:underline">
+                          <div className="font-medium text-foreground">{quiz.title}</div>
+                          <div className="text-sm text-muted-foreground">
+                            {quiz.question_count} questions · {quiz.mode === 'exam' ? `Timed (${quiz.time_limit_minutes || 15}m)` : 'Practice'}
+                            {quiz.exam_type && quiz.exam_type !== 'general' && (
+                              <span className="ml-2">· {EXAM_CONFIG[quiz.exam_type]?.name || quiz.exam_type}</span>
+                            )}
+                          </div>
+                        </Link>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            onClick={() => setShareTarget({ id: quiz.id, title: quiz.title })}
+                            className="gap-1.5"
+                          >
+                            <Share2 className="h-3.5 w-3.5" />
+                            Share
+                          </Button>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            onClick={async () => {
+                              if (inspectingQuizId === quiz.id) {
+                                setInspectingQuizId(null);
+                                return;
+                              }
+                              setInspectingQuizId(quiz.id);
+                              setLoadingQuestions(true);
+                              const { data } = await supabase
+                                .from('quiz_questions')
+                                .select('order_index, question:questions(*)')
+                                .eq('quiz_id', quiz.id)
+                                .order('order_index', { ascending: true });
+                              const list = (data || [])
+                                .map((r) => (Array.isArray(r.question) ? r.question[0] : r.question))
+                                .filter(Boolean) as unknown as Question[];
+                              setInspectedQuestions(list);
+                              setLoadingQuestions(false);
+                            }}
+                          >
+                            {inspectingQuizId === quiz.id ? 'Hide Questions' : 'Preview & Edit'}
+                          </Button>
+                          <Link to={`/quiz/${quiz.id}`}>
+                            <Button size="sm">Open Quiz</Button>
+                          </Link>
+                        </div>
                       </div>
-                      {quiz.time_limit_minutes && (
-                        <span className="text-xs text-muted-foreground">
-                          {quiz.time_limit_minutes} min
-                        </span>
+
+                      {inspectingQuizId === quiz.id && (
+                        <div className="border-t pt-4 space-y-3">
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-medium text-muted-foreground">
+                              {loadingQuestions ? 'Loading questions...' : `${inspectedQuestions.length} questions loaded`}
+                            </span>
+                            {inspectedQuestions.length > 0 && (
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="ghost"
+                                className="gap-1.5 text-xs"
+                                onClick={() => {
+                                  const blob = new Blob([JSON.stringify(inspectedQuestions, null, 2)], { type: 'application/json' });
+                                  const url = URL.createObjectURL(blob);
+                                  const a = window.document.createElement('a');
+                                  a.href = url;
+                                  a.download = `${quiz.title.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.json`;
+                                  a.click();
+                                  URL.revokeObjectURL(url);
+                                }}
+                              >
+                                <Download className="h-3.5 w-3.5" />
+                                Export JSON
+                              </Button>
+                            )}
+                          </div>
+
+                          {inspectedQuestions.map((q, idx) => {
+                            const isEditing = editingQuestionId === q.id && editDraft;
+                            return (
+                              <div key={q.id} className="rounded-lg border p-3 bg-muted/20 space-y-2">
+                                {isEditing ? (
+                                  <div className="space-y-2">
+                                    <Input
+                                      value={editDraft.question_text}
+                                      onChange={(e) => setEditDraft({ ...editDraft, question_text: e.target.value })}
+                                      placeholder="Question text"
+                                    />
+                                    <Input
+                                      value={editDraft.correct_answer}
+                                      onChange={(e) => setEditDraft({ ...editDraft, correct_answer: e.target.value })}
+                                      placeholder="Correct answer"
+                                    />
+                                    <Textarea
+                                      rows={2}
+                                      value={editDraft.explanation}
+                                      onChange={(e) => setEditDraft({ ...editDraft, explanation: e.target.value })}
+                                      placeholder="Explanation"
+                                    />
+                                    <div className="flex items-center justify-between">
+                                      <select
+                                        value={editDraft.difficulty}
+                                        onChange={(e) => setEditDraft({ ...editDraft, difficulty: e.target.value as 'easy' | 'medium' | 'hard' })}
+                                        className="h-8 rounded border bg-background px-2 text-xs"
+                                      >
+                                        <option value="easy">easy</option>
+                                        <option value="medium">medium</option>
+                                        <option value="hard">hard</option>
+                                      </select>
+                                      <div className="flex gap-2">
+                                        <Button
+                                          type="button"
+                                          size="sm"
+                                          variant="ghost"
+                                          onClick={() => {
+                                            setEditingQuestionId(null);
+                                            setEditDraft(null);
+                                          }}
+                                        >
+                                          <X className="h-3.5 w-3.5 mr-1" /> Cancel
+                                        </Button>
+                                        <Button
+                                          type="button"
+                                          size="sm"
+                                          disabled={savingQuestion}
+                                          onClick={async () => {
+                                            setSavingQuestion(true);
+                                            const { error } = await supabase
+                                              .from('questions')
+                                              .update({
+                                                question_text: editDraft.question_text,
+                                                correct_answer: editDraft.correct_answer,
+                                                explanation: editDraft.explanation,
+                                                difficulty: editDraft.difficulty,
+                                              })
+                                              .eq('id', q.id);
+                                            setSavingQuestion(false);
+                                            if (error) {
+                                              notify.error('Could not update question', error, 'quiz', 'DocumentDetail');
+                                              return;
+                                            }
+                                            setInspectedQuestions((prev) =>
+                                              prev.map((item) => (item.id === q.id ? { ...item, ...editDraft } : item))
+                                            );
+                                            setEditingQuestionId(null);
+                                            setEditDraft(null);
+                                            notify.success('Question updated');
+                                          }}
+                                        >
+                                          <Check className="h-3.5 w-3.5 mr-1" /> Save
+                                        </Button>
+                                      </div>
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <>
+                                    <div className="flex items-start justify-between gap-2">
+                                      <div className="text-sm font-medium text-foreground">
+                                        {idx + 1}. {q.question_text}
+                                      </div>
+                                      <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="ghost"
+                                        className="h-7 px-2"
+                                        onClick={() => {
+                                          setEditingQuestionId(q.id);
+                                          setEditDraft({
+                                            question_text: q.question_text,
+                                            correct_answer: q.correct_answer,
+                                            explanation: q.explanation || '',
+                                            difficulty: q.difficulty,
+                                          });
+                                        }}
+                                      >
+                                        <Pencil className="h-3.5 w-3.5" />
+                                      </Button>
+                                    </div>
+                                    <div className="text-xs text-muted-foreground">
+                                      <span className="uppercase">{q.question_type}</span> · {q.difficulty} · Answer:{' '}
+                                      <span className="text-foreground font-medium">{q.correct_answer}</span>
+                                    </div>
+                                    {q.explanation && (
+                                      <div className="text-xs text-muted-foreground">{q.explanation}</div>
+                                    )}
+                                  </>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
                       )}
                     </div>
-                  </Link>
-                ))}
+                  ))}
+                </div>
               </div>
-            </div>
-          </>
-        )}
+            )}
+          </TabsContent>
+        </Tabs>
       </div>
+      <QuizShareModal
+        quizId={shareTarget?.id ?? null}
+        quizTitle={shareTarget?.title ?? ''}
+        open={Boolean(shareTarget)}
+        onOpenChange={(open) => {
+          if (!open) setShareTarget(null);
+        }}
+      />
     </Layout >
   );
 }

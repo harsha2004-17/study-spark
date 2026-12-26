@@ -35,7 +35,7 @@ export interface LandingPageData {
 }
 
 export const landingPagesRegistry: Record<string, LandingPageData> = {
-  ...(landingPagesJson.manualPages as Record<string, any>)
+  ...(landingPagesJson.manualPages as unknown as Record<string, LandingPageData>)
 };
 
 const remainingLandingPagesSlugs = landingPagesJson.remainingSlugs;

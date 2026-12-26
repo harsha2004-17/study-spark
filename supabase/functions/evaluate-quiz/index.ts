@@ -1,27 +1,7 @@
 // @ts-nocheck — Supabase Edge Function (runs on Deno, not Node/browser)
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-
-const allowedOrigins = new Set([
-  "https://quizforge.in",
-  "http://localhost:5173",
-  "http://localhost:4173",
-  "http://localhost:8080",
-]);
-
-function buildCorsHeaders(req: Request) {
-  const origin = req.headers.get("Origin") || "";
-  const allowOrigin = allowedOrigins.has(origin) ? origin : "*";
-
-  return {
-    "Access-Control-Allow-Origin": allowOrigin,
-    "Vary": "Origin",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Access-Control-Allow-Headers":
-      "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-    "Access-Control-Max-Age": "86400",
-  };
-}
+import { buildCorsHeaders } from "../_shared/cors.ts";
 
 interface Question {
   id: string;
@@ -169,7 +149,7 @@ serve(async (req: Request) => {
     }
 
     const total = questions.length;
-    const percentage = Math.round((score / total) * 100);
+    const percentage = total > 0 ? Math.round((score / total) * 100) : 0;
 
     // Generate feedback
     const weakTopics: string[] = [];

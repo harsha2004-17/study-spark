@@ -5,10 +5,14 @@ import { Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Logo } from '@/components/layout/Logo';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
-import { supabase } from '@/integrations/supabase/client';
+import { supabase, getSupabaseConfigError } from '@/integrations/supabase/client';
 import { trackGoogleLogin, trackLogin, trackSignup, trackError } from '@/lib/analytics';
+import { normalizeError } from '@/lib/errorNormalizer';
+import { notify } from '@/lib/notify';
+import { logger } from '@/lib/logger';
 import { SEO } from '@/components/SEO';
 
 const authSchema = z.object({
@@ -16,9 +20,29 @@ const authSchema = z.object({
   password: z.string().min(6, 'Password must be at least 6 characters'),
 });
 
+const SAFE_AUTH_PREFIXES = [
+  '/dashboard',
+  '/upload',
+  '/quizzes',
+  '/topic-practice',
+  '/review',
+  '/analytics',
+  '/settings',
+  '/share/',
+  '/quiz/',
+  '/document/',
+];
+
+function resolveSafeNext(rawNext: string | null): string {
+  if (!rawNext) return '/dashboard';
+  return SAFE_AUTH_PREFIXES.some((prefix) => rawNext.startsWith(prefix)) ? rawNext : '/dashboard';
+}
+
 export default function Auth() {
   const [searchParams] = useSearchParams();
+  const nextDestination = resolveSafeNext(searchParams.get('next'));
   const [isSignUp, setIsSignUp] = useState(searchParams.get('mode') === 'signup');
+  const [isForgotPassword, setIsForgotPassword] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -30,34 +54,63 @@ export default function Auth() {
   const { toast } = useToast();
 
   const handleGoogleLogin = async () => {
+    const configError = getSupabaseConfigError();
+    if (configError) {
+      logger.error('auth', 'configuration', configError);
+      notify.error('Sign in unavailable', 'Sign in is temporarily unavailable. Please try again later.', 'auth', 'Auth');
+      return;
+    }
     trackGoogleLogin();
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: window.location.origin + "/dashboard",
+        redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextDestination)}`,
       },
     });
 
     if (error) {
-      console.error("Google login error:", error.message);
       trackError('auth_failure', window.location.pathname, 'google_login', error);
-      toast({
-        variant: 'destructive',
-        title: 'Google login failed',
-        description: error.message,
-      });
+      notify.error('Google sign in failed', error, 'auth', 'Auth');
     }
   };
 
   useEffect(() => {
     if (user) {
-      navigate('/dashboard');
+      navigate(nextDestination, { replace: true });
     }
-  }, [user, navigate]);
+  }, [user, navigate, nextDestination]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrors({});
+
+    if (isForgotPassword) {
+      const emailCheck = z.string().email('Please enter a valid email address').safeParse(email);
+      if (!emailCheck.success) {
+        setErrors({ email: emailCheck.error.errors[0]?.message });
+        return;
+      }
+      const configError = getSupabaseConfigError();
+      if (configError) {
+        logger.error('auth', 'configuration', configError);
+        notify.error('Service unavailable', 'Password reset is temporarily unavailable. Please try again later.', 'auth', 'Auth');
+        return;
+      }
+      setLoading(true);
+      try {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: `${window.location.origin}/auth/callback?next=/settings`,
+        });
+        if (error) throw error;
+        notify.success('Reset link sent', 'Check your inbox for a password reset link.');
+        setIsForgotPassword(false);
+      } catch (err) {
+        notify.error('Could not send reset link', err, 'auth', 'Auth');
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
 
     const result = authSchema.safeParse({ email, password });
     if (!result.success) {
@@ -79,14 +132,21 @@ export default function Auth() {
 
       if (error) {
         trackError('auth_failure', window.location.pathname, isSignUp ? 'sign_up' : 'login', error);
-        toast({
-          variant: 'destructive',
-          title: isSignUp ? 'Sign up failed' : 'Sign in failed',
-          description: error.message,
-        });
+        notify.error(isSignUp ? 'Sign up failed' : 'Sign in failed', error, 'auth', 'Auth');
       } else {
         if (isSignUp) {
           trackSignup('email');
+          const shareMatch = nextDestination.match(/^\/share\/([^/?#]+)/);
+          const pendingToken = shareMatch?.[1] || sessionStorage.getItem('quizforge_pending_share_token');
+          if (pendingToken) {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (session?.access_token) {
+              void supabase.functions.invoke('quiz-share', {
+                body: { action: 'track_signup', shareToken: pendingToken, isNewUser: true },
+                headers: { Authorization: `Bearer ${session.access_token}` },
+              });
+            }
+          }
         } else {
           trackLogin('email');
         }
@@ -96,14 +156,14 @@ export default function Auth() {
             ? 'Your account has been created successfully.'
             : 'You have been signed in successfully.',
         });
-        navigate('/dashboard');
+        navigate(nextDestination, { replace: true });
       }
     } catch (err) {
       trackError('auth_failure', window.location.pathname, isSignUp ? 'sign_up' : 'login', err);
       toast({
         variant: 'destructive',
         title: 'An error occurred',
-        description: 'Please try again later.',
+        description: normalizeError(err, 'auth').userMessage,
       });
     } finally {
       setLoading(false);
@@ -117,30 +177,49 @@ export default function Auth() {
         description="Sign in or register for a QuizForge account to start generating quizzes from PDFs."
         robots="noindex, nofollow"
       />
-      <div className="min-h-screen flex items-center justify-center px-4 py-12 bg-background">
-      <div className="w-full max-w-sm">
-        {/* Header */}
-        <div className="text-center mb-8">
-          <Link to="/" className="inline-flex items-center justify-center gap-2 text-foreground">
-            <img
-              src="/quizforge-logo.svg"
-              alt="QuizForge"
-              className="h-12 w-12 md:h-14 md:w-14 dark:invert transition-all duration-300"
-            />
-            <span className="text-lg font-semibold">QuizForge</span>
-          </Link>
-          <h1 className="mt-6 text-2xl font-semibold text-foreground">
-            {isSignUp ? 'Create your account' : 'Welcome back'}
-          </h1>
-          <p className="mt-2 text-muted-foreground">
-            {isSignUp
-              ? 'Start transforming your PDFs into quizzes'
-              : 'Sign in to continue learning'}
-          </p>
+      <div className="min-h-screen grid grid-cols-1 lg:grid-cols-12 bg-background">
+        {/* Left Editorial Manifesto (Desktop) */}
+        <div className="hidden lg:flex lg:col-span-5 bg-foreground text-background p-12 flex-col justify-between relative overflow-hidden">
+          <div className="font-mono-tabular text-xs uppercase tracking-[0.2em] text-primary">
+            QUIZFORGE ATELIER
+          </div>
+          <div className="space-y-6 max-w-md">
+            <h2 className="font-display text-4xl font-semibold leading-tight">
+              Study with <span className="italic text-primary">precision</span>, not clutter.
+            </h2>
+            <p className="text-sm text-background/75 leading-relaxed">
+              Extract text from PDFs in-browser, test yourself under server-enforced exam timers, and master weak areas with SM-2 spaced repetition.
+            </p>
+          </div>
+          <div className="font-mono-tabular text-xs text-background/50 border-t border-background/15 pt-4">
+            TEXT-FIRST · SERVER-GRADED · ZERO STORAGE BLOAT
+          </div>
         </div>
 
-        {/* Form */}
-        <div className="border rounded-lg p-6 animate-fade-in">
+        {/* Right Auth Form */}
+        <div className="lg:col-span-7 flex items-center justify-center px-5 py-12">
+          <div className="w-full max-w-sm">
+            {/* Header — Pure Typographic Wordmark, zero logos */}
+            <div className="mb-8">
+              <Logo />
+              <h1 className="mt-6 font-display text-3xl font-semibold text-foreground">
+                {isForgotPassword
+                  ? 'Reset your password'
+                  : isSignUp
+                    ? 'Create your account'
+                    : 'Welcome back'}
+              </h1>
+              <p className="mt-2 text-sm text-muted-foreground">
+                {isForgotPassword
+                  ? 'We will email you a secure recovery link'
+                  : isSignUp
+                    ? 'Start turning PDFs and notes into mastery'
+                    : 'Sign in to your study workspace'}
+              </p>
+            </div>
+
+            {/* Un-boxed ruled form */}
+            <div className="border-t pt-6">
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Email */}
             <div className="space-y-2">
@@ -158,30 +237,43 @@ export default function Auth() {
             </div>
 
             {/* Password */}
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <div className="relative">
-                <Input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="pr-10"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
+            {!isForgotPassword && (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="password">Password</Label>
+                  {!isSignUp && (
+                    <button
+                      type="button"
+                      onClick={() => setIsForgotPassword(true)}
+                      className="text-xs text-primary hover:underline"
+                    >
+                      Forgot password?
+                    </button>
+                  )}
+                </div>
+                <div className="relative">
+                  <Input
+                    id="password"
+                    type={showPassword ? 'text' : 'password'}
+                    placeholder="••••••••"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="pr-10"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+                {errors.password && (
+                  <p className="text-sm text-destructive animate-fade-in">{errors.password}</p>
+                )}
               </div>
-              {errors.password && (
-                <p className="text-sm text-destructive animate-fade-in">{errors.password}</p>
-              )}
-            </div>
+            )}
 
             {/* Submit */}
             <Button
@@ -189,7 +281,13 @@ export default function Auth() {
               className="w-full"
               disabled={loading}
             >
-              {loading ? 'Processing...' : (isSignUp ? 'Create Account' : 'Sign In')}
+              {loading
+                ? 'Processing...'
+                : isForgotPassword
+                  ? 'Send Reset Link'
+                  : isSignUp
+                    ? 'Create Account'
+                    : 'Sign In'}
             </Button>
           </form>
 
@@ -213,21 +311,34 @@ export default function Auth() {
           </button>
 
           {/* Toggle Mode */}
-          <div className="mt-6 text-center text-sm">
-            <span className="text-muted-foreground">
-              {isSignUp ? 'Already have an account?' : "Don't have an account?"}
-            </span>{' '}
-            <button
-              type="button"
-              onClick={() => setIsSignUp(!isSignUp)}
-              className="font-medium text-foreground hover:underline"
-            >
-              {isSignUp ? 'Sign in' : 'Sign up'}
-            </button>
+          <div className="mt-6 text-center text-sm space-y-2">
+            {isForgotPassword ? (
+              <button
+                type="button"
+                onClick={() => setIsForgotPassword(false)}
+                className="font-medium text-primary hover:underline"
+              >
+                Back to Sign in
+              </button>
+            ) : (
+              <>
+                <span className="text-muted-foreground">
+                  {isSignUp ? 'Already have an account?' : "Don't have an account?"}
+                </span>{' '}
+                <button
+                  type="button"
+                  onClick={() => setIsSignUp(!isSignUp)}
+                  className="font-medium text-primary hover:underline"
+                >
+                  {isSignUp ? 'Sign in' : 'Sign up'}
+                </button>
+              </>
+            )}
+          </div>
+            </div>
           </div>
         </div>
       </div>
-    </div>
     </>
   );
 }
