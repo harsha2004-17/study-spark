@@ -1,8 +1,8 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation, useNavigate } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { AuthProvider } from "@/hooks/useAuth";
 import { AdminAuthProvider } from "@/features/admin/AdminAuthContext";
@@ -10,6 +10,7 @@ import { ThemeProvider } from "@/context/ThemeProvider";
 import { FeedbackModal } from "@/features/feedback";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
 import { ProtectedRoute } from "@/components/layout/ProtectedRoute";
+import { hasSensitiveAuthParams, stripAuthParamsFromUrl } from "@/lib/authRedirect";
 
 // Route-level code splitting to keep initial bundle lean
 const Index = lazy(() => import("./pages/Index"));
@@ -50,6 +51,25 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
 
+const OAuthUrlGuard = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (location.pathname === "/auth/callback") return;
+    if (hasSensitiveAuthParams(`${location.search}${location.hash}`)) {
+      const target = `/auth/callback${location.search}${location.hash}`;
+      if (location.pathname === "/") {
+        navigate(target, { replace: true });
+      } else {
+        stripAuthParamsFromUrl();
+      }
+    }
+  }, [location.pathname, location.search, location.hash, navigate]);
+
+  return null;
+};
+
 const RouteFallback = () => (
   <div className="min-h-screen flex items-center justify-center bg-background">
     <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
@@ -64,6 +84,7 @@ const App = () => (
           <TooltipProvider>
           <Toaster />
           <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+            <OAuthUrlGuard />
             <AnalyticsTracker />
             <FeedbackModal />
             <Suspense fallback={<RouteFallback />}>

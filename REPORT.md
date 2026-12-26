@@ -365,3 +365,54 @@ QuizForge underwent a full production-readiness engineering pass resolving the l
 ## 19. Production Deployment Checklist
 See [PRODUCTION_CHECKLIST.md](file:///d:/study-spark/PRODUCTION_CHECKLIST.md) for the complete pre-launch verification checklist.
 
+---
+
+# Part IV — Google OAuth Production Redirect, PKCE & Session Security Report
+
+> **Date:** 2026-12-26  
+> **Target Project:** `lrkpfyzzvuwesismnmgw` (`Quizforge-site`)
+
+## 1. Root Cause Analysis
+Inspecting the authentication flow across `client.ts`, `Auth.tsx`, `AuthCallback.tsx`, `useAuth.tsx`, `.env*`, and Supabase Auth behavior identified three compounding causes for `http://localhost:3000/#access_token=...&refresh_token=...`:
+1. **Implicit OAuth Flow Default:** [client.ts](file:///d:/study-spark/src/integrations/supabase/client.ts) did not configure `flowType: 'pkce'`, causing `@supabase/supabase-js` v2 to default to implicit flow and return `#access_token=...&refresh_token=...&provider_token=...` in the browser URL hash fragment.
+2. **Supabase Auth Site URL / Redirect Allowlist Fallback:** When a `redirectTo` URL passed to `signInWithOAuth` is not explicitly allowlisted in Supabase Dashboard **Authentication -> URL Configuration -> Redirect URLs**, Supabase Auth rejects `redirect_to` and falls back to its default **Site URL** (`http://localhost:3000`).
+3. **Missing Centralized Origin Validation & Callback Exchange:** [Auth.tsx](file:///d:/study-spark/src/pages/Auth.tsx) and [useAuth.tsx](file:///d:/study-spark/src/hooks/useAuth.tsx) duplicated `${window.location.origin}/auth/callback` calls without environment-safe origin enforcement (`localhost` in dev vs `https://quizforge.in` in production), `.env` had `VITE_SITE_URL="http://127.0.0.1:54321"`, `.env.production` omitted `VITE_SITE_URL`, and [AuthCallback.tsx](file:///d:/study-spark/src/pages/AuthCallback.tsx) only called `getSession()` once without PKCE `exchangeCodeForSession(code)`, error/cancellation handling, StrictMode duplicate-run protection, profile existence verification, or URL parameter/fragment cleanup.
+
+## 2. Files Changed
+- Created [authRedirect.ts](file:///d:/study-spark/src/lib/authRedirect.ts) (`SAFE_AUTH_PREFIXES`, `resolveSafeNext`, `getAllowedAppOrigin`, `getAuthCallbackUrl`, `hasSensitiveAuthParams`, `stripAuthParamsFromUrl`).
+- Updated [client.ts](file:///d:/study-spark/src/integrations/supabase/client.ts) (`flowType: 'pkce'`, `detectSessionInUrl: true`).
+- Rebuilt [AuthCallback.tsx](file:///d:/study-spark/src/pages/AuthCallback.tsx) (PKCE code exchange, cancellation/error handling, `stripAuthParamsFromUrl`, idempotent `profiles` bootstrap check, share-link `track_signup`, and safe destination routing).
+- Updated [Auth.tsx](file:///d:/study-spark/src/pages/Auth.tsx) & [useAuth.tsx](file:///d:/study-spark/src/hooks/useAuth.tsx) to use `getAuthCallbackUrl`, `resolveSafeNext`, and `stripAuthParamsFromUrl`.
+- Updated [App.tsx](file:///d:/study-spark/src/App.tsx) with `<OAuthUrlGuard />` to strip/route any leftover OAuth tokens/codes on `/` or sub-routes.
+- Updated [.env](file:///d:/study-spark/.env), [.env.production](file:///d:/study-spark/.env.production), and [.env.example](file:///d:/study-spark/.env.example).
+- Added [oauth-redirect.test.tsx](file:///d:/study-spark/src/test/oauth-redirect.test.tsx).
+
+## 3. Redirect & OAuth Flow Architecture
+- **OAuth Flow:** Migrated cleanly to **PKCE** (`flowType: 'pkce'`, `detectSessionInUrl: true`).
+- **Centralized Redirect Resolution:** `getAllowedAppOrigin()` returns active `localhost`/`127.0.0.1` origins in development (`http://localhost:5173` fallback) and strictly returns `https://quizforge.in`, `https://www.quizforge.in`, Netlify preview origins, or configured non-localhost `VITE_SITE_URL` in production—never `localhost`.
+- **Open Redirect Protection:** `resolveSafeNext()` permits only internal paths matching `SAFE_AUTH_PREFIXES` (`/dashboard`, `/upload`, `/quizzes`, `/topic-practice`, `/review`, `/analytics`, `/settings`, `/share/`, `/quiz/`, `/document/`), rejecting `https://`, `//`, and `javascript:` payloads.
+
+## 4. Session Handling & Security Changes
+- **Token Removal from URLs:** `stripAuthParamsFromUrl()` strips `access_token`, `refresh_token`, `provider_token`, `provider_refresh_token`, `code`, `error`, and `error_description` from `window.location` via `history.replaceState`.
+- **Callback Idempotency & Profile Initialization:** `AuthCallback.tsx` guards against duplicate execution with `useRef`, handles `error=access_denied` cancellations gracefully, ensures `profiles` rows exist for new Google users, preserves `?next=/share/:token` across OAuth/signup, and leaves `/admin` authentication completely separate.
+
+## 5. Required External Dashboard Settings
+1. **Supabase Dashboard (`lrkpfyzzvuwesismnmgw` -> Authentication -> URL Configuration):**
+   - **Site URL:** `https://quizforge.in`
+   - **Redirect URLs (Allowlist):**
+     - `https://quizforge.in/auth/callback*`
+     - `https://www.quizforge.in/auth/callback*`
+     - `https://*--*.netlify.app/auth/callback*`
+     - `http://localhost:5173/auth/callback*`
+     - `http://localhost:8888/auth/callback*`
+2. **Google Cloud Console (OAuth 2.0 Client ID -> Authorized redirect URIs):**
+   - `https://lrkpfyzzvuwesismnmgw.supabase.co/auth/v1/callback` *(never confuse with the frontend `/auth/callback` URL)*.
+
+## 6. Verification Results & Remaining Actions
+- **Automated Checks (Dev / jsdom):**
+  - `oauth-redirect.test.tsx`: Verified production origin never falls back to `localhost`, dev origin uses localhost, `resolveSafeNext` blocks open redirects, `stripAuthParamsFromUrl` removes `#access_token`/`#refresh_token`/`#provider_token`/`?code=`, PKCE `exchangeCodeForSession` creates missing profile and redirects to `/share/...`, and `error=access_denied` cancels cleanly without loops.
+  - Verified live Supabase `/auth/v1/settings` confirms `google: true` and `email: true`.
+- **Production Browser Verification (Blocked on Dashboard Update & Deploy):**
+  - Live HTTPS Google Sign-In on `https://quizforge.in` is **blocked** until the project owner updates **Site URL** & **Redirect URLs** in the Supabase Auth Dashboard (`lrkpfyzzvuwesismnmgw`), rotates/verifies Google OAuth credentials in Google Cloud Console, and deploys the updated build to Netlify.
+
+

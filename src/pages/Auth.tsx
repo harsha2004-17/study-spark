@@ -13,30 +13,13 @@ import { trackGoogleLogin, trackLogin, trackSignup, trackError } from '@/lib/ana
 import { normalizeError } from '@/lib/errorNormalizer';
 import { notify } from '@/lib/notify';
 import { logger } from '@/lib/logger';
+import { getAuthCallbackUrl, resolveSafeNext, stripAuthParamsFromUrl } from '@/lib/authRedirect';
 import { SEO } from '@/components/SEO';
 
 const authSchema = z.object({
   email: z.string().email('Please enter a valid email address'),
   password: z.string().min(6, 'Password must be at least 6 characters'),
 });
-
-const SAFE_AUTH_PREFIXES = [
-  '/dashboard',
-  '/upload',
-  '/quizzes',
-  '/topic-practice',
-  '/review',
-  '/analytics',
-  '/settings',
-  '/share/',
-  '/quiz/',
-  '/document/',
-];
-
-function resolveSafeNext(rawNext: string | null): string {
-  if (!rawNext) return '/dashboard';
-  return SAFE_AUTH_PREFIXES.some((prefix) => rawNext.startsWith(prefix)) ? rawNext : '/dashboard';
-}
 
 export default function Auth() {
   const [searchParams] = useSearchParams();
@@ -64,7 +47,7 @@ export default function Auth() {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextDestination)}`,
+        redirectTo: getAuthCallbackUrl(nextDestination),
       },
     });
 
@@ -75,6 +58,7 @@ export default function Auth() {
   };
 
   useEffect(() => {
+    stripAuthParamsFromUrl();
     if (user) {
       navigate(nextDestination, { replace: true });
     }
@@ -99,7 +83,7 @@ export default function Auth() {
       setLoading(true);
       try {
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: `${window.location.origin}/auth/callback?next=/settings`,
+          redirectTo: getAuthCallbackUrl('/settings'),
         });
         if (error) throw error;
         notify.success('Reset link sent', 'Check your inbox for a password reset link.');
@@ -127,7 +111,7 @@ export default function Auth() {
 
     try {
       const { error } = isSignUp
-        ? await signUp(email, password)
+        ? await signUp(email, password, nextDestination)
         : await signIn(email, password);
 
       if (error) {
