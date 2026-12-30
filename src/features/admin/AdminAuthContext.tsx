@@ -9,7 +9,7 @@ interface AdminAuthContextValue {
   expiresAt: string | null;
   passwordUpdatedAt: string | null;
   lastLoginAt: string | null;
-  refreshStatus: () => Promise<void>;
+  refreshStatus: () => Promise<AdminStatusResponse | null>;
   login: (password: string) => Promise<void>;
   bootstrap: (bootstrapSecret: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
@@ -29,13 +29,14 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     lastLoginAt: null,
   });
 
-  const refreshStatus = useCallback(async () => {
+  const refreshStatus = useCallback(async (): Promise<AdminStatusResponse | null> => {
     setLoading(true);
     setStatusError(null);
     try {
       const data = await adminApi.request<AdminStatusResponse>('/status');
       adminApi.setCsrfToken(data.csrfToken);
       setStatus(data);
+      return data;
     } catch (err) {
       adminApi.setCsrfToken(null);
       setStatusError(
@@ -49,6 +50,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
         passwordUpdatedAt: null,
         lastLoginAt: null,
       });
+      return null;
     } finally {
       setLoading(false);
     }
@@ -67,7 +69,12 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
       }
     );
     adminApi.setCsrfToken(res.csrfToken);
-    await refreshStatus();
+    const verifiedStatus = await refreshStatus();
+    if (!verifiedStatus?.authenticated) {
+      throw new Error(
+        'Sign-in succeeded, but your browser did not retain the admin session cookie. Please allow cookies for this site and try again.'
+      );
+    }
   };
 
   const bootstrap = async (bootstrapSecret: string, password: string) => {
